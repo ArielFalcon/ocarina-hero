@@ -456,6 +456,8 @@ group('Pop', ['Pop'], 'microphone', [
   ['catalogue-end-of-beginning', 'End of Beginning', { artist: 'Djo', aliases: ['Joe Keery'] }],
   ['catalogue-wildflower', 'Wildflower', { artist: 'Billie Eilish' }],
   ['catalogue-see-you-again', 'See You Again', { artist: 'Wiz Khalifa & Charlie Puth', aliases: ['Furious 7', 'Fast & Furious', 'Paul Walker tribute'] }],
+  ['catalogue-im-good-blue', 'I’m Good (Blue)', { artist: 'David Guetta & Bebe Rexha', aliases: ['Im Good', 'I\'m Good', 'Blue (Da Ba Dee)', 'Eiffel 65'] }],
+  ['catalogue-senorita', 'Señorita', { artist: 'Shawn Mendes & Camila Cabello', aliases: ['Senorita'] }],
   ['catalogue-rockin-around-the-christmas-tree', 'Rockin’ Around the Christmas Tree', { collections: ['christmas'], artist: 'Brenda Lee', aliases: ['Rockin\' Around the Christmas Tree', 'Rockin Around the Christmas Tree', 'Johnny Marks', 'Christmas'] }],
   ['catalogue-cliff-richard-congratulations', 'Congratulations', { artist: 'Cliff Richard', aliases: ['Congratulations (Cliff Richard)', 'Eurovision 1968', 'Bill Martin', 'Phil Coulter'] }],
   ['catalogue-bts-butter-chorus', 'Butter', { artist: 'BTS', aliases: ['Bangtan Boys', 'Bangtan Sonyeondan', 'Butter BTS'] }],

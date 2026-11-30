@@ -3477,5 +3477,27 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 5.03,
       "level": "medium"
     }
+  },
+  {
+    "id": "catalogue-im-good-blue",
+    "title": "I'm Good (Blue)",
+    "subtitle": "The chorus of I'm Good (Blue): the B-flat G B-flat C C A B-flat figure answered by the climb to E-flat, four times, then the falling close on G",
+    "tempoBpm": 128,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 6.5,
+      "level": "hard"
+    }
+  },
+  {
+    "id": "catalogue-senorita",
+    "title": "Señorita",
+    "subtitle": "The chorus of Señorita: the B C B A B pickup into the C A E fall, the same line on G, then the repeated high Cs over F and the B C B C turn home to G",
+    "tempoBpm": 118.0001337334849,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 5.77,
+      "level": "hard"
+    }
   }
 ];

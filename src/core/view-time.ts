@@ -3,6 +3,7 @@
  * refresh decision (a slot may refresh after 30 to 60 s in view), so only time with the page visible counts.
  * A view is one route of the app: the first one arrives with the page load (every song is its own page), later ones
  * by in-page navigation between the hash views. Each view gets a random id that names nothing but that view; no visitor or session data is kept.
+ * A view also reports how deep its content was scrolled, to see how far down a placement would still be seen.
  */
 
 export const VIEW_KINDS = ['song', 'songbook', 'popular', 'other'] as const;
@@ -19,6 +20,8 @@ export type ViewArm = typeof VIEW_ARMS[number];
 export const DAY_MS = 86_400_000;
 /** Longer visible times are reported as this. */
 export const MAX_VIEW_SECONDS = 6 * 3600;
+/** Deeper scrolls, in CSS pixels, are reported as this. */
+export const MAX_VIEW_DEPTH = 100_000;
 
 export interface ViewReport {
   view: string;
@@ -31,6 +34,8 @@ export interface ViewReport {
   seconds: number;
   /** Absent for visits outside the experiment and for tabs older than it. */
   arm?: ViewArm;
+  /** Deepest scroll of the view so far, in whole CSS pixels from its top; absent from tabs older than the measure. */
+  depth?: number;
 }
 
 interface OpenView {
@@ -39,6 +44,8 @@ interface OpenView {
   visibleMs: number;
   visibleSince: number | null;
   reportedSeconds: number;
+  depth: number;
+  reportedDepth: number;
 }
 
 /** The measured view for an app view: a lesson with a song is that song; a lesson without one is free play. */
@@ -60,6 +67,8 @@ export interface ViewTimerOptions {
 export interface ViewTimer {
   /** The route now on screen; entering the view already open (same key) continues it. */
   enter(kind: ViewKind, key: string, visible: boolean): void;
+  /** The view's content is scrolled `offset` pixels down; only its deepest point is kept. */
+  scrolled(offset: number): void;
   /**
    * The player followed a suggestion to this view; only the next entry, and only into this view, counts as reached by it.
    * Before the page's first view it is the suggestion the previous page's click followed: that view is tagged, not `load`.
@@ -85,9 +94,10 @@ export function createViewTimer({ now, device, id, arm = () => undefined }: View
   const due = (view: OpenView, at: number): ViewReport | null => {
     const running = view.visibleSince === null ? 0 : at - view.visibleSince;
     const seconds = Math.min(MAX_VIEW_SECONDS, Math.floor((view.visibleMs + running) / 1000));
-    if (seconds < 1 || seconds <= view.reportedSeconds) return null;
+    if (seconds < 1 || seconds <= view.reportedSeconds && view.depth <= view.reportedDepth) return null;
     view.reportedSeconds = seconds;
-    return { ...view.report, seconds };
+    view.reportedDepth = view.depth;
+    return { ...view.report, seconds, depth: view.depth };
   };
 
   return {
@@ -104,7 +114,12 @@ export function createViewTimer({ now, device, id, arm = () => undefined }: View
         visibleMs: 0,
         visibleSince: visible ? at : null,
         reportedSeconds: 0,
+        depth: 0,
+        reportedDepth: 0,
       };
+    },
+    scrolled(offset) {
+      if (current) current.depth = Math.max(current.depth, Math.min(MAX_VIEW_DEPTH, Math.round(offset)));
     },
     suggested(key) { suggestedKey = key; },
     setVisible(visible) {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { createViewTimer, DAY_MS, MAX_VIEW_SECONDS, measuredView, type ViewArm, type ViewReport } from '../src/core/view-time';
+import { createViewTimer, DAY_MS, MAX_VIEW_DEPTH, MAX_VIEW_SECONDS, measuredView, type ViewArm, type ViewReport } from '../src/core/view-time';
 import { handlePost, MAX_BATCH_VIEWS, VIEW_RETENTION_DAYS } from '../src/server/view-time';
 import type { Database } from '../src/server/popularity';
 import { followSuggestion, takeFollowedSuggestion } from '../src/ui/session-history';
@@ -100,6 +100,26 @@ test('the suggestion a click followed is handed to the next page of the tab once
   assert.equal(takeFollowedSuggestion(blocked), null);
 });
 
+test('a view reports the deepest scroll it reached, rounded and capped; scrolling deeper alone is news to report', () => {
+  const { views, advance } = timer();
+  views.scrolled(500);
+  views.enter('songbook', 'catalog', true);
+  views.scrolled(1834.6);
+  views.scrolled(300);
+  advance(4_000);
+  assert.deepEqual(views.take().map(report => report.depth), [1835], 'the deepest point counts, not the last one; scroll before the view is not its own');
+  views.scrolled(2400);
+  assert.deepEqual(views.take().map(report => [report.seconds, report.depth]), [[4, 2400]], 'a deeper scroll is reported even within the same second');
+  views.scrolled(2000);
+  assert.deepEqual(views.take(), [], 'scrolling back up adds nothing');
+  views.enter('song', 'song:megalovania', true);
+  views.scrolled(100);
+  advance(2_000);
+  assert.deepEqual(views.take().map(report => [report.kind, report.depth]), [['song', 100]], 'a new view starts from the top; the closed one had nothing new to report');
+  views.scrolled(MAX_VIEW_DEPTH * 3);
+  assert.deepEqual(views.take().map(report => report.depth), [MAX_VIEW_DEPTH], 'and stops at the cap');
+});
+
 test('a view entered while the page is hidden starts counting when it becomes visible, and stops at the cap', () => {
   const { views, advance } = timer();
   views.enter('popular', 'popular', false);
@@ -123,9 +143,10 @@ const migration = (file: string) => readFileSync(new URL(`../migrations/${file}`
 const CREATED = migration('0004_view_time.sql');
 const DAY_KEYED = migration('0005_view_time_day_key.sql');
 const WITH_ARM = migration('0006_view_arm.sql');
+const WITH_DEPTH = migration('0007_view_depth.sql');
 
 /** Storage as production has it; `schema` picks an earlier one, which deploys may still meet. */
-function database(schema = [CREATED, DAY_KEYED, WITH_ARM]) {
+function database(schema = [CREATED, DAY_KEYED, WITH_ARM, WITH_DEPTH]) {
   const sql = new DatabaseSync(':memory:');
   for (const step of schema) sql.exec(step);
   const db: Database = {
@@ -154,7 +175,7 @@ const report = (overrides: Partial<ViewReport> = {}): ViewReport => ({
   view: '11111111-2222-4333-8444-555555555555', day: DAY, kind: 'song', device: 'mobile', entry: 'load', seconds: 40, ...overrides,
 });
 
-for (const [label, schema] of [['day-keyed table', undefined], ['table before the day key, while a deploy waits for the migration', [CREATED, WITH_ARM]]] as const) test(`a view is stored once with its longest reported time, whatever order the reports arrive in (${label})`, async () => {
+for (const [label, schema] of [['day-keyed table', undefined], ['table before the day key, while a deploy waits for the migration', [CREATED, WITH_ARM, WITH_DEPTH]]] as const) test(`a view is stored once with its longest reported time, whatever order the reports arrive in (${label})`, async () => {
   const { db, sql } = database(schema);
   assert.equal((await post(db, { views: [report({ seconds: 40 })] })).status, 204);
   assert.equal((await post(db, { views: [report({ seconds: 130 })] })).status, 204);
@@ -173,6 +194,19 @@ test('the arm and the suggestion entry are stored; a report without an arm, from
     { view: older.view, entry: 'load', arm: null, seconds: 40 },
   ], 'the arm a view was first stored with is kept, like the rest of what it was');
   assert.equal((await post(db, { views: [report({ arm: 'treatment' as never })] })).status, 400);
+});
+
+test('the scroll depth is stored as the deepest one reported; a report without one, from an older tab, still is', async () => {
+  const { db, sql } = database();
+  const older = report({ view: 'aaaaaaaa-2222-4333-8444-555555555555' });
+  assert.equal((await post(db, { views: [older, report({ depth: 1200 })] })).status, 204);
+  assert.equal((await post(db, { views: [report({ seconds: 90, depth: 800 })] })).status, 204);
+  assert.equal((await post(db, { views: [older] })).status, 204);
+  assert.deepEqual(rows(sql, 'view, seconds, depth'), [
+    { view: report().view, seconds: 90, depth: 1200 },
+    { view: older.view, seconds: 40, depth: null },
+  ], 'a later, shallower report keeps the deepest point');
+  for (const depth of [-1, 2.5, MAX_VIEW_DEPTH + 1, '300']) assert.equal((await post(db, { views: [report({ depth: depth as never })] })).status, 400, String(depth));
 });
 
 test('a batch with any invalid view, a foreign origin or too many views writes nothing', async () => {

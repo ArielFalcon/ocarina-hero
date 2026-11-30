@@ -35,6 +35,9 @@ if (enabled) {
   });
   window.addEventListener('pagehide', () => { timer.setVisible(false); flush(); });
   window.addEventListener('pageshow', event => { if (event.persisted) timer.setVisible(document.visibilityState === 'visible'); });
+  // The app scrolls inside its main region; each view keeps its deepest point.
+  const scroller = document.querySelector<HTMLElement>('#main-content');
+  scroller?.addEventListener('scroll', () => timer.scrolled(scroller.scrollTop), { passive: true });
 }
 
 /** The app now shows this view; called by navigation whenever the view or the lesson's song changes. */

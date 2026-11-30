@@ -1,0 +1,125 @@
+import { CONTACT_EMAIL, SITE_OWNER } from './config';
+import type { PageHead } from './site';
+
+/** A plain information page: about, privacy, terms. Paragraphs are trusted markup written here, never user input. */
+export interface InfoPage {
+  readonly path: string;
+  readonly title: string;
+  readonly h1: string;
+  readonly description: string;
+  readonly sections: readonly { readonly heading: string; readonly id?: string; readonly paragraphs: readonly string[] }[];
+}
+
+const contact = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
+const UPDATED = '1 December 2026';
+
+export const ABOUT_PAGE: InfoPage = {
+  path: 'about/',
+  title: 'About Ocarina Hero and contact',
+  h1: 'About Ocarina Hero',
+  description: 'Who makes Ocarina Hero, the free website of button tabs for the ocarina of Zelda: Ocarina of Time, how its songs are made and how to get in touch.',
+  sections: [
+    { heading: 'What it is', paragraphs: [
+      'Ocarina Hero is a free website for playing songs on the ocarina of The Legend of Zelda: Ocarina of Time, in the original game, its 3D version and the 2026 remake. Every song is written as the buttons you press: you listen to it, practice it one passage at a time with a controller, a keyboard or the touch screen, then play it in the game.',
+      'The songbook holds hundreds of melodies: the songs of the game itself, other video game and anime themes, film music, classics and pop hits that fit the ocarina\'s range.',
+    ] },
+    { heading: 'How the songs are made', paragraphs: [
+      'Each melody is transcribed by ear from its original recording, simplified to notes the in-game ocarina can play, and checked by listening to the result next to the original. Only songs that can really be played on Link\'s ocarina are published.',
+      'The melodies belong to their composers and publishers. Ocarina Hero shows short note sequences so players can practice them; it does not host or sell recordings.',
+    ] },
+    { heading: 'Who makes it', paragraphs: [
+      `Ocarina Hero is an independent project made by ${SITE_OWNER}. It is not affiliated with, endorsed by or sponsored by Nintendo. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo.`,
+      'The code is open source: <a href="https://github.com/ArielFalcon/ocarina-hero" rel="noopener">source code on GitHub</a>.',
+    ] },
+    { heading: 'Contact', id: 'contact', paragraphs: [
+      `Song requests, corrections, questions and rights requests: write to ${contact}. Song requests are also welcome in the comments of the Ocarina Hero videos.`,
+    ] },
+  ],
+};
+
+export const PRIVACY_PAGE: InfoPage = {
+  path: 'privacy/',
+  title: 'Privacy policy · Ocarina Hero',
+  h1: 'Privacy policy',
+  description: 'What data Ocarina Hero keeps, what it sends, which services it uses (Cloudflare, Stripe, Google AdSense) and the choices you have.',
+  sections: [
+    { heading: 'Summary', paragraphs: [
+      `Ocarina Hero has no accounts and asks for no personal data. Your progress stays in your browser. The site counts plays and time on screen anonymously to improve the songbook. This policy was last updated on ${UPDATED}. The site is run by ${SITE_OWNER}, who you can reach at ${contact}.`,
+    ] },
+    { heading: 'Data kept in your browser', paragraphs: [
+      'Your progress per song, saved songs, settings, theme, songs played that are waiting to be counted and, if you tipped, the date of your tip are kept in your browser\'s local storage. While you browse, the current visit (the songs opened in it and a random number used to vary suggestions) is kept in session storage and is deleted when you close the tab. This data never leaves your device except as described below. You can delete it at any time with "Clear local data" in Settings.',
+    ] },
+    { heading: 'Anonymous usage counts', paragraphs: [
+      'To rank the most played songs and decide which songs to add, the site sends: a count of plays per song; the text of searches that found no song (emails and long numbers are discarded); and, for each screen you view, a random identifier made for that screen alone, the kind of screen, whether the screen is narrow or wide, how it was reached, how many seconds it stayed visible, how far it was scrolled, the suggestion test group of the visit and the day. None of this includes your name, your IP address or any identifier of you or your device. Screen records are deleted after 35 days; play counts and searches are kept as totals.',
+    ] },
+    { heading: 'Hosting, security and analytics', paragraphs: [
+      'The site is served by Cloudflare, which processes your IP address and browser details to deliver the pages, block abuse and limit request rates. Cloudflare Web Analytics measures page views and loading speed without cookies and without identifying visitors. See the <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare privacy policy</a>.',
+    ] },
+    { heading: 'Tips', paragraphs: [
+      'Tips are paid on Stripe\'s own payment page. Stripe processes your payment details under the <a href="https://stripe.com/privacy" rel="noopener">Stripe privacy policy</a>; Ocarina Hero never sees your card. After a tip the site only stores, in your browser, the date it happened, to thank you and stop asking.',
+    ] },
+    { heading: 'Advertising', id: 'advertising', paragraphs: [
+      'Ocarina Hero uses Google AdSense to show ads. Third party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.',
+      'Google\'s use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the Internet. You may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" rel="noopener">Google Ads Settings</a>. You can also opt out of some third party vendors\' use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" rel="noopener">www.aboutads.info</a> or, in Europe, <a href="https://www.youronlinechoices.eu/" rel="noopener">www.youronlinechoices.eu</a>.',
+      'Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">How Google uses information from sites that use its services</a>. Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for consent before personalized ads or advertising cookies are used, and can change their choice at any time.',
+    ] },
+    { heading: 'Children', paragraphs: [
+      'Ocarina Hero is made for a general audience of video game players. It is not directed at children under 13 and does not knowingly collect personal information from them.',
+    ] },
+    { heading: 'Your rights', paragraphs: [
+      `You can ask what data about you exists, ask for it to be corrected or deleted, or object to its use, by writing to ${contact}. Because the site keeps no data that identifies you, there is usually nothing on our side to find; the data in your browser is yours to delete. You can also complain to the data protection authority of your country.`,
+    ] },
+    { heading: 'Changes', paragraphs: [
+      'If this policy changes, the new version is published on this page with its date.',
+    ] },
+  ],
+};
+
+export const TERMS_PAGE: InfoPage = {
+  path: 'terms/',
+  title: 'Terms of use · Ocarina Hero',
+  h1: 'Terms of use',
+  description: 'The terms for using Ocarina Hero, the free website of ocarina button tabs, including song rights and how rights holders can ask for removal.',
+  sections: [
+    { heading: 'Use of the site', paragraphs: [
+      `Ocarina Hero is free to use for personal practice and entertainment. You may not copy the songbook in bulk, resell it, or use automated tools to load the site in a way that harms it. These terms were last updated on ${UPDATED}.`,
+    ] },
+    { heading: 'Songs and rights', paragraphs: [
+      'The melodies shown on Ocarina Hero belong to their composers and publishers. The site presents short, simplified note sequences of them as button tabs for practice on a video game instrument, and does not host or sell recordings.',
+      `If you hold rights to a song and want it changed or removed, write to ${contact} with the song's page address and the reason. Valid requests are handled promptly.`,
+    ] },
+    { heading: 'Trademarks', paragraphs: [
+      'Ocarina Hero is not affiliated with, endorsed by or sponsored by Nintendo. The Legend of Zelda, Ocarina of Time and other names are trademarks of their owners, used only to say which game the tabs are for.',
+    ] },
+    { heading: 'No warranty', paragraphs: [
+      'The site is offered as it is, without warranty. Ocarina Hero is not liable for damages arising from its use, to the extent the law allows.',
+    ] },
+    { heading: 'Contact', paragraphs: [
+      `Questions about these terms: ${contact}.`,
+    ] },
+  ],
+};
+
+export const INFO_PAGES: readonly InfoPage[] = [ABOUT_PAGE, PRIVACY_PAGE, TERMS_PAGE];
+
+/** The links every page carries to the information pages; Contact points into the about page. */
+export const INFO_LINKS: readonly { readonly label: string; readonly path: string }[] = [
+  { label: 'About', path: ABOUT_PAGE.path }, { label: 'Privacy', path: PRIVACY_PAGE.path }, { label: 'Terms', path: TERMS_PAGE.path }, { label: 'Contact', path: `${ABOUT_PAGE.path}#contact` },
+];
+
+export function infoLinksHtml(base: string): string {
+  return INFO_LINKS.map(link => `<a href="${base}${link.path}">${link.label}</a>`).join(' · ');
+}
+
+export function infoHead(page: InfoPage, siteUrl: string): PageHead {
+  const url = new URL(page.path, siteUrl).href;
+  return {
+    title: page.title, description: page.description, url, shareTitle: page.title,
+    structuredData: { '@context': 'https://schema.org', '@type': 'WebPage', url, name: page.title, description: page.description, inLanguage: 'en', isPartOf: { '@id': `${siteUrl}#website` } },
+  };
+}
+
+/** The ads.txt line that authorizes Google to sell this site's ad space, from the AdSense client id (`ca-pub-…`). */
+export function adsTxt(adsenseClient: string): string {
+  return `google.com, ${adsenseClient.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`;
+}

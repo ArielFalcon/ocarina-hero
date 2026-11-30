@@ -1,0 +1,27 @@
+---
+import ContentPage from '../layouts/ContentPage.astro';
+import { SITE_URL } from '../site/config';
+import { infoHead, type InfoPage } from '../site/info-pages';
+
+/** An information page (about, privacy, terms): breadcrumb, the one H1 and its sections, in the hub pages' cloth. */
+interface Props { page: InfoPage }
+const { page } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<ContentPage page={infoHead(page, SITE_URL)}>
+  <article class="hub info-page">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol><li><a href={base}>Ocarina Hero</a></li><li><span aria-current="page">{page.h1}</span></li></ol>
+    </nav>
+    <header class="hub-hero">
+      <h1 class="view-title embroidered">{page.h1}</h1>
+      <p class="hub-intro">{page.description}</p>
+    </header>
+    {page.sections.map(section => (
+      <section class="song-article hub-section" id={section.id}>
+        <h2 class="stitched-label">{section.heading}</h2>
+        {section.paragraphs.map(paragraph => <p set:html={paragraph} />)}
+      </section>
+    ))}
+  </article>
+</ContentPage>

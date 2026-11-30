@@ -1,6 +1,7 @@
 ---
 import { assetUrl } from '../../site/site';
 import { PLATFORMS } from '../../ui/platforms';
+import { infoLinksHtml } from '../../site/info-pages';
 ---
 <section id="settings-view" class="view padded-view settings-view" aria-labelledby="settings-title" hidden>
   <div class="section-art"><p class="eyebrow stitched-label">Settings</p><h2 id="settings-title" class="view-title embroidered">Make it yours</h2><p class="subtitle stitched-label">Choose your look and your keys.</p></div>
@@ -53,4 +54,5 @@ import { PLATFORMS } from '../../ui/platforms';
     </div>
   </details>
   <p class="meta settings-source">Ocarina Hero is open source: <a href="https://github.com/ArielFalcon/ocarina-hero" target="_blank" rel="noopener">source code on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+  <p class="meta settings-source info-links" set:html={infoLinksHtml(import.meta.env.BASE_URL)} />
 </section>

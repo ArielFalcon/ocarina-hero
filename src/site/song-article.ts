@@ -1,6 +1,7 @@
 import type { DifficultyLevel } from '../core/difficulty';
 import { songPath } from '../ui/route';
 import { hubName, hubPath } from './hubs';
+import { infoLinksHtml } from './info-pages';
 import { escapeHtml, type SongLink } from './song-pages';
 
 /** What a song page states in words below the player. */
@@ -51,5 +52,5 @@ export function songArticleHtml(song: SongArticle, related: readonly SongLink[],
   const hint = linked ? `Button tab and ${plural(linked, 'related song')}` : 'Button tab';
   return `<details class="song-about"><summary><span class="song-about-title">About this song</span><span class="song-about-hint">${hint}</span></summary><div class="song-about-body">`
     + `<h2 class="stitched-label">Ocarina tab</h2><p class="song-summary">${escapeHtml(songSummary(song))}</p><p id="tab-text" class="tab-text">${escapeHtml(song.tab)}</p>${liked}${more}`
-    + `<p class="song-home"><a href="${escapeHtml(base + hubPath(song.universe))}">All ${escapeHtml(hubName(song.universe))}</a> · <a href="${escapeHtml(base)}" data-view-link="catalog">Every song in the Ocarina Hero songbook</a></p></div></details>`;
+    + `<p class="song-home"><a href="${escapeHtml(base + hubPath(song.universe))}">All ${escapeHtml(hubName(song.universe))}</a> · <a href="${escapeHtml(base)}" data-view-link="catalog">Every song in the Ocarina Hero songbook</a></p><p class="song-home info-links">${infoLinksHtml(base)}</p></div></details>`;
 }

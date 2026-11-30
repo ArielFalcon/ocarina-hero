@@ -171,7 +171,7 @@ export function songHead(song: SongPage, siteUrl: string, modified?: string): Pa
  * The sitemap: the home, the Popular page and every song. `lastModified` maps a song id to the day (YYYY-MM-DD) its notes last changed;
  * the home carries the newest of them. Songs without a known day omit the tag rather than claim one.
  */
-export function sitemapXml(siteUrl: string, songIds: readonly string[], lastModified: ReadonlyMap<string, string> = new Map(), hubs: readonly Hub[] = []): string {
+export function sitemapXml(siteUrl: string, songIds: readonly string[], lastModified: ReadonlyMap<string, string> = new Map(), hubs: readonly Hub[] = [], infoPaths: readonly string[] = []): string {
   const newest = [...lastModified.values()].sort().at(-1);
   const entries = [
     { url: siteUrl, day: newest },
@@ -179,6 +179,7 @@ export function sitemapXml(siteUrl: string, songIds: readonly string[], lastModi
     ...songIds.map(id => ({ url: songUrl(siteUrl, id), day: lastModified.get(id) })),
     // A hub changes when its newest song does; one that is kept out of the index stays out of the sitemap.
     ...hubs.filter(hub => hub.indexable).map(hub => ({ url: hubUrl(siteUrl, hub), day: hub.songIds.map(id => lastModified.get(id)).filter(Boolean).sort().at(-1) })),
+    ...infoPaths.map(path => ({ url: new URL(path, siteUrl).href, day: undefined })),
   ];
   const lines = entries.map(({ url, day }) => `  <url><loc>${escapeHtml(url)}</loc>${day ? `<lastmod>${day}</lastmod>` : ''}</url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${lines.join('\n')}\n</urlset>\n`;

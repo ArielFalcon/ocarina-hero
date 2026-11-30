@@ -6,6 +6,7 @@
 import { ADS, adsLoaderUrl, adSlotHtml, FEED_AD_LIMIT } from '../site/ads';
 import { isSupporter, readSupporter, SUPPORTER_STORAGE } from './supporter';
 import { readStored } from './storage';
+import { must } from './features/dom';
 
 declare global {
   interface Window { adsbygoogle?: unknown[] }
@@ -62,8 +63,8 @@ export function startAds(): void {
   }, { rootMargin: '200px 0px' });
   const watch = (root: ParentNode) => { for (const unit of root.querySelectorAll<HTMLElement>('ins.adsbygoogle:not([data-ad-requested])')) near.observe(unit); };
   watch(document);
-  // The Songbook redraws its list, in-feed slots included.
-  new MutationObserver(() => watch(document.querySelector('#demos') ?? document)).observe(document.querySelector('#demos') ?? document.body, { childList: true });
+  const songList = must('#demos');
+  new MutationObserver(() => watch(songList)).observe(songList, { childList: true });
   // The quick player opens under the bottom strip, which then rises above it: the player moves down by the strip's height.
   const strip = document.querySelector<HTMLElement>('.ad-slot--bottom-strip');
   if (strip) new ResizeObserver(() => strip.parentElement?.style.setProperty('--ad-strip-space', `${strip.offsetHeight}px`)).observe(strip);

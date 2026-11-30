@@ -62,7 +62,6 @@ export function showView(next: AppView, pushHistory = true): void {
   viewEntered(next, state.selectedEntry?.id ?? null);
   if (next === 'workshop') void loadWorkshopTools();
   must('.app').classList.toggle('is-lesson', next === 'lesson');
-  // A song's lesson, not free play or a Workshop melody: the only lesson that may carry ads.
   must('.app').classList.toggle('is-song-lesson', next === 'lesson' && state.selectedEntry !== null);
   for (const name of ['catalog', 'popular', 'lesson', 'workshop', 'settings'] as const) {
     must(`#${name}-view`).hidden = next !== name;
@@ -119,9 +118,6 @@ function loadSong(entry: SongbookEntry, countOpen: boolean): void {
   });
 }
 
-/** The page has loaded a song before; only its first load can be a return through the history buttons. */
-let songLoaded = false;
-
 function openFreePlay(): void {
   if (state.current) must<HTMLButtonElement>('#clear').click();
   else { state.practiceMode = false; showView('lesson'); }
@@ -134,8 +130,7 @@ export function restoreView(): void {
     const entry = catalogue.entries.find(item => item.id === route.songId);
     if (!entry) { history.replaceState(null, '', `${APP_BASE}#catalog`); showView('catalog', false); return; }
     if (entry === state.selectedEntry && state.current) showView('lesson', false);
-    else loadSong(entry, songLoaded || countsAsOpen(documentArrival()));
-    songLoaded = true;
+    else loadSong(entry, viewShown || countsAsOpen(documentArrival()));
     const address = songPath(APP_BASE, entry.id);
     if (location.pathname !== address || location.hash) history.replaceState(null, '', address + location.search);
     return;

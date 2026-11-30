@@ -24,7 +24,7 @@ export const catalogue = new SongbookView(must('#catalog-view'), LISTING, {
     trackLoader.prefetch(entry.id);
     prefetch(songPath(APP_BASE, entry.id));
   },
-  feedAd: __ADS__ ? feedAdHtml : undefined,
+  feedAd: feedAdHtml,
   quickPlay: entry => {
     reportPlay(entry.id, 'quick-play');
     miniPlayer.toggle(entry);

@@ -176,8 +176,8 @@ export class SongbookView {
     prefetch(entry: SongbookEntry): void;
     /** The player points at, presses or focuses a song: warm its page too, it is likely to open next. */
     intent(entry: SongbookEntry): void;
-    /** The in-feed ad for the `index`-th place of the full list, or null; absent while the build has no ads. */
-    feedAd?(index: number): string | null;
+    /** The in-feed ad for the `index`-th place of the full list, or null. */
+    feedAd(index: number): string | null;
     savedChanged(): void;
     savedFilterChanged(): void;
     progress(): Progress;
@@ -273,7 +273,6 @@ export class SongbookView {
       });
       this.categoryFold.fold();
     });
-    // A song's title is a plain link to its page; the row's buttons save it or play it here.
     const onRowClick = (event: MouseEvent) => {
       const button = (event.target as Element).closest<HTMLElement>('[data-save], [data-quick-play]');
       if (button?.dataset.save) { this.toggleSaved(button.dataset.save); return; }
@@ -526,11 +525,9 @@ export class SongbookView {
 
   /** The full, unfiltered list carries in-feed ads between its letter groups; a search or filter shows none. */
   private withFeedAds(rows: string[], letters: readonly (string | undefined)[]): string[] {
-    const feedAd = this.callbacks.feedAd;
-    if (!feedAd) return rows;
     const positions = feedAdPositions(letters);
     for (let index = positions.length - 1; index >= 0; index--) {
-      const ad = feedAd(index);
+      const ad = this.callbacks.feedAd(index);
       if (ad) rows.splice(positions[index]!, 0, ad);
     }
     return rows;

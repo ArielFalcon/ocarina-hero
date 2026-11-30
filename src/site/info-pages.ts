@@ -63,6 +63,10 @@ export const PRIVACY_PAGE: InfoPage = {
       'Google\'s use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the Internet. You may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" rel="noopener">Google Ads Settings</a>. You can also opt out of some third party vendors\' use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" rel="noopener">www.aboutads.info</a> or, in Europe, <a href="https://www.youronlinechoices.eu/" rel="noopener">www.youronlinechoices.eu</a>.',
       'Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">How Google uses information from sites that use its services</a>. Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for consent before personalized ads or advertising cookies are used, and can change their choice at any time.',
     ] },
+    { heading: 'United States privacy rights', id: 'us-privacy', paragraphs: [
+      'Residents of US states with consumer privacy laws, such as California, may opt out of the sale or sharing of personal information for targeted advertising. Ocarina Hero does not sell personal information for money; advertising cookies set through Google AdSense may count as sharing under those laws. Use the "Do Not Sell or Share My Personal Information" link shown by the site\'s privacy message to opt out, and your browser\'s Global Privacy Control signal is honored where the law requires it.',
+      `You may also ask to know, correct or delete personal information by writing to ${contact}. Ocarina Hero will not treat you differently for using these rights.`,
+    ] },
     { heading: 'Children', paragraphs: [
       'Ocarina Hero is made for a general audience of video game players. It is not directed at children under 13 and does not knowingly collect personal information from them.',
     ] },

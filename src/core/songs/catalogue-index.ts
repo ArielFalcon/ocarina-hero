@@ -3378,5 +3378,27 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 3.67,
       "level": "medium"
     }
+  },
+  {
+    "id": "catalogue-a-whole-new-world",
+    "title": "A Whole New World",
+    "subtitle": "The complete chorus of the Aladdin duet, from the opening rise to the high D and down to the final D",
+    "tempoBpm": 131.00007641671124,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 4.53,
+      "level": "medium"
+    }
+  },
+  {
+    "id": "catalogue-let-it-go",
+    "title": "Let It Go",
+    "subtitle": "The chorus of the Frozen anthem from the first rising call to the held E-flat that ends it",
+    "tempoBpm": 137.00006393336318,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 4.37,
+      "level": "medium"
+    }
   }
 ];

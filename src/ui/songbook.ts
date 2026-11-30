@@ -352,6 +352,10 @@ group('Beauty and the Beast', ['Film'], 'film', [
 ]);
 group('Aladdin', ['Film'], 'film', [
   ['catalogue-prince-ali', 'Prince Ali', { version: 'Film (1992)', aliases: ['Alan Menken', 'Howard Ashman', 'Robin Williams'] }],
+  ['catalogue-a-whole-new-world', 'A Whole New World', { version: 'Film (1992)', aliases: ['Alan Menken', 'Tim Rice', 'Brad Kane', 'Lea Salonga', 'Peabo Bryson', 'Regina Belle', 'Aladdin'] }],
+]);
+group('Frozen', ['Film'], 'film', [
+  ['catalogue-let-it-go', 'Let It Go', { version: 'Film (2013)', aliases: ['Idina Menzel', 'Kristen Anderson-Lopez', 'Robert Lopez', 'Disney Frozen'] }],
 ]);
 group('Pocahontas', ['Film'], 'film', [
   ['catalogue-just-around-the-riverbend', 'Just Around the Riverbend', { version: 'Film (1995)', aliases: ['Alan Menken', 'Stephen Schwartz', 'Judy Kuhn', 'Riverbend'] }],

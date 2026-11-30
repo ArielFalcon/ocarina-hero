@@ -3466,5 +3466,16 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 5.39,
       "level": "medium"
     }
+  },
+  {
+    "id": "catalogue-see-you-again",
+    "title": "See You Again",
+    "subtitle": "The opening hook of See You Again, the first half of the chorus: the B-flat D F pickup rising to the held G, the B-flat C C B-flat D C answer, and the line that falls from A back to the low G",
+    "tempoBpm": 80,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 5.03,
+      "level": "medium"
+    }
   }
 ];

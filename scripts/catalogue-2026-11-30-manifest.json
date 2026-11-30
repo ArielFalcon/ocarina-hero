@@ -1750,5 +1750,108 @@
     32
    ]
   }
+ },
+ {
+  "id": "see-you-again",
+  "title": "See You Again",
+  "category": "pop",
+  "hook": "The opening hook of See You Again, the first half of the chorus: the B-flat D F pickup rising to the held G, the B-flat C C B-flat D C answer, and the line that falls from A back to the low G",
+  "source": {
+   "file": "out/catalogue-2026-11-30/see-you-again/sources/see-you-again-derived-primary.mid",
+   "page": "https://www.hooktheory.com/theorytab/view/wiz-khalifa/see-you-again-ft-charlie-puth#pre-chorus-and-chorus",
+   "url": "https://www.hooktheory.com/v1/songs/public/eWxLQBG-oaK?fields=ID,xmlData,song,jsonData",
+   "sha256": "f23187e5b6e5b180f088665f4bbdfbe1c5bf711a26610b800e5652aba717143c"
+  },
+  "trackIndex": 0,
+  "indices": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28
+  ],
+  "phraseStarts": [
+   0,
+   8,
+   14
+  ],
+  "beatsPerBar": 4,
+  "evidence": {
+   "level": "hooktheory-tutorial-roll-and-original-audio-audit",
+   "summary": "Derived transcription (MIDI SHA-256 f23187e5b6e5b180f088665f4bbdfbe1c5bf711a26610b800e5652aba717143c): Hooktheory theorytab \"See You Again ft Charlie Puth\" (Wiz Khalifa), section pre-chorus-and-chorus (JSON SHA-256 04000ef1...), Bb major, 80 BPM, rows 0-25 unchanged, shifted 1.5 beats later to make room for the pickup A#3 D4 F4 (beats 0, 0.5, 1; half a beat each) that the section boundary leaves out. Pickup evidence: the official video's vocal stem (RgKAFK5djSk, htdemucs, tools/segnotes.py) sings A#3 at 10.99 s, D4 at 11.49 s (scooped from C4 at 11.37) and F4 at 11.74 s before the G4 of row 0, i.e. beats -1.48, -0.81 and -0.48 on the measured 80 BPM grid (beat tracking 0.751 s per beat, row 0 at 12.10 s); the PHianonize tutorial plays A#4 D5 F5 at -1.5, -1, -0.5 beats. Recording audit of rows 0-25 at 80 BPM from 12.10 s: every onset within 0.25 beat except row 22 (the second C4 of line 3), which the voice holds from 21.22 s without a re-attack. Reference: PHianonize EASY tutorial (QDc-UtPZ-mc), right hand read frame by frame with a fixed key grid (tools/rollgrid.py, roll SHA-256 ab92e405...), 19.6-32.3 s: 25 of the 29 selected notes match pitch for pitch in order one octave up, onsets within 0.26 beats at its 78 BPM; positions 4, 5 and 7 (the A4 grace and the repeated G4 of line 1) are one held G in the tutorial, and position 13 (the C4 closing line 2) is absent from it. The second half of the chorus climbs to D5 (rows 26-62, G3-D5 = 19 semitones) and is not selected; these three lines end on the low G, the first cadence of the chorus. Range G3-A4, 14 semitones; 29 notes, 6 distinct pitches.",
+   "urls": [
+    "https://www.hooktheory.com/theorytab/view/wiz-khalifa/see-you-again-ft-charlie-puth",
+    "https://www.youtube.com/watch?v=RgKAFK5djSk",
+    "https://www.youtube.com/watch?v=QDc-UtPZ-mc"
+   ]
+  },
+  "corpus": {
+   "clip": "corpus/original-clips/see-you-again/clip.wav",
+   "alignmentValidated": false,
+   "originalRecordingAudited": true,
+   "notes": "Original clip 10.5-23.5 s of the official video (opening chorus). Onsets and pitches audited on the separated vocal stem; row 22 held, not re-attacked."
+  },
+  "reference": {
+   "file": "out/catalogue-2026-11-30/see-you-again/sources/see-you-again-phianonize-reference.mid",
+   "trackIndex": 0,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "pitchShift": -12,
+   "absentIndices": [
+    4,
+    5,
+    7,
+    13
+   ]
+  }
  }
 ]

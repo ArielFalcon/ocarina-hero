@@ -2263,5 +2263,124 @@
    ],
    "pitchShift": -36
   }
+ },
+ {
+  "id": "star-wars-force-theme",
+  "title": "The Force Theme",
+  "category": "film-tv",
+  "hook": "The complete Force theme as the solo horn states it in Binary Sunset: the rising antecedent and the answer that climbs to the high tonic and settles on the low one",
+  "source": {
+   "file": "out/catalogue-2026-11-30/force-theme/sources/star-wars-force-theme-hooktheory-prepared.mid",
+   "page": "https://www.hooktheory.com/theorytab/view/john-williams/binary-sunset#outro",
+   "url": "https://www.hooktheory.com/v1/songs/public/jDgXllN_gKl?fields=ID,xmlData,song,jsonData",
+   "sha256": "fd281d4ed5c786c04733958808bb2355578c33c7b91d8562855e75d02500f75c"
+  },
+  "trackIndex": 0,
+  "indices": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32
+  ],
+  "phraseStarts": [
+   0,
+   15
+  ],
+  "beatsPerBar": 4,
+  "evidence": {
+   "level": "hooktheory-tutorial-roll-and-original-audio-audit",
+   "summary": "Hooktheory theorytab john-williams/binary-sunset#outro, section Outro (JSON SHA-256 169d32b7...), C# minor, 65 BPM: 33 rows written to a PPQ 9600 MIDI (SHA-256 801eb0e63ff4fb94c9c26e42dea9ca819191da718235a063b9d135c859bd03dc); selected rows 0-32 (all). Owner exception (arrangement adaptation): prepared row 22 moved from C#5 to C#4 so the complete theme fits the 16-semitone instrument window; the reference check compares the unmoved pitch through reference.sectionShifts. Reference: 0gtPeawGMtE tutorial roll read frame by frame (tools/rollhue.py, 5.5-21.7 s, roll SHA-256 2982ce69...): 28 of 33 selected rows match pitch for pitch in order at shift -35 (LCS alignment), onsets within 0.12 beats at the fitted 120 BPM; positions 6, 10, 19, 30, 31 have no roll counterpart, and the roll adds 3 rows (G#3 G#3 G#3). Owner exception (relayed by the orchestrator thread, 2026-12-01, verbatim): \"Owner decision on the Force Theme (Binary Sunset, 17 semitones complete): count how many notes fall outside a 16-semitone window at the best transposition. If 1 or 2 notes, fold those notes by an octave (document it as an arrangement adaptation in the evidence) and add the complete theme.\" Count: the window G#3-C5 leaves only row 22 (C#5) outside; the window A3-C#5 would leave the six G#3 rows (5, 6, 10, 15, 30, 31). Row 22 is therefore sung one octave lower (C#4), so the climb to the high tonic is not reproduced. Original-recording audit (2026-12-01): complete-score upload QrwCdPZchAE (Binary Sunset cue, C# minor, horn statement 95.7-123.1 s, about 66 BPM with a closing ritardando), pyin and CQT on the full mix. Every Hooktheory row is heard: C#4 95.76, D#4 97.56, E4-F#4-E4 turn 98.86/99.13/99.35, G#3 101.15 with a re-attack at about 102.5 (rows 5-6), C#4 103.00, D#4 104.15, E4 104.59, the low G#3 of row 10 at 105.15 (the Fontenele tutorial writes the upper G# there), E4 105.56, C#4 105.88, G#4 106.15, F#4 106.99; pickup G#3 109.98, C#4 110.81, D#4 111.58, E4 111.93, C# at 112.66 (row 19; the Pianolivo roll has a low G#), G#4 113.15, E4 113.60, C#5 114.0-115.4 (CQT peak, row 22), C#4 115.71, E4 116.68, D#4 117.16, C#4 117.48, G#4 117.83, E4 119.21, C#4 119.54, G#3 119.92 and again 121.06 (rows 30-31), C#4 123.05. The five rows the Pianolivo roll lacks (6, 10, 19, 30, 31) are each confirmed above. Pickup discrepancy: both tutorials (Pianolivo 0gtPeawGMtE and Fontenele NXT oAik-ocPNO8) start the theme with a pickup a fifth below; Hooktheory's section starts on the downbeat, and the recording holds G#3 under the entrance (94.6-95.5 s) without a separable attack, so no note was added.",
+   "urls": [
+    "https://www.hooktheory.com/theorytab/view/john-williams/binary-sunset#outro",
+    "https://www.youtube.com/watch?v=0gtPeawGMtE"
+   ]
+  },
+  "corpus": {
+   "clip": "corpus/original-clips/star-wars-force-theme/clip.wav",
+   "alignmentValidated": false,
+   "originalRecordingAudited": true,
+   "notes": "Original clip 95.0-123.8 s of a complete-score upload (Binary Sunset horn statement). Pitches audited on the full mix with pyin and CQT; onset alignment not validated; row 22 is played an octave lower than the recording by owner exception."
+  },
+  "reference": {
+   "file": "out/catalogue-2026-11-30/force-theme/sources/star-wars-force-theme-roll-reference.mid",
+   "trackIndex": 0,
+   "indices": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+   ],
+   "pitchShift": -35,
+   "absentIndices": [
+    6,
+    10,
+    19,
+    30,
+    31
+   ],
+   "sectionShifts": [
+    {
+     "fromPosition": 22,
+     "semitones": -12
+    },
+    {
+     "fromPosition": 23,
+     "semitones": 12
+    }
+   ]
+  }
  }
 ]

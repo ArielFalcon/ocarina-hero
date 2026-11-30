@@ -290,6 +290,7 @@ group('KPop Demon Hunters', ['Film', 'Pop'], 'hunter', [
 group('Star Wars', ['Film'], 'empire', [
   ['catalogue-imperial-march', 'The Imperial March', { aliases: ['John Williams'] }],
   ['catalogue-mandalorian', 'Main Theme', { version: 'The Mandalorian', aliases: ['Ludwig Göransson'], icon: 'film' }],
+  ['catalogue-star-wars-force-theme', 'The Force Theme', { version: 'A New Hope', aliases: ['John Williams', 'Binary Sunset', 'Force Theme', 'Episode IV', 'Star Wars Episode IV: A New Hope'] }],
   ['catalogue-duel-of-the-fates-brass', 'Duel of the Fates', { version: 'The Phantom Menace', aliases: ['John Williams', 'Episode I', 'Star Wars Episode I: The Phantom Menace'] }],
 ]);
 group('Pirates of the Caribbean', ['Film'], 'pirate', [['catalogue-pirate', 'He’s a Pirate', { aliases: ['Hans Zimmer', 'Klaus Badelt'] }]]);

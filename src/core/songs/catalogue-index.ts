@@ -3512,6 +3512,17 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     }
   },
   {
+    "id": "catalogue-star-wars-force-theme",
+    "title": "The Force Theme",
+    "subtitle": "The complete Force theme as the solo horn states it in Binary Sunset: the rising antecedent and the answer that climbs to the high tonic and settles on the low one",
+    "tempoBpm": 65.000065000065,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 3.35,
+      "level": "easy"
+    }
+  },
+  {
     "id": "catalogue-go-go-power-rangers",
     "title": "Go Go Power Rangers",
     "subtitle": "The chorus of the Mighty Morphin Power Rangers theme: the sung E E D E G E call answered by the E B A G F-sharp guitar riff, both twice, then the repeated-F line that turns on G and lands on the long E",

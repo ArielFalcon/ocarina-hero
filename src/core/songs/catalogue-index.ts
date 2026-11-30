@@ -3367,5 +3367,16 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 1.76,
       "level": "easy"
     }
+  },
+  {
+    "id": "catalogue-gta-vi-love-is-a-long-road",
+    "title": "Love Is A Long Road",
+    "subtitle": "The chorus of Love Is A Long Road as the first GTA VI trailer plays it: the held F-sharp falling to B, then the chromatic B D F-sharp F E D D B, twice",
+    "tempoBpm": 116.00008506672904,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 3.67,
+      "level": "medium"
+    }
   }
 ];

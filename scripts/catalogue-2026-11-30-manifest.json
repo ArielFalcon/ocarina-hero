@@ -584,5 +584,98 @@
     10
    ]
   }
+ },
+ {
+  "id": "gta-vi-love-is-a-long-road",
+  "title": "Love Is A Long Road",
+  "category": "gaming",
+  "hook": "The chorus of Love Is A Long Road as the first GTA VI trailer plays it: the held F-sharp falling to B, then the chromatic B D F-sharp F E D D B, twice",
+  "source": {
+   "file": "out/catalogue-2026-11-30/love-is-a-long-road/sources/love-is-a-long-road-hooktheory-116bpm.mid",
+   "page": "https://www.hooktheory.com/theorytab/view/tom-petty/love-is-a-long-road#chorus",
+   "url": "https://www.hooktheory.com/v1/songs/public/zngRWpGdBxJ?fields=ID,xmlData,song,jsonData",
+   "sha256": "8f9022ccd2db1291bd7ed93177092030f299a78aec5af8a78c43f40326288307"
+  },
+  "trackIndex": 0,
+  "indices": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
+  ],
+  "phraseStarts": [
+   0,
+   12
+  ],
+  "beatsPerBar": 4,
+  "evidence": {
+   "level": "hooktheory-and-original-audio-audit",
+   "summary": "Hooktheory theorytab \"Love Is A Long Road\" (Tom Petty), section Chorus (JSON SHA-256 cfc27d35...), B minor, 4/4, 25 rows, all selected. Tempo from the recording: Hooktheory states 120 BPM, which drifts against the Tom Petty upload xAgUYyosqVM (about 0.25 beat late per bar); beat tracking of the htdemucs accompaniment stem over 40-130 s gives 170 beats at a steady 0.5165 s (116.2 BPM). The prepared source keeps every Hooktheory beat position and duration and only sets 116 BPM (one global time scaling, MIDI SHA-256 8f9022ccd2db1291bd7ed93177092030f299a78aec5af8a78c43f40326288307). Recording audit (htdemucs vocal stem, pyin and onset strength at 50 ms steps, tools/trace.py): the chorus downbeat is 57.90 s; all 25 lead onsets fall on Hooktheory's beats within 0.25 beats (onsets taken at the onset-strength attack of each syllable; the voice scoops and glides into most notes, so the pitch settles later), and 23 of the 25 heard pitches equal Hooktheory's. Discrepancy kept on record: the first of the two D eighths in each line (rows 9 and 22, 63.52 and 71.77 s) is sung between D4 and D#4 (median 65 cents above the following D), as a chromatic passing tone of the F-sharp F E descent; Hooktheory writes D and the previous worker heard D, so the row stays D and the reference leaves it unmatched. The quieter B4/D4 voice in the rests (60.5-61.4 s, 68.6-69.6 s, 8-12 dB below the lead, no onsets) is the backing vocal and is not selected. Anthony's tutorial (DYogjxvs4io) simplifies line 2 and was not used as a source. Range B3-F#4, 7 semitones; recognizability: 25 notes, 5 distinct pitches, the held F-sharp and the chromatic fall are the sung hook.",
+   "urls": [
+    "https://www.hooktheory.com/theorytab/view/tom-petty/love-is-a-long-road",
+    "https://www.youtube.com/watch?v=xAgUYyosqVM"
+   ]
+  },
+  "corpus": {
+   "clip": "corpus/original-clips/gta-vi-love-is-a-long-road/clip.wav",
+   "alignmentValidated": false,
+   "originalRecordingAudited": true,
+   "notes": "Original clip 57.4-73.4 s of the Tom Petty upload (first chorus). Onsets and pitches audited on the separated vocal stem; rows 9 and 22 sung between D and D#."
+  },
+  "reference": {
+   "file": "out/catalogue-2026-11-30/love-is-a-long-road/sources/love-is-a-long-road-recording-reference.mid",
+   "trackIndex": 0,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "pitchShift": 0,
+   "absentIndices": [
+    9,
+    22
+   ]
+  }
  }
 ]

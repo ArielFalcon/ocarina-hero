@@ -345,5 +345,74 @@
    ],
    "pitchShift": -36
   }
+ },
+ {
+  "id": "lugias-song",
+  "title": "Lugia’s Song",
+  "category": "anime",
+  "hook": "The opening statement of Lugia’s Song: E G F-sharp D E falling to the held low B, then E G F-sharp and the low B rising through E G to the held B an octave higher",
+  "source": {
+   "file": "out/catalogue-2026-11-30/lugias-song/sources/lugias-song-opening-derived.mid",
+   "page": "derived transcription of the Phoenix Flare Synthesia roll (PeVZR0tca4Y, 5.23-18.03 s)",
+   "url": "https://www.youtube.com/watch?v=PeVZR0tca4Y",
+   "sha256": "152ede6d1336d41db9fdbfb7d9023dc7b3cb1c4ed8fecf15a76576441fd9c48b"
+  },
+  "trackIndex": 0,
+  "indices": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "phraseStarts": [
+   0,
+   6
+  ],
+  "beatsPerBar": 4,
+  "evidence": {
+   "level": "owner-exception-derived-roll-second-roll-and-original-audio-audit",
+   "summary": "Owner exception (2026-12-01, verbatim, relayed by the orchestrator): \"Owner decision (delegated to my recommendation): add Lugia's Song as phrases 1 and 2 (B3 to B4, 12 semitones), the opening statement, documented as an owner exception to the complete-period rule.\" The complete period (phrases 1-4) spans B3 to E5, 17 semitones, and was rejected on 2026-11-30; this entry is the opening statement only. Primary: derived transcription (MIDI SHA-256 152ede6d1336d41db9fdbfb7d9023dc7b3cb1c4ed8fecf15a76576441fd9c48b, PPQ 9600, 75 BPM, recipe lugias-song/derive.cjs) of the melody in the Phoenix Flare Synthesia tutorial (PeVZR0tca4Y), whose two opening phrases run 5.23-18.03 s at 0.80 s per beat; onsets and durations quantized to the eighth grid (the roll releases the short notes 30-60 ms early; the held Bs last 2.36 s, three beats). Selected events 0-12 (all 13 notes). Reference: qrX6XbHJJ3Y tutorial roll read frame by frame (tools/rollhue.py, 2.4-12.5 s, roll SHA-256 0e4011ab...): 13 of 13 selected notes match pitch for pitch in order at shift -48 (LCS alignment), onsets within 0.03 beats at the fitted 82 BPM; no selected note is missing. Recording audit (DarkGoku08 upload ZqpXrDuLqE0 of the soundtrack track, harmonic salience at 0.5 s steps, tools/sal.py): the strongest pitch follows E5 (2.0 s), G5 (3.0), F#5 (3.5-4.5), D5 (5.0), E5 (5.5), B4 held 6.0-8.0, then E5 (8.5-9.0), G5 (9.5), F#5 (10.0-11.0), B4 (11.5), E5 (12.0) and B5 held 12.5-14.0, i.e. the same 13-note statement one octave above this source and about 0.81 s per beat; the G5 at about 12.25 s falls between 0.5 s steps and is not resolved. Range B3-B4, 12 semitones.",
+   "urls": [
+    "derived transcription of the Phoenix Flare Synthesia roll (PeVZR0tca4Y, 5.23-18.03 s)",
+    "https://www.youtube.com/watch?v=qrX6XbHJJ3Y",
+    "https://www.youtube.com/watch?v=PeVZR0tca4Y",
+    "https://www.youtube.com/watch?v=ZqpXrDuLqE0"
+   ]
+  },
+  "corpus": {
+   "clip": "corpus/original-clips/lugias-song/clip.wav",
+   "alignmentValidated": false,
+   "originalRecordingAudited": true,
+   "notes": "Original clip 1.8-14.8 s of the soundtrack upload ZqpXrDuLqE0 (the opening statement). Pitch sequence audited by salience at 0.5 s steps; timing not aligned."
+  },
+  "reference": {
+   "file": "out/catalogue-2026-11-30/lugias-song/sources/lugias-song-roll-reference.mid",
+   "trackIndex": 0,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "pitchShift": -48
+  }
  }
 ]

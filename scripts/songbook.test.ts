@@ -35,7 +35,7 @@ test('category, universe and saved filters intersect while preserving input orde
   const savedIds = new Set(['catalogue-pallet-town', 'catalogue-pokemon-route1', 'catalogue-fallen-down']);
   assert.deepEqual(ids(filterSongbook(entries, { category: 'Games', universe: 'Pokémon', savedIds, onlySaved: true })),
     ['catalogue-pokemon-route1', 'catalogue-pallet-town']);
-  assert.deepEqual(ids(filterSongbook(entries, { category: 'Anime', universe: 'Pokémon' })), []);
+  assert.deepEqual(ids(filterSongbook(entries, { category: 'Pop', universe: 'Pokémon' })), []);
   assert.deepEqual(ids(filterSongbook(entries, { onlySaved: true })), []);
 });
 

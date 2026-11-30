@@ -88,6 +88,9 @@ group('Pokémon', ['Games'], 'pokeball', [
   ['catalogue-pokemon-rby-cerulean-city', 'Cerulean City', { version: 'Red / Blue / Yellow', aliases: ['Fuchsia City', 'Junichi Masuda'] }],
   ['catalogue-pokemon-dp-lake', 'Lake', { version: 'Diamond / Pearl', aliases: ['Lake Verity', 'Lake Valor', 'Lake Acuity', 'Go Ichinose'] }],
 ]);
+group('Pokémon', ['Anime', 'Film'], 'pokeball', [
+  ['catalogue-lugias-song', 'Lugia’s Song', { version: 'Pokémon the Movie 2000', aliases: ['Lugias Song', 'Lugia', 'Pokémon 2000', 'The Power of One'] }],
+]);
 group('Undertale', ['Games'], 'heart', [
   ['catalogue-megalovania', 'Megalovania'],
   ['catalogue-once-upon-a-time', 'Once Upon a Time'],

@@ -3565,5 +3565,16 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 5.87,
       "level": "hard"
     }
+  },
+  {
+    "id": "catalogue-lugias-song",
+    "title": "Lugia’s Song",
+    "subtitle": "The opening statement of Lugia’s Song: E G F-sharp D E falling to the held low B, then E G F-sharp and the low B rising through E G to the held B an octave higher",
+    "tempoBpm": 75,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 2.63,
+      "level": "easy"
+    }
   }
 ];

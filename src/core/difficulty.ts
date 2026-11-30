@@ -19,18 +19,19 @@ export function difficultyOf(score: number): DifficultyLevel {
 }
 
 /**
- * Rates the notes a player actually plays. Each note costs one press, one more when its
- * bend differs from the previous note's (the stick has to move) and a quarter when it is
- * held bent. The hardest passage weighs more than the average.
+ * Player actions one note takes: one press, one more when its bend differs from the previous
+ * note's (the stick has to move) and a quarter when it is held bent.
  */
+export function noteCost(note: Note, previous?: Note): number {
+  const bend = note.bend ?? 0;
+  return 1 + (bend !== (previous?.bend ?? 0) ? 1 : 0) + (bend !== 0 ? 0.25 : 0);
+}
+
+/** Rates the notes a player actually plays by their `noteCost`; the hardest passage weighs more than the average. */
 export function rateDifficulty(notes: readonly Note[], tempoBpm: number): Difficulty {
   const secondsPerBeat = 60 / tempoBpm;
   const sorted = [...notes].sort((a, b) => a.startBeat - b.startBeat);
-  const events = sorted.map((note, index) => {
-    const bend = note.bend ?? 0;
-    const previous = index ? sorted[index - 1]!.bend ?? 0 : 0;
-    return { time: note.startBeat * secondsPerBeat, cost: 1 + (bend !== previous ? 1 : 0) + (bend !== 0 ? 0.25 : 0) };
-  });
+  const events = sorted.map((note, index) => ({ time: note.startBeat * secondsPerBeat, cost: noteCost(note, sorted[index - 1]) }));
   if (events.length < 2) return { score: 0, level: 'easy' };
 
   const last = sorted.at(-1)!;

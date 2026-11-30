@@ -65,6 +65,20 @@ test('a page title tells a song apart by its version, else its artist, else its 
   assert.equal(songTitleQualifier(entry({})), 'Zelda');
 });
 
+test('a dated version never nests brackets: a bare medium gives way to the universe, a named work keeps its name', () => {
+  const entry = (universe: string, version: string) => ({ universe, version }) as Parameters<typeof songTitleQualifier>[0];
+  assert.equal(songTitleQualifier(entry('Aladdin', 'Film (1992)')), 'Aladdin, 1992');
+  assert.equal(songTitleQualifier(entry('Stranger Things', 'TV series (2016)')), 'Stranger Things, 2016');
+  assert.equal(songTitleQualifier(entry('Fullmetal Alchemist', 'Fullmetal Alchemist (2003)')), 'Fullmetal Alchemist, 2003');
+  const qualifiers = createSongbookEntries(DEMOS).map(songTitleQualifier);
+  assert.deepEqual(qualifiers.filter(qualifier => /[()]/.test(qualifier)), []);
+});
+
+test('an undated version stays the page title qualifier as written', () => {
+  const songOfTime = createSongbookEntries(DEMOS).find(song => song.id === 'catalogue-oot-song-of-time')!;
+  assert.equal(songDocumentTitle(songOfTime.title, songTitleQualifier(songOfTime)), 'Song of Time (Ocarina of Time) | Ocarina of Time Button Tabs');
+});
+
 test('every bundled song id is safe as a directory and URL segment', () => {
   assert.deepEqual(DEMOS.map(track => track.id).filter(id => !/^[a-z0-9-]+$/.test(id)), []);
 });

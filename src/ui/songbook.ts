@@ -554,17 +554,28 @@ export function universeLabel(universe: string): string {
 }
 
 /** One-line song detail: universe, then artist and version when present. */
-/** What a page title puts in brackets so songs that share a name stay apart: the version, else the artist, else the universe. */
+/** Whether a credit opens with the universe's name as a whole word, so showing both would repeat it. */
+function namesUniverse(credit: string, universe: string): boolean {
+  return credit.slice(0, universe.length).toLowerCase() === universe.toLowerCase()
+    && !/[\p{L}\p{N}]/u.test(credit.charAt(universe.length));
+}
+
+/**
+ * What a page title puts in brackets so songs that share a name stay apart: the version, else the artist, else the universe.
+ * A dated version such as `Film (1992)` would nest brackets, so its date follows a comma, and a bare medium
+ * that does not name the universe gives way to it: `Aladdin, 1992`, `Fullmetal Alchemist, 2003`.
+ */
 export function songTitleQualifier(entry: Pick<SongbookEntry, 'universe' | 'artist' | 'version'>): string {
-  return entry.version ?? entry.artist ?? universeLabel(entry.universe);
+  const universe = universeLabel(entry.universe);
+  const [, work = '', date] = entry.version?.match(/^(.*?)\s*\((.+)\)$/) ?? [];
+  if (date) return `${namesUniverse(work, universe) ? work : universe}, ${date}`;
+  return entry.version ?? entry.artist ?? universe;
 }
 
 export function songMeta(entry: SongbookEntry, { withUniverse = true } = {}): string {
   const universe = universeLabel(entry.universe);
   const credits = [entry.artist, entry.version].filter((credit): credit is string => !!credit);
-  const namesUniverse = (credit: string) => credit.slice(0, universe.length).toLowerCase() === universe.toLowerCase()
-    && !/[\p{L}\p{N}]/u.test(credit.charAt(universe.length));
-  const shown = withUniverse && !credits.some(namesUniverse);
+  const shown = withUniverse && !credits.some(credit => namesUniverse(credit, universe));
   return [...shown ? [universe] : [], ...credits].join(' · ');
 }
 

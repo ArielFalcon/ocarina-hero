@@ -3345,5 +3345,16 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 4.83,
       "level": "medium"
     }
+  },
+  {
+    "id": "catalogue-sugar-plum-fairy",
+    "title": "Dance of the Sugar Plum Fairy",
+    "subtitle": "The celesta theme, both phrases: G E G F-sharp settling on E, the chromatic D, C-sharp, C descent to B, then the answer that climbs to the high G and falls back through F-sharp and E to D-sharp",
+    "tempoBpm": 109.00014170018422,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 4.77,
+      "level": "medium"
+    }
   }
 ];

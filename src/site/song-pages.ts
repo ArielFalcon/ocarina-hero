@@ -7,6 +7,7 @@ import { GENERIC_UNIVERSES } from '../core/suggestions';
 import { songSuggestions, suggestionLink } from '../ui/song-affinity';
 import { openingNotes, songMeta, songTitleQualifier, type SongbookEntry } from '../ui/songbook';
 import { hubName, hubPath, hubUrl, plural, ZELDA_UNIVERSE, type Hub } from './hubs';
+import { songGuide, type SongGuide } from './song-guide';
 import type { PageHead } from './site';
 
 export interface SongPage {
@@ -29,11 +30,14 @@ export interface SongPage {
   readonly difficulty: DifficultyLevel;
   /** Button tab of the arrangement the lesson opens with. */
   readonly tab: string;
+  /** How that arrangement is played, over the passages a phone shows. */
+  readonly guide?: SongGuide;
 }
 
 export function songPageOf(song: SongbookEntry & { track: DemoTrack }): SongPage {
   const notes = openingNotes(song.track);
-  const passageCount = createPassages(notes, song.track.tempoBpm, song.track.phraseStarts).length;
+  const passages = createPassages(notes, song.track.tempoBpm, song.track.phraseStarts);
+  const passageCount = passages.length;
   return {
     id: song.id,
     title: song.title,
@@ -43,6 +47,7 @@ export function songPageOf(song: SongbookEntry & { track: DemoTrack }): SongPage
     details: lessonDetails(song.version, notes.length, passageCount).join(' · '),
     version: song.version, artist: song.artist, collections: song.collections ?? [], noteCount: notes.length, passageCount, difficulty: song.difficulty.level,
     tab: toTabText(notes, song.track.beatsPerBar, song.track.tempoBpm, { noteSeparator: ', ' }),
+    guide: songGuide({ notes, tempoBpm: song.track.tempoBpm, passages }),
   };
 }
 

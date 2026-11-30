@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
 import { RELATED_SHOWN, songArticleHtml, songCardsHtml, songSummary, type SongArticle } from '../src/site/song-article';
+import { songGuide } from '../src/site/song-guide';
 import { relatedSongs, songGroups, songPageOf } from '../src/site/song-pages';
 import { createSongbookEntries } from '../src/ui/songbook';
 
-const article: SongArticle = { title: 'Song of "Storms" & Rain', universe: 'The Legend of <Zelda>', version: 'Ocarina of Time', noteCount: 23, passageCount: 1, difficulty: 'medium', tab: 'L + D-pad up, R <b>' };
+const article: SongArticle = { id: 'song-of-storms', title: 'Song of "Storms" & Rain', universe: 'The Legend of <Zelda>', version: 'Ocarina of Time', noteCount: 23, passageCount: 1, difficulty: 'medium', tab: 'L + D-pad up, R <b>' };
 const related = [{ id: 'zeldas-lullaby', title: 'Zelda’s <Lullaby>', meta: 'Zelda · Ocarina of Time' }];
 
 test('the summary states the song, its version, size and difficulty from its own data', () => {
@@ -57,7 +58,19 @@ test('songs players may also like come first as cards, and the hint counts every
   const [before, after] = html.split('<h2 class="stitched-label">You may also like</h2>');
   assert.ok(after !== undefined && !before!.includes('data-song-link'));
   assert.ok(after.indexOf('data-song-link="tapion"') < after.indexOf('More The Legend of &lt;Zelda&gt; songs'));
-  assert.ok(html.includes('Button tab and 2 related songs'));
+  assert.ok(html.includes('<span class="song-about-title">Button tab</span><span class="song-about-hint">and 2 related songs</span>'));
   assert.doesNotMatch(songArticleHtml(article, related, '/'), /You may also like/);
   assert.equal(songCardsHtml(alsoLike, '/sub/'), '<ul class="song-cards"><li><a class="song-card" href="/sub/song/tapion/" data-song-link="tapion"><span class="song-card-title">Tapion’s Theme</span><span class="song-card-meta">Dragon Ball Z</span></a></li></ul>');
+});
+
+test('the guide and the curated intro stay open above the folded tab, escaped', () => {
+  const guide = songGuide({ notes: [{ pitch: 'A4', startBeat: 0, durationBeats: 1 }, { pitch: 'B4', bend: 1, startBeat: 1, durationBeats: 1 }], tempoBpm: 60, passages: [[0, 1]] });
+  const html = songArticleHtml({ ...article, id: 'catalogue-megalovania', guide }, related, '/');
+  const [open, folded] = html.split('<details class="song-about">');
+  assert.ok(folded !== undefined);
+  assert.ok(open!.startsWith('<section class="song-guide"><h2 class="stitched-label">How to play Song of &quot;Storms&quot; &amp; Rain</h2><p class="song-intro">Megalovania plays during'));
+  assert.ok(open!.includes('<dt>Bends</dt><dd>D-pad up (1, on Y)</dd>') && open!.includes('<strong>Practice tip:</strong>'));
+  assert.ok(!folded.includes('song-guide'));
+  assert.match(songArticleHtml({ ...article, id: 'catalogue-megalovania' }, [], '/'), /^<section class="song-guide"><h2 class="stitched-label">About Song of &quot;Storms&quot; &amp; Rain<\/h2><p class="song-intro">/);
+  assert.doesNotMatch(songArticleHtml({ ...article, id: 'no-intro' }, [], '/'), /song-guide/);
 });

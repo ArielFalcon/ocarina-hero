@@ -470,6 +470,17 @@ progress::-moz-progress-bar { background: transparent; }
 .song-article h2 { font-size: 21px; margin: 0 0 8px; }
 .song-article :is(h2, .song-cards-more):not(:first-child) { margin-top: 20px; }
 .song-article p { margin: 0 0 8px; }
+/* The guide stays open above the folded tab: a readable measure, the facts as a two-column list, the tip set off by a seam. */
+.song-guide { max-width: 72ch; margin-bottom: 16px; line-height: 1.45; }
+.song-intro { color: var(--text); }
+.song-guide-text { color: var(--muted); }
+.song-guide-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 12px 0; }
+.song-guide-facts > div { display: contents; }
+.song-guide-facts dt { color: var(--accent); }
+.song-guide-facts dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.song-article .song-guide-tip { margin: 12px 0 0; padding-left: 12px; border-left: 2px dashed var(--line); color: var(--text); }
+.song-guide-tip strong { font-weight: 400; color: var(--accent); }
+@media (max-width: 479px) { .song-guide-facts { grid-template-columns: minmax(0, 1fr); row-gap: 0; } .song-guide-facts dd { margin-bottom: 6px; } }
 /* Folded, the article is one line under the lesson; open, it lists the tab and the related songs as cards. */
 .song-about > summary { flex-wrap: wrap; column-gap: 12px; row-gap: 0; min-height: 48px; padding: 4px 0; }
 .song-about-title { font-size: 19px; color: var(--text); }

@@ -10,6 +10,7 @@ import { threadIcon } from '../thread-icons';
 import { instruction, platform, tabInstructions } from '../platform';
 import type { SongbookEntry } from '../songbook';
 import { songArticleHtml } from '../../site/song-article';
+import { songGuide } from '../../site/song-guide';
 import { rankedVisit, renderUpNext } from './suggestions';
 import { relatedSongs, songGroups, songPageLinks, type SongGroup, type SongPageLinks } from '../../site/song-pages';
 import { APP_BASE, type Source, analysisDownload, bends, bendsInput, fileName, pad, passageSelect, playButton, practiceStatus, preferences, progressTrack, recorded, simplifyInput, songComplete, songHint, state, tab } from './state';
@@ -36,6 +37,7 @@ export function bindStaff(): void {
     capacity = next;
     renderTab(anchor);
     renderLessonMeta();
+    renderSongArticle();
   }).observe(tab);
 }
 
@@ -215,8 +217,9 @@ function renderSongArticle(): void {
   if (!state.selectedEntry || !state.current) return;
   const links = articleLinks(state.selectedEntry);
   const html = songArticleHtml({
-    title: state.selectedEntry.title, universe: state.selectedEntry.universe, version: state.selectedEntry.version,
+    id: state.selectedEntry.id, title: state.selectedEntry.title, universe: state.selectedEntry.universe, version: state.selectedEntry.version,
     noteCount: recorded.length, passageCount: state.passages.length, difficulty: state.selectedEntry.difficulty.level, tab: currentTabText(),
+    guide: songGuide({ notes: recorded, tempoBpm: state.current.tempoBpm, passages: state.passages, scheme: platform().controls }),
   }, links.related, APP_BASE, links.alsoLike);
   if (html === articleHtml) return;
   articleHtml = html;

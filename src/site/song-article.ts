@@ -2,10 +2,13 @@ import type { DifficultyLevel } from '../core/difficulty';
 import { songPath } from '../ui/route';
 import { hubName, hubPath } from './hubs';
 import { infoLinksHtml } from './info-pages';
+import { guideText, type SongGuide } from './song-guide';
+import { SONG_INTROS } from './song-intros';
 import { escapeHtml, type SongLink } from './song-pages';
 
 /** What a song page states in words below the player. */
 export interface SongArticle {
+  readonly id: string;
   readonly title: string;
   readonly universe: string;
   readonly version?: string;
@@ -14,6 +17,8 @@ export interface SongArticle {
   readonly difficulty: DifficultyLevel;
   /** Button tab of the arrangement shown. */
   readonly tab: string;
+  /** How the arrangement shown is played, measured from its notes. */
+  readonly guide?: SongGuide;
 }
 
 const plural = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? '' : 's'}`;
@@ -30,13 +35,25 @@ export function songCardsHtml(links: readonly SongLink[], base: string): string 
   return `<ul class="song-cards">${links.map(card).join('')}</ul>`;
 }
 
+/** The song's curated introduction, when it has one, then how to play it: a paragraph, its facts and one practice tip. */
+function songGuideHtml(song: Pick<SongArticle, 'id' | 'title' | 'guide'>): string {
+  const intro = SONG_INTROS[song.id];
+  const about = intro ? `<p class="song-intro">${escapeHtml(intro)}</p>` : '';
+  if (!song.guide) return about && `<section class="song-guide"><h2 class="stitched-label">About ${escapeHtml(song.title)}</h2>${about}</section>`;
+  const { paragraph, facts, tip } = guideText(song.guide);
+  const list = facts.map(([term, value]) => `<div><dt>${escapeHtml(term)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
+  return `<section class="song-guide"><h2 class="stitched-label">How to play ${escapeHtml(song.title)}</h2>${about}`
+    + `<p class="song-guide-text">${escapeHtml(paragraph)}</p><dl class="song-guide-facts">${list}</dl>`
+    + `<p class="song-guide-tip"><strong>Practice tip:</strong> ${escapeHtml(tip)}</p></section>`;
+}
+
 /** Related songs shown as cards before the rest fold away under "Show N more". */
 export const RELATED_SHOWN = 6;
 
 /**
- * The visible content of a song page: its text tab, a summary and the other songs of its universe.
- * It sits folded under one disclosure, so the lesson stays a single screen on a phone; the text is still
- * in the page for search engines, which read folded content like open content.
+ * The content of a song page below the lesson: the guide to the song stays open, so readers and crawlers find it
+ * without opening anything; the text tab, a summary and the other songs of its universe fold under one disclosure.
+ * All of it sits after the lesson, so the staff and the controller keep their place on a phone.
  * The page renders it on the server; the app renders it again with the same function when another song opens.
  * `base` is the deployment base path, which ends with a slash.
  */
@@ -49,8 +66,8 @@ export function songArticleHtml(song: SongArticle, related: readonly SongLink[],
       + (rest.length ? `<details class="song-cards-more"><summary>Show ${rest.length} more</summary>${cards(rest)}</details>` : '')
     : '';
   const linked = alsoLike.length + related.length;
-  const hint = linked ? `Button tab and ${plural(linked, 'related song')}` : 'Button tab';
-  return `<details class="song-about"><summary><span class="song-about-title">About this song</span><span class="song-about-hint">${hint}</span></summary><div class="song-about-body">`
+  const hint = linked ? `<span class="song-about-hint">and ${plural(linked, 'related song')}</span>` : '';
+  return `${songGuideHtml(song)}<details class="song-about"><summary><span class="song-about-title">Button tab</span>${hint}</summary><div class="song-about-body">`
     + `<h2 class="stitched-label">Ocarina tab</h2><p class="song-summary">${escapeHtml(songSummary(song))}</p><p id="tab-text" class="tab-text">${escapeHtml(song.tab)}</p>${liked}${more}`
     + `<p class="song-home"><a href="${escapeHtml(base + hubPath(song.universe))}">All ${escapeHtml(hubName(song.universe))}</a> · <a href="${escapeHtml(base)}" data-view-link="catalog">Every song in the Ocarina Hero songbook</a></p><p class="song-home info-links">${infoLinksHtml(base)}</p></div></details>`;
 }

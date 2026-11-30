@@ -3334,5 +3334,16 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 9.02,
       "level": "expert"
     }
+  },
+  {
+    "id": "catalogue-gta-vi-flower-in-a-hurricane",
+    "title": "Flower In A Hurricane",
+    "subtitle": "The sung chorus of the Grand Theft Auto VI launch trailer song: the repeated G-sharp falling through F-sharp to E, the D-sharp E turns, the low G-sharp B climb and the D-sharp line that settles on C-sharp",
+    "tempoBpm": 126.000126000126,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 4.83,
+      "level": "medium"
+    }
   }
 ];

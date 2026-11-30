@@ -221,6 +221,7 @@ group('Clair Obscur: Expedition 33', ['Games'], 'gamepad', [
 group('Grand Theft Auto', ['Games'], 'gamepad', [
   ['catalogue-gta-san-andreas-theme', 'Main Theme', { version: 'Grand Theft Auto: San Andreas', aliases: ['Theme from San Andreas', 'GTA San Andreas theme', 'GTA SA', 'Michael Hunter'] }],
   ['catalogue-gta-iv-soviet-connection', 'Soviet Connection', { version: 'Grand Theft Auto IV', aliases: ['GTA IV theme', 'GTA 4 theme', 'Theme from GTA IV', 'Michael Hunter'] }],
+  ['catalogue-gta-vi-flower-in-a-hurricane', 'Flower In A Hurricane', { version: 'Grand Theft Auto VI', aliases: ['Justice', 'Tame Impala', 'SZA', 'King Gizzard & the Lizard Wizard', 'GTA VI theme', 'GTA 6 theme', 'GTA 6 trailer song'] }],
 ]);
 // Anime
 group('Naruto', ['Anime'], 'konohaLeaf', [

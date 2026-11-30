@@ -40,3 +40,9 @@ export function viewEntered(view: AppView, songId: string | null): void {
   timer.enter(kind, key, document.visibilityState === 'visible');
   if (timer.closedCount() >= MAX_BATCH_VIEWS) flush();
 }
+
+/** The player chose a suggested song; its view, once it opens, is reported as reached by a suggestion. */
+export function suggestionFollowed(songId: string): void {
+  if (!enabled) return;
+  timer.suggested(measuredView('lesson', songId).key);
+}

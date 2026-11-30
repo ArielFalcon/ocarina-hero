@@ -9,8 +9,12 @@ export const VIEW_KINDS = ['song', 'songbook', 'popular', 'other'] as const;
 export type ViewKind = typeof VIEW_KINDS[number];
 export const VIEW_DEVICES = ['mobile', 'desktop'] as const;
 export type ViewDevice = typeof VIEW_DEVICES[number];
-export const VIEW_ENTRIES = ['load', 'spa'] as const;
+/** How the view was reached: with the page load, by in-app navigation, or by following a song suggestion. */
+export const VIEW_ENTRIES = ['load', 'spa', 'suggestion'] as const;
 export type ViewEntry = typeof VIEW_ENTRIES[number];
+/** The suggestion experiment arm of the visit: `control` keeps the old next-song behavior, `ranked` shows ranked suggestions. */
+export const VIEW_ARMS = ['control', 'ranked'] as const;
+export type ViewArm = typeof VIEW_ARMS[number];
 
 export const DAY_MS = 86_400_000;
 /** Longer visible times are reported as this. */
@@ -25,6 +29,8 @@ export interface ViewReport {
   entry: ViewEntry;
   /** Whole visible seconds so far; every report of a view carries its total, never an increment. */
   seconds: number;
+  /** Absent for visits outside the experiment and for tabs older than it. */
+  arm?: ViewArm;
 }
 
 interface OpenView {
@@ -47,11 +53,15 @@ export interface ViewTimerOptions {
   now(): number;
   device(): ViewDevice;
   id(): string;
+  /** The visit's experiment arm, when it has one. */
+  arm?(): ViewArm | undefined;
 }
 
 export interface ViewTimer {
   /** The route now on screen; entering the view already open (same key) continues it. */
   enter(kind: ViewKind, key: string, visible: boolean): void;
+  /** The player followed a suggestion to this view; only the next entry, and only into this view, counts as reached by it. */
+  suggested(key: string): void;
   setVisible(visible: boolean): void;
   /** Reports for closed views and for the open view's time gained since its last report; closed views leave here. */
   take(): ViewReport[];
@@ -59,9 +69,10 @@ export interface ViewTimer {
   closedCount(): number;
 }
 
-export function createViewTimer({ now, device, id }: ViewTimerOptions): ViewTimer {
+export function createViewTimer({ now, device, id, arm = () => undefined }: ViewTimerOptions): ViewTimer {
   let current: OpenView | null = null;
   let closed: OpenView[] = [];
+  let suggestedKey: string | null = null;
 
   const pause = (view: OpenView, at: number): void => {
     if (view.visibleSince === null) return;
@@ -80,16 +91,19 @@ export function createViewTimer({ now, device, id }: ViewTimerOptions): ViewTime
     enter(kind, key, visible) {
       if (current?.key === key) return;
       const at = now();
-      const entry: ViewEntry = current ? 'spa' : 'load';
+      const entry: ViewEntry = !current ? 'load' : suggestedKey === key ? 'suggestion' : 'spa';
+      suggestedKey = null;
       if (current) { pause(current, at); closed.push(current); }
+      const visitArm = arm();
       current = {
-        report: { view: id(), day: Math.floor(at / DAY_MS), kind, device: device(), entry },
+        report: { view: id(), day: Math.floor(at / DAY_MS), kind, device: device(), entry, ...visitArm && { arm: visitArm } },
         key,
         visibleMs: 0,
         visibleSince: visible ? at : null,
         reportedSeconds: 0,
       };
     },
+    suggested(key) { suggestedKey = key; },
     setVisible(visible) {
       if (!current) return;
       const at = now();

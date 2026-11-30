@@ -1,8 +1,8 @@
 /**
  * Visible time per view (see `src/core/view-time.ts`), one row per view with its longest reported time.
- * Runs in the Pages Function `functions/api/view-time.ts`; storage is `migrations/0004_view_time.sql` as rekeyed by 0005.
+ * Runs in the Pages Function `functions/api/view-time.ts`; storage is `migrations/0004_view_time.sql`, rekeyed by 0005, with the arm of 0006.
  */
-import { DAY_MS, MAX_VIEW_SECONDS, VIEW_DEVICES, VIEW_ENTRIES, VIEW_KINDS, type ViewReport } from '../core/view-time';
+import { DAY_MS, MAX_VIEW_SECONDS, VIEW_ARMS, VIEW_DEVICES, VIEW_ENTRIES, VIEW_KINDS, type ViewReport } from '../core/view-time';
 import type { Database, PopularityContext } from './popularity';
 import { empty, readSameOriginJson } from './request';
 
@@ -23,22 +23,24 @@ export function parseViewReports(body: unknown, today: number): ViewReport[] | n
   const reports: ViewReport[] = [];
   for (const item of views) {
     if (typeof item !== 'object' || item === null) return null;
-    const { view, day, kind, device, entry, seconds } = item as Record<string, unknown>;
+    const { view, day, kind, device, entry, seconds, arm } = item as Record<string, unknown>;
     if (typeof view !== 'string' || !VIEW_ID.test(view)) return null;
     if (day !== today && day !== today - 1) return null;
     if (!oneOf(VIEW_KINDS, kind) || !oneOf(VIEW_DEVICES, device) || !oneOf(VIEW_ENTRIES, entry)) return null;
     if (!Number.isInteger(seconds) || (seconds as number) < 1 || (seconds as number) > MAX_VIEW_SECONDS) return null;
-    reports.push({ view, day, kind, device, entry, seconds: seconds as number });
+    // Tabs opened before the experiment send no arm.
+    if (arm !== undefined && !oneOf(VIEW_ARMS, arm)) return null;
+    reports.push({ view, day, kind, device, entry, seconds: seconds as number, ...arm !== undefined && { arm } });
   }
   return reports;
 }
 
 /** One upsert for the batch: a known view keeps what it was and only its time can grow. */
 export async function recordViews(db: Database, reports: readonly ViewReport[]): Promise<void> {
-  const rows = reports.map(() => '(?, ?, ?, ?, ?, ?)').join(', ');
-  await db.prepare(`INSERT INTO view_time (view, day, kind, device, entry, seconds) VALUES ${rows}
+  const rows = reports.map(() => '(?, ?, ?, ?, ?, ?, ?)').join(', ');
+  await db.prepare(`INSERT INTO view_time (view, day, kind, device, entry, seconds, arm) VALUES ${rows}
     ON CONFLICT DO UPDATE SET seconds = MAX(seconds, excluded.seconds)`)
-    .bind(...reports.flatMap(report => [report.view, report.day, report.kind, report.device, report.entry, report.seconds])).run();
+    .bind(...reports.flatMap(report => [report.view, report.day, report.kind, report.device, report.entry, report.seconds, report.arm ?? null])).run();
 }
 
 export async function handlePost(context: PopularityContext, now = Date.now()): Promise<Response> {

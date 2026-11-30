@@ -71,9 +71,14 @@ test('a lesson is measured as its song, and free play, the workshop and settings
   assert.equal(measuredView('workshop', null).kind, 'other');
 });
 
-function database() {
+const migration = (file: string) => readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8');
+const CREATED = migration('0004_view_time.sql');
+const DAY_KEYED = migration('0005_view_time_day_key.sql');
+
+/** Storage as production has it; `schema` picks an earlier one, which deploys may still meet. */
+function database(schema = [CREATED, DAY_KEYED]) {
   const sql = new DatabaseSync(':memory:');
-  sql.exec(readFileSync(new URL('../migrations/0004_view_time.sql', import.meta.url), 'utf8'));
+  for (const step of schema) sql.exec(step);
   const db: Database = {
     prepare(text) {
       const statement = (values: unknown[]) => ({
@@ -100,8 +105,8 @@ const report = (overrides: Partial<ViewReport> = {}): ViewReport => ({
   view: '11111111-2222-4333-8444-555555555555', day: DAY, kind: 'song', device: 'mobile', entry: 'load', seconds: 40, ...overrides,
 });
 
-test('a view is stored once with its longest reported time, whatever order the reports arrive in', async () => {
-  const { db, sql } = database();
+for (const [label, schema] of [['day-keyed table', undefined], ['table before the day key, while a deploy waits for the migration', [CREATED]]] as const) test(`a view is stored once with its longest reported time, whatever order the reports arrive in (${label})`, async () => {
+  const { db, sql } = database(schema);
   assert.equal((await post(db, { views: [report({ seconds: 40 })] })).status, 204);
   assert.equal((await post(db, { views: [report({ seconds: 130 })] })).status, 204);
   assert.equal((await post(db, { views: [report({ seconds: 70, kind: 'other' })] })).status, 204);
@@ -138,4 +143,16 @@ test('views older than the retention window are dropped when new ones arrive', a
     `a view stays for ${VIEW_RETENTION_DAYS} days, today included`);
   await post(db, { views: [report({ view: 'cccccccc-2222-4333-8444-555555555555', day: DAY + VIEW_RETENTION_DAYS })] }, lastDayKept + DAY_MS);
   assert.deepEqual(rows(sql).map(row => row.view), ['bbbbbbbb-2222-4333-8444-555555555555', 'cccccccc-2222-4333-8444-555555555555']);
+});
+
+test('keying by day keeps every stored view and leaves no secondary index to write', () => {
+  const sql = new DatabaseSync(':memory:');
+  sql.exec(CREATED);
+  sql.prepare('INSERT INTO view_time VALUES (?, ?, ?, ?, ?, ?), (?, ?, ?, ?, ?, ?)').run(
+    'bbbbbbbb-2222-4333-8444-555555555555', DAY, 'song', 'mobile', 'load', 40,
+    'aaaaaaaa-2222-4333-8444-555555555555', DAY + 1, 'popular', 'desktop', 'spa', 7);
+  const before = rows(sql);
+  sql.exec(DAY_KEYED);
+  assert.deepEqual(rows(sql), before);
+  assert.deepEqual(sql.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'view_time' AND sql IS NOT NULL").all(), []);
 });

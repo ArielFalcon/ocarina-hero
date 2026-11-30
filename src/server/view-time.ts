@@ -1,6 +1,6 @@
 /**
  * Visible time per view (see `src/core/view-time.ts`), one row per view with its longest reported time.
- * Runs in the Pages Function `functions/api/view-time.ts`; storage is `migrations/0004_view_time.sql`.
+ * Runs in the Pages Function `functions/api/view-time.ts`; storage is `migrations/0004_view_time.sql` as rekeyed by 0005.
  */
 import { DAY_MS, MAX_VIEW_SECONDS, VIEW_DEVICES, VIEW_ENTRIES, VIEW_KINDS, type ViewReport } from '../core/view-time';
 import type { Database, PopularityContext } from './popularity';
@@ -37,7 +37,7 @@ export function parseViewReports(body: unknown, today: number): ViewReport[] | n
 export async function recordViews(db: Database, reports: readonly ViewReport[]): Promise<void> {
   const rows = reports.map(() => '(?, ?, ?, ?, ?, ?)').join(', ');
   await db.prepare(`INSERT INTO view_time (view, day, kind, device, entry, seconds) VALUES ${rows}
-    ON CONFLICT (view) DO UPDATE SET seconds = MAX(seconds, excluded.seconds)`)
+    ON CONFLICT DO UPDATE SET seconds = MAX(seconds, excluded.seconds)`)
     .bind(...reports.flatMap(report => [report.view, report.day, report.kind, report.device, report.entry, report.seconds])).run();
 }
 

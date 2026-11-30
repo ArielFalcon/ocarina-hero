@@ -368,16 +368,16 @@ group('Les Misérables', ['Film'], 'film', [
   ['catalogue-do-you-hear-the-people-sing', 'Do You Hear the People Sing?', { version: 'Musical (1980)', aliases: ['Claude-Michel Schönberg', 'Alain Boublil', 'Herbert Kretzmer', 'Les Mis', 'Les Miserables'] }],
 ]);
 group('Moana', ['Film'], 'film', [
-  ['catalogue-how-far-ill-go', 'How Far I’ll Go', { version: 'Film (2016)', aliases: ['Lin-Manuel Miranda', 'Auliʻi Cravalho', 'Auli’i Cravalho', 'How Far Ill Go', 'Vaiana', 'Disney'] }],
+  ['catalogue-how-far-ill-go', 'How Far I’ll Go', { aliases: ['Moana (2016)', 'Lin-Manuel Miranda', 'Auliʻi Cravalho', 'Auli’i Cravalho', 'How Far Ill Go', 'Vaiana', 'Disney'] }],
 ]);
 group('Titanic', ['Film', 'Pop'], 'film', [
-  ['catalogue-my-heart-will-go-on', 'My Heart Will Go On', { version: 'Film (1997)', aliases: ['Céline Dion', 'Celine Dion', 'James Horner', 'Will Jennings', 'Love Theme from Titanic'] }],
+  ['catalogue-my-heart-will-go-on', 'My Heart Will Go On', { aliases: ['Titanic (1997)', 'Céline Dion', 'Celine Dion', 'James Horner', 'Will Jennings', 'Love Theme from Titanic'] }],
 ]);
 group('The Little Mermaid', ['Film'], 'film', [
-  ['catalogue-part-of-your-world', 'Part of Your World', { version: 'Film (1989)', aliases: ['Alan Menken', 'Howard Ashman', 'Jodi Benson', 'Ariel', 'Disney'] }],
+  ['catalogue-part-of-your-world', 'Part of Your World', { aliases: ['The Little Mermaid (1989)', 'Alan Menken', 'Howard Ashman', 'Jodi Benson', 'Ariel', 'Disney'] }],
 ]);
 group('Mulan', ['Film'], 'film', [
-  ['catalogue-ill-make-a-man-out-of-you', 'I’ll Make a Man Out of You', { version: 'Film (1998)', aliases: ['Matthew Wilder', 'David Zippel', 'Donny Osmond', 'Ill Make a Man Out of You', 'Be a Man', 'Disney'] }],
+  ['catalogue-ill-make-a-man-out-of-you', 'I’ll Make a Man Out of You', { aliases: ['Mulan (1998)', 'Matthew Wilder', 'David Zippel', 'Donny Osmond', 'Ill Make a Man Out of You', 'Be a Man', 'Disney'] }],
 ]);
 
 group('Spider-Man', ['Film'], 'film', [

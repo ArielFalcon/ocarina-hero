@@ -188,6 +188,10 @@ group('Doom', ['Games'], 'gamepad', [
 ]);
 group('Super Smash Bros.', ['Games'], 'gamepad', [
   ['catalogue-smash-melee-menu', 'Menu', { version: 'Super Smash Bros. Melee', aliases: ['Main Menu', 'Melee Menu', 'SSBM', 'Nintendo'] }],
+  ['catalogue-smash-ultimate-lifelight', 'Lifelight', { version: 'Super Smash Bros. Ultimate', aliases: ['Smash Ultimate main theme', 'Super Smash Bros. Ultimate theme', 'Hideki Sakamoto', 'Nintendo'] }],
+]);
+group('Star Fox', ['Games'], 'gamepad', [
+  ['catalogue-star-fox-64-corneria', 'Corneria', { version: 'Star Fox 64', aliases: ['Corneria theme', 'Starfox 64', 'Lylat Wars', 'Hajime Wakai', 'Koji Kondo', 'Nintendo'] }],
 ]);
 group('Animal Crossing', ['Games'], 'gamepad', [
   ['catalogue-animal-crossing-8-am', '8:00 AM', { aliases: ['Hourly Music', '8 AM', 'Kazumi Totaka', 'Nintendo'] }],
@@ -301,6 +305,7 @@ group('Indiana Jones', ['Film'], 'film', [['catalogue-raiders-march', 'The Raide
 group('The Avengers', ['Film'], 'film', [['catalogue-avengers-main-theme', 'Main Theme', { aliases: ['The Avengers', 'The Avengers (2012)', 'Avengers theme', 'Alan Silvestri', 'Marvel', 'Avengers: Doomsday'] }]]);
 group('Jurassic Park', ['Film'], 'film', [['catalogue-jurassic-park', 'Main Theme', { aliases: ['John Williams'] }]]);
 group('James Bond', ['Film'], 'film', [['catalogue-james-bond', 'Main Theme', { aliases: ['James Bond Theme', 'Monty Norman'] }]]);
+group('Power Rangers', ['Film'], 'film', [['catalogue-go-go-power-rangers', 'Go Go Power Rangers', { version: 'Mighty Morphin Power Rangers', aliases: ['Mighty Morphin Power Rangers theme', 'Power Rangers theme', 'Ron Wasserman'] }]]);
 group('Mission: Impossible', ['Film'], 'film', [['catalogue-mission-impossible', 'Main Theme', { aliases: ['Lalo Schifrin'] }]]);
 group('The Pink Panther', ['Film'], 'film', [['catalogue-pink-panther', 'Main Theme', { aliases: ['Henry Mancini'] }]]);
 group('Chariots of Fire', ['Film'], 'film', [['catalogue-chariots-of-fire', 'Main Theme', { aliases: ['Vangelis'] }]]);

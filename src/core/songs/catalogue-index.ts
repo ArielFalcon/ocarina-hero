@@ -3510,5 +3510,38 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 3.24,
       "level": "easy"
     }
+  },
+  {
+    "id": "catalogue-go-go-power-rangers",
+    "title": "Go Go Power Rangers",
+    "subtitle": "The chorus of the Mighty Morphin Power Rangers theme: the sung E E D E G E call answered by the E B A G F-sharp guitar riff, both twice, then the repeated-F line that turns on G and lands on the long E",
+    "tempoBpm": 187.00035841735362,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 4.23,
+      "level": "medium"
+    }
+  },
+  {
+    "id": "catalogue-smash-ultimate-lifelight",
+    "title": "Lifelight",
+    "subtitle": "The chorus of Lifelight, the Super Smash Bros. Ultimate main theme: four repeated Gs falling through F E-flat F to C, four As falling to the B-flat G cadence, then the climb through C-sharp E and B-flat to the held A",
+    "tempoBpm": 132.000132000132,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 4.93,
+      "level": "medium"
+    }
+  },
+  {
+    "id": "catalogue-star-fox-64-corneria",
+    "title": "Corneria",
+    "subtitle": "The main theme of Corneria in Star Fox 64: the strings line F A-flat E-flat D-flat, F A-flat D-flat C, F A-flat C B-flat D-flat A-flat into the long F and G-flat, stated twice, the second time resolving through G to the long B-flat",
+    "tempoBpm": 143.000143000143,
+    "beatsPerBar": 6,
+    "difficulty": {
+      "score": 5.87,
+      "level": "hard"
+    }
   }
 ];

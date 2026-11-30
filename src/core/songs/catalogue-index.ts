@@ -3316,11 +3316,11 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
   {
     "id": "catalogue-gta-san-andreas-theme",
     "title": "Theme from San Andreas",
-    "subtitle": "The lead synth hook of the Grand Theft Auto: San Andreas theme, stated twice: G, the E-flat D turn down to C, then the B-flat C answer that falls back to G",
+    "subtitle": "The lead synth hook of the Grand Theft Auto: San Andreas theme, stated twice: the low G pickup leaping to the high G, the E-flat D turn down to C, then the B-flat C answer that falls back to G",
     "tempoBpm": 97.00010993345792,
     "beatsPerBar": 4,
     "difficulty": {
-      "score": 6.47,
+      "score": 6.57,
       "level": "hard"
     }
   },

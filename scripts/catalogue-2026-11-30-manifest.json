@@ -3,12 +3,12 @@
   "id": "gta-san-andreas-theme",
   "title": "Theme from San Andreas",
   "category": "gaming",
-  "hook": "The lead synth hook of the Grand Theft Auto: San Andreas theme, stated twice: G, the E-flat D turn down to C, then the B-flat C answer that falls back to G",
+  "hook": "The lead synth hook of the Grand Theft Auto: San Andreas theme, stated twice: the low G pickup leaping to the high G, the E-flat D turn down to C, then the B-flat C answer that falls back to G",
   "source": {
    "file": "out/catalogue-2026-11-30/gta/sources/gta-san-andreas-theme-derived.mid",
    "page": "derived transcription of the lead hook (recording 35.29-45.19 s, two statements)",
    "url": "https://www.youtube.com/watch?v=7qfbi3HACV8",
-   "sha256": "b1aa4efec4793b2e9bec556729838cc91c34e2656216439081a9d5e7ae8cb2f5"
+   "sha256": "56976a2b709f7923ba185c726e7356916affd6b2b8c4183611f626edc7a3a189"
   },
   "trackIndex": 0,
   "indices": [
@@ -45,16 +45,18 @@
    30,
    31,
    32,
-   33
+   33,
+   34,
+   35
   ],
   "phraseStarts": [
    0,
-   17
+   18
   ],
   "beatsPerBar": 4,
   "evidence": {
    "level": "original-audio-audit-and-two-tutorial-rolls",
-   "summary": "Derived transcription (SHA-256 b1aa4efec4793b2e9bec556729838cc91c34e2656216439081a9d5e7ae8cb2f5) of the lead synth hook, 17 notes per statement, two statements as the recording plays them (it states the hook four times, 35.29, 40.24, 45.19 and 50.13 s, chroma similarity 0.97-1.00 to each other; 97 BPM from that 4.95 s period). Pitches audited on the original recording (Michael Hunter - Topic upload 7qfbi3HACV8, htdemucs \"other\" stem): fundamental energy per pitch at 31 ms steps over 49.95-55.3 s; every attack is the loudest of the candidate pitches (G6 41-43 dB against G5 31-32 dB on the first note; D#6 42, D6 42-47, C6 43-48, A#5 44-46, G5 40-43), the two D attacks of beats 2 and 2.5 show an 8 dB dip between them. Rhythm grid and octave relations from two falling-note tutorials read frame by frame (tools/roll2.py): PHianonize (EdRczJfN8Bk, roll SHA-256 9be62547...) equals all 34 pitches and onsets at shift -12; PianoBanano (0_bbtujDvRg, roll SHA-256 75b63450...) equals the pitch order of one statement with the two D attacks merged. Both tutorials add a low G one octave below the first G of each statement; the recording has no such attack (G5 stays 15-20 dB below the melody before each G6 entrance at 35.3, 40.3, 50.3 and 65.1 s), so it is left out; the low G there is the guitar/bass G4. Recognizability: 34 notes, 6 distinct pitches, longest same-pitch run 2.",
+   "summary": "Derived transcription (SHA-256 56976a2b709f7923ba185c726e7356916affd6b2b8c4183611f626edc7a3a189) of the lead synth hook, 18 notes per statement (the low-G pickup and the 17-note hook), two statements as the recording plays them (it states the hook four times, 35.29, 40.24, 45.19 and 50.13 s, chroma similarity 0.97-1.00 to each other; 97 BPM from that 4.95 s period). Pitches audited on the original recording (Michael Hunter - Topic upload 7qfbi3HACV8, htdemucs \"other\" stem): fundamental energy per pitch at 31 ms steps over 49.95-55.3 s; every attack is the loudest of the candidate pitches (G6 41-43 dB against G5 31-32 dB on the first note; D#6 42, D6 42-47, C6 43-48, A#5 44-46, G5 40-43), the two D attacks of beats 2 and 2.5 show an 8 dB dip between them. Rhythm grid and octave relations from two falling-note tutorials read frame by frame (tools/roll2.py): PHianonize (EdRczJfN8Bk, roll SHA-256 9be62547...) equals all 36 pitches and onsets at shift -12; PianoBanano (0_bbtujDvRg, roll SHA-256 75b63450...) equals the pitch order of one statement with the two D attacks merged. Both tutorials play a low G one octave below the first G of each statement, half a beat before it; in the separated stem it is weak (G5 15-20 dB below the melody), and the first delivery left it out. Owner correction 2026-11-30 after listening (verbatim): \"El tema de san Andreas está bien, solo falta una nota en el estribillo inicial que va antes de la primera actual, más grave\". The pickup is restored before both statements, as both tutorials play it. Recognizability: 36 notes, 6 distinct pitches, longest same-pitch run 2.",
    "urls": [
     "https://www.youtube.com/watch?v=7qfbi3HACV8",
     "https://www.youtube.com/watch?v=EdRczJfN8Bk",
@@ -105,7 +107,9 @@
     30,
     31,
     32,
-    33
+    33,
+    34,
+    35
    ],
    "pitchShift": -12
   }

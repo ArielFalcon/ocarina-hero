@@ -70,6 +70,13 @@ export function songSuggestions<T extends SongbookEntry>(entries: readonly T[], 
   return suggestSongs(entries, { ...context, pairs: CURATED_PAIRS, sequences: [GAME_SONG_IDS] }, count);
 }
 
+/** A suggestion as a song card: the title, then why. A title several songs share also names the universe, unless the reason does. */
+export function suggestionLink(pick: Suggestion<SongbookEntry>, entries: readonly SongbookEntry[]): { id: string; title: string; meta: string } {
+  const reason = reasonText(pick.reason, entries);
+  const sharedTitle = entries.some(entry => entry !== pick.song && entry.title === pick.song.title);
+  return { id: pick.song.id, title: pick.song.title, meta: sharedTitle && pick.reason.kind !== 'franchise' ? `${reason} · ${universeLabel(pick.song.universe)}` : reason };
+}
+
 const CATEGORY_TEXT: Readonly<Record<string, string>> = {
   Games: 'More game music', Anime: 'More anime', Film: 'More film and TV', Pop: 'More pop', Classics: 'More classics',
 };

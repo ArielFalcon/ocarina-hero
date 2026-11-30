@@ -28,7 +28,6 @@ export function parseViewReports(body: unknown, today: number): ViewReport[] | n
     if (day !== today && day !== today - 1) return null;
     if (!oneOf(VIEW_KINDS, kind) || !oneOf(VIEW_DEVICES, device) || !oneOf(VIEW_ENTRIES, entry)) return null;
     if (!Number.isInteger(seconds) || (seconds as number) < 1 || (seconds as number) > MAX_VIEW_SECONDS) return null;
-    // Tabs opened before the experiment send no arm.
     if (arm !== undefined && !oneOf(VIEW_ARMS, arm)) return null;
     reports.push({ view, day, kind, device, entry, seconds: seconds as number, ...arm !== undefined && { arm } });
   }

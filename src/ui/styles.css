@@ -482,6 +482,12 @@ progress::-moz-progress-bar { background: transparent; }
 .song-card:focus-visible { outline-offset: 3px; }
 .song-card-title { font-size: 16px; line-height: 1.2; overflow-wrap: break-word; }
 .song-card-meta { font-size: 13px; line-height: 1.25; color: var(--muted); }
+/* Up next: three song cards under the player; line two says why each one is there. A thread rule sets it apart. */
+.up-next { position: relative; min-width: 0; margin-top: 14px; padding-top: 16px; }
+.up-next::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--thread-rule); pointer-events: none; }
+.up-next h2 { font-size: 17px; margin: 0 0 8px; }
+.up-next .song-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.up-next .song-card-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .song-summary { color: var(--muted); }
 .song-links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); column-gap: 24px; }
 .song-links li { display: flex; flex-wrap: wrap; align-items: center; column-gap: .4em; min-height: 44px; min-width: 0; }
@@ -1072,6 +1078,10 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
 @media (max-width: 799px) {
   .scene-slot:is([data-scene-slot='heading'], [data-scene-slot='controller']) { display: none; }
   .score-panel > .scene-band { order: 2; flex: 1 1 100%; min-width: 0; }
+  /* Below the controller, above the scene band: the lesson keeps its single screen and the stage stays. */
+  .score-panel > .up-next { order: 2; flex: 1 1 100%; margin-top: 12px; padding-top: 14px; }
+  .up-next .song-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .up-next .song-cards > li:nth-child(odd):last-child { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .scene-piece, .scene-rig, .scene-react { animation: none !important; }

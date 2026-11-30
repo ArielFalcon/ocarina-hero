@@ -1,9 +1,10 @@
 ---
-import { songArticleHtml } from '../../site/song-article';
-import type { SongLink, SongPage } from '../../site/song-pages';
+import { songArticleHtml, songCardsHtml } from '../../site/song-article';
+import type { SongPage, SongPageLinks } from '../../site/song-pages';
 
-interface Props { song?: SongPage; related?: readonly SongLink[] }
-const { song, related = [] } = Astro.props;
+interface Props { song?: SongPage; links?: SongPageLinks }
+const { song, links } = Astro.props;
+const base = import.meta.env.BASE_URL;
 const Title = song ? 'h1' : 'h2';
 ---
 <section id="lesson-view" class="view lesson-view" data-scene-stage aria-labelledby="lesson-title" hidden={!song}>
@@ -35,6 +36,10 @@ const Title = song ? 'h1' : 'h2';
         <span class="input-frame select-frame rate-field"><span class="rate-icon" data-thread-icon="speed" aria-hidden="true"></span><select id="playback-rate" aria-label="Playback speed" title="Playback speed"><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select><span class="select-chevron" aria-hidden="true"></span></span>
         <label class="toggle repeat-toggle"><input id="repeat-passage" type="checkbox" /><span data-thread-icon="repeat"></span><span class="stitched-label">Repeat passage</span></label>
       </div>
+      <section id="up-next" class="up-next" aria-labelledby="up-next-title" hidden={!links?.upNext.length}>
+        <h2 id="up-next-title" class="stitched-label">Up next</h2>
+        <div id="up-next-cards" set:html={songCardsHtml(links?.upNext ?? [], base)} />
+      </section>
       <div class="scene-slot scene-band" data-scene-slot="band" aria-hidden="true"></div>
       <details class="lesson-options">
         <summary>Arrangement</summary>
@@ -53,5 +58,5 @@ const Title = song ? 'h1' : 'h2';
       <span class="scene-slot" data-scene-slot="controller" aria-hidden="true"></span>
     </section>
   </div>
-  <section id="song-article" class="song-article" aria-label="About this song" hidden={!song} set:html={song && songArticleHtml(song, related, import.meta.env.BASE_URL)} />
+  <section id="song-article" class="song-article" aria-label="About this song" hidden={!song} set:html={song && songArticleHtml(song, links?.related ?? [], base, links?.alsoLike)} />
 </section>

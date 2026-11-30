@@ -9,7 +9,7 @@ import Head from '../components/Head.astro';
 import { assetUrl, type PageHead } from '../site/site';
 import { DEFAULT_PLATFORM } from '../ui/platforms';
 import { TIPS } from '../ui/tips';
-import type { SongLink, SongPage } from '../site/song-pages';
+import type { SongPage, SongPageLinks } from '../site/song-pages';
 import '../ui/styles.css';
 import '../ui/retro.css';
 import '../ui/3ds.css';
@@ -18,14 +18,14 @@ interface Props {
   page: PageHead;
   /** The song the page opens on; the home opens on the songbook. */
   song?: SongPage;
-  /** The other songs of the song's universe, linked below the lesson. */
-  related?: readonly SongLink[];
+  /** The songs the song's page links: Up next, songs players may also like, the rest of its universe. */
+  links?: SongPageLinks;
   /** The page opens on the Popular view with the rows of the build's ranking; the home opens on the songbook. */
   popular?: { readonly rows: string; readonly ranking: string };
   /** Crawlable song list shown to visitors without scripts. */
   directory?: string;
 }
-const { page, song, related, popular, directory } = Astro.props;
+const { page, song, links, popular, directory } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -51,7 +51,7 @@ const { page, song, related, popular, directory } = Astro.props;
           </span>
         </header>
         <CatalogView hidden={!!song || !!popular} />
-        <LessonView song={song} related={related} />
+        <LessonView song={song} links={links} />
         <PopularView active={!!popular} rows={popular?.rows} ranking={popular?.ranking} />
         <WorkshopView />
         <SettingsView />

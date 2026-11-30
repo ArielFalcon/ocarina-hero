@@ -10,7 +10,8 @@ import { threadIcon } from '../thread-icons';
 import { instruction, platform, tabInstructions } from '../platform';
 import type { SongbookEntry } from '../songbook';
 import { songArticleHtml } from '../../site/song-article';
-import { relatedSongs, songGroups, type SongGroup } from '../../site/song-pages';
+import { rankedVisit, renderUpNext } from './suggestions';
+import { relatedSongs, songGroups, songPageLinks, type SongGroup, type SongPageLinks } from '../../site/song-pages';
 import { APP_BASE, type Source, analysisDownload, bends, bendsInput, fileName, pad, passageSelect, playButton, practiceStatus, preferences, progressTrack, recorded, simplifyInput, songComplete, songHint, state, tab } from './state';
 import { must } from './dom';
 import { closeAudioEditor, isImporting } from './workshop';
@@ -192,6 +193,18 @@ export function renderLessonMeta(): void {
 }
 
 let songGroupsCache: { entries: readonly SongbookEntry[]; groups: SongGroup[] } | undefined;
+type ArticleLinks = Pick<SongPageLinks, 'related' | 'alsoLike'>;
+let pageLinksCache: { entries: readonly SongbookEntry[]; id: string; links: ArticleLinks } | undefined;
+
+/** The songs the article links: what the song's page links in a ranked visit, the other songs of its universe by name in a control one. */
+function articleLinks(entry: SongbookEntry): ArticleLinks {
+  if (!rankedVisit()) {
+    if (songGroupsCache?.entries !== catalogue.entries) songGroupsCache = { entries: catalogue.entries, groups: songGroups(catalogue.entries) };
+    return { related: relatedSongs(songGroupsCache.groups, entry), alsoLike: [] };
+  }
+  if (pageLinksCache?.entries !== catalogue.entries || pageLinksCache.id !== entry.id) pageLinksCache = { entries: catalogue.entries, id: entry.id, links: songPageLinks(catalogue.entries, entry.id) };
+  return pageLinksCache.links;
+}
 
 let articleHtml = '';
 
@@ -200,11 +213,11 @@ function renderSongArticle(): void {
   const article = must('#song-article');
   article.hidden = !state.selectedEntry || !state.current;
   if (!state.selectedEntry || !state.current) return;
-  if (songGroupsCache?.entries !== catalogue.entries) songGroupsCache = { entries: catalogue.entries, groups: songGroups(catalogue.entries) };
+  const links = articleLinks(state.selectedEntry);
   const html = songArticleHtml({
     title: state.selectedEntry.title, universe: state.selectedEntry.universe, version: state.selectedEntry.version,
     noteCount: recorded.length, passageCount: state.passages.length, difficulty: state.selectedEntry.difficulty.level, tab: currentTabText(),
-  }, relatedSongs(songGroupsCache.groups, { id: state.selectedEntry.id, universe: state.selectedEntry.universe }), APP_BASE);
+  }, links.related, APP_BASE, links.alsoLike);
   if (html === articleHtml) return;
   articleHtml = html;
   // A new arrangement rewrites the text; the disclosures the player opened stay open.
@@ -233,6 +246,7 @@ export function updateLessonHeading(): void {
   must('#practice-mode').setAttribute('aria-pressed', String(state.practiceMode));
   must<HTMLButtonElement>('#open-import').disabled = state.current === null || state.selectedEntry !== null || isImporting();
   renderSongArticle();
+  renderUpNext();
   syncScene();
   refreshPracticeStatus();
 }

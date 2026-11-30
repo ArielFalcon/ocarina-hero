@@ -5,7 +5,8 @@ import { DEMOS } from './catalogue-loader';
 import { songDocumentTitle } from '../src/ui/route';
 import { createSongbookEntries, songTitleQualifier } from '../src/ui/songbook';
 import { homeHead, jsonLd } from '../src/site/site';
-import { homeDirectoryHtml, llmsTxt, relatedSongs, robotsTxt, sitemapXml, songGroups, songHead, songPageOf } from '../src/site/song-pages';
+import { homeDirectoryHtml, llmsTxt, relatedSongs, robotsTxt, sitemapXml, songGroups, songHead, songPageLinks, songPageOf } from '../src/site/song-pages';
+import { GAME_SONG_IDS } from '../src/ui/featured';
 
 const SITE = 'https://ocarinahero.app/';
 const song = { id: 'song-of-storms', title: 'Song of "Storms" & Rain', meta: 'Zelda · Ocarina of Time', qualifier: 'Ocarina of Time', universe: 'The Legend of <Zelda>', details: 'Ocarina of Time · 23 notes', tab: 'L R X | L + D-pad up' };
@@ -95,6 +96,35 @@ test('the other songs of a universe exclude the song itself', () => {
   const zelda = songPageOf(createSongbookEntries(DEMOS).find(entry => entry.id === 'lullaby-trigger')!);
   const others = relatedSongs(groups, zelda);
   assert.ok(others.length > 0 && !others.some(link => link.id === zelda.id));
+});
+
+test('a song page links ranked, deterministic suggestions: its franchise first, or six songs players may also like', () => {
+  const entries = createSongbookEntries(DEMOS);
+  const ids = (links: readonly { id: string }[]) => links.map(link => link.id);
+  const universeOf = (id: string) => entries.find(entry => entry.id === id)!.universe;
+
+  const single = songPageLinks(entries, 'catalogue-tapion');
+  assert.deepEqual(single, songPageLinks(entries, 'catalogue-tapion'), 'the same build gives the same links');
+  assert.equal(single.alsoLike.length, 6);
+  assert.deepEqual(single.related, []);
+  assert.equal(single.alsoLike[0]!.id, 'catalogue-naruto', 'a curated pair leads');
+  assert.ok(!ids(single.alsoLike).includes('catalogue-tapion'));
+
+  const [first, second] = GAME_SONG_IDS as readonly [string, string];
+  const zelda = songPageLinks(entries, first);
+  assert.deepEqual(zelda.alsoLike, [], 'a franchise keeps its own list');
+  assert.equal(zelda.related[0]!.id, second, 'the game\'s next song leads its franchise');
+  assert.deepEqual([...ids(zelda.related)].sort(), ids(relatedSongs(songGroups(entries), { id: first, universe: universeOf(first) })).sort(), 'every other song of the franchise stays linked');
+
+  const pop = songPageLinks(entries, 'v1');
+  assert.deepEqual(ids(pop.alsoLike).slice(0, 3).sort(), ['catalogue-mr-brightside', 'catalogue-numb', 'catalogue-smells-like-teen-spirit'], 'its curated pairs and the same artist lead a Pop song');
+  const linkedPop = [...ids(pop.alsoLike), ...ids(pop.related)].filter(id => universeOf(id) === 'Pop');
+  assert.equal(new Set(linkedPop).size, linkedPop.length, 'no Pop song is linked twice');
+  assert.deepEqual(linkedPop.sort(), entries.filter(entry => entry.universe === 'Pop' && entry.id !== 'v1').map(entry => entry.id).sort(), 'every other Pop song stays linked');
+
+  assert.equal(zelda.upNext.length, 3);
+  assert.deepEqual(zelda.upNext[0], { id: second, title: entries.find(entry => entry.id === second)!.title, meta: 'More Zelda' }, 'Up next words why each song is there');
+  assert.ok(entries.every(entry => songPageLinks(entries, entry.id).upNext.every(link => !/[\u2013\u2014]/.test(link.meta))), 'no dashes in the reasons');
 });
 
 test('the home page lists every song as a link for crawlers that do not run scripts, Zelda first', () => {

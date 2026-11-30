@@ -1,15 +1,15 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import AppShell from '../../layouts/AppShell.astro';
-import { groups, modified, pages } from '../../site/songs';
+import { modified, pages, songbook } from '../../site/songs';
 import { SITE_URL } from '../../site/config';
-import { relatedSongs, songHead } from '../../site/song-pages';
+import { songHead, songPageLinks } from '../../site/song-pages';
 
 export const getStaticPaths = (() => pages.map(song => ({
   params: { id: song.id },
-  props: { song, related: relatedSongs(groups, song) },
+  props: { song, links: songPageLinks(songbook, song.id) },
 }))) satisfies GetStaticPaths;
 
-const { song, related } = Astro.props;
+const { song, links } = Astro.props;
 ---
-<AppShell page={songHead(song, SITE_URL, modified.get(song.id))} song={song} related={related} />
+<AppShell page={songHead(song, SITE_URL, modified.get(song.id))} song={song} links={links} />

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { suggestSongs, type SuggestionContext, type SuggestionSong } from '../src/core/suggestions';
-import { CURATED_PAIRS } from '../src/ui/song-affinity';
+import { CURATED_PAIRS, suggestionLink } from '../src/ui/song-affinity';
 import { GAME_SONG_IDS } from '../src/ui/featured';
 import { createVisit, VISIT_STORAGE } from '../src/ui/session-history';
 import { createSongbookEntries } from '../src/ui/songbook';
@@ -73,6 +73,15 @@ test('after slot A, no two picks share a universe (or a Pop artist) while others
   assert.notEqual(picks[2]!.song.categories[0], 'Games', 'slot A came from the franchise, so slot C changes category');
   const pops = rank(LIBRARY, { currentId: 'queen' });
   assert.equal(new Set(pops.map(pick => pick.song.artist ?? pick.song.universe)).size, pops.length);
+});
+
+test('in season one Christmas song joins the picks, not three, unless the current song is a Christmas song', () => {
+  const carol = (id: string, artist: string): Song => ({ ...pop(id, artist), collections: ['christmas'] });
+  const songs = [pop('current', 'Darude'), carol('carol-a', 'A'), carol('carol-b', 'B'), carol('carol-c', 'C'), pop('plain-a', 'D'), pop('plain-b', 'E')];
+  const today = new Date(2026, 11, 1);
+  const christmas = (currentId: string) => rank(songs, { currentId, today }).filter(pick => pick.song.collections?.includes('christmas')).length;
+  assert.equal(christmas('current'), 1);
+  assert.equal(christmas('carol-a'), 2, 'more of a Christmas song is more Christmas');
 });
 
 test('the difficulty target follows practice: completed songs push it up, struggles pull it down', () => {
@@ -163,4 +172,13 @@ test('the visit keeps its arm, seed and outcomes in session storage, and lives o
   assert.equal(memory.arm, 'ranked');
   assert.deepEqual(memory.songs(progress), [{ id: 'b', outcome: 'opened' }, { id: 'a', outcome: 'completed' }]);
   assert.equal(createVisit(undefined, () => 1_000, () => 0.1).arm, 'control');
+});
+
+test('a suggestion card names the universe of a title several songs share, unless its reason already does', () => {
+  const entries = createSongbookEntries([...CATALOGUE_INDEX, ...INLINE_DEMOS]);
+  const mainTheme = entries.find(entry => entry.id === 'catalogue-chrono-trigger-main-theme')!;
+  const unique = entries.find(entry => entry.id === 'catalogue-megalovania')!;
+  assert.deepEqual(suggestionLink({ song: mainTheme, reason: { kind: 'popular' } }, entries), { id: mainTheme.id, title: 'Main Theme', meta: 'Popular now · Chrono Trigger' });
+  assert.equal(suggestionLink({ song: mainTheme, reason: { kind: 'franchise', universe: 'Chrono Trigger' } }, entries).meta, 'More Chrono Trigger');
+  assert.equal(suggestionLink({ song: unique, reason: { kind: 'popular' } }, entries).meta, 'Popular now');
 });

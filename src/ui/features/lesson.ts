@@ -22,6 +22,16 @@ function switchLessonMode(practice: boolean): void {
   updateLessonHeading();
 }
 
+/** A song card opens in the app, counted as a suggestion when it was one; a modified click keeps the browser's own link behavior. */
+function openSongLink(event: MouseEvent, suggested: boolean): void {
+  const link = (event.target as Element).closest<HTMLElement>('[data-song-link]');
+  const entry = link && catalogue.entries.find(item => item.id === link.dataset.songLink);
+  if (!entry || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (suggested) suggestionFollowed(entry.id);
+  openSong(entry);
+}
+
 export function bindLesson(): void {
   must<HTMLButtonElement>('#clear').addEventListener('click', () => {
     closeAudioEditor();
@@ -132,12 +142,7 @@ export function bindLesson(): void {
 
   must('#open-import').addEventListener('click', () => showView('lesson'));
 
-  /** A related song of the article opens in the app; a modified click keeps the browser's own link behavior. */
-  must('#song-article').addEventListener('click', event => {
-    const link = (event.target as Element).closest<HTMLElement>('[data-song-link]');
-    const entry = link && catalogue.entries.find(item => item.id === link.dataset.songLink);
-    if (!entry || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    openSong(entry);
-  });
+  must('#song-article').addEventListener('click', event => openSongLink(event, false));
+
+  must('#up-next').addEventListener('click', event => openSongLink(event, true));
 }

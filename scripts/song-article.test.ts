@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
-import { RELATED_SHOWN, songArticleHtml, songSummary, type SongArticle } from '../src/site/song-article';
+import { RELATED_SHOWN, songArticleHtml, songCardsHtml, songSummary, type SongArticle } from '../src/site/song-article';
 import { relatedSongs, songGroups, songPageOf } from '../src/site/song-pages';
 import { createSongbookEntries } from '../src/ui/songbook';
 
@@ -49,4 +49,15 @@ test('the article folds under one closed disclosure, and related songs past the 
   assert.ok(links.slice(0, RELATED_SHOWN).every(link => shown!.includes(`data-song-link="${link.id}"`)));
   assert.ok(links.slice(RELATED_SHOWN).every(link => !shown!.includes(`data-song-link="${link.id}"`) && folded.includes(`data-song-link="${link.id}"`)));
   assert.doesNotMatch(songArticleHtml(article, links.slice(0, RELATED_SHOWN), '/'), /song-cards-more/);
+});
+
+test('songs players may also like come first as cards, and the hint counts every linked song', () => {
+  const alsoLike = [{ id: 'tapion', title: 'Tapion’s Theme', meta: 'Dragon Ball Z' }];
+  const html = songArticleHtml(article, related, '/', alsoLike);
+  const [before, after] = html.split('<h2 class="stitched-label">You may also like</h2>');
+  assert.ok(after !== undefined && !before!.includes('data-song-link'));
+  assert.ok(after.indexOf('data-song-link="tapion"') < after.indexOf('More The Legend of &lt;Zelda&gt; songs'));
+  assert.ok(html.includes('Button tab and 2 related songs'));
+  assert.doesNotMatch(songArticleHtml(article, related, '/'), /You may also like/);
+  assert.equal(songCardsHtml(alsoLike, '/sub/'), '<ul class="song-cards"><li><a class="song-card" href="/sub/song/tapion/" data-song-link="tapion"><span class="song-card-title">Tapion’s Theme</span><span class="song-card-meta">Dragon Ball Z</span></a></li></ul>');
 });

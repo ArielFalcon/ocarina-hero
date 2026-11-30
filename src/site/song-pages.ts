@@ -3,6 +3,8 @@ import type { DemoTrack } from '../core/demo';
 import { toTabText } from '../core/tab';
 import { createPassages, lessonDetails } from '../ui/lesson';
 import { popularPath, songDocumentTitle, songPath } from '../ui/route';
+import { GENERIC_UNIVERSES } from '../core/suggestions';
+import { songSuggestions, suggestionLink } from '../ui/song-affinity';
 import { openingNotes, songMeta, songTitleQualifier, type SongbookEntry } from '../ui/songbook';
 import { hubName, hubPath, hubUrl, plural, ZELDA_UNIVERSE, type Hub } from './hubs';
 import type { PageHead } from './site';
@@ -92,6 +94,37 @@ export function homeDirectoryHtml(groups: readonly SongGroup[], siteUrl: string,
 /** The songs of a song's universe other than itself. */
 export function relatedSongs(groups: readonly SongGroup[], song: Pick<SongPage, 'id' | 'universe'>): SongLink[] {
   return (groups.find(group => group.universe === song.universe)?.songs ?? []).filter(link => link.id !== song.id);
+}
+
+/** Songs players may also like, on pages whose universe has no franchise list to offer. */
+const ALSO_LIKE_COUNT = 6;
+export const UP_NEXT_COUNT = 3;
+
+/** The songs a song page links: the Up next strip (its line two says why), songs players may also like, and the rest of its universe. */
+export interface SongPageLinks {
+  readonly upNext: readonly SongLink[];
+  readonly alsoLike: readonly SongLink[];
+  readonly related: readonly SongLink[];
+}
+
+/**
+ * Ranked with the app's suggestion score on a cold start (no visit, popularity, date or jitter), so a build always
+ * links the same songs. A franchise lists its other songs, best first; a single-song universe, Pop and Classics
+ * add six songs players may also like, and Pop and Classics still list the rest of their universe.
+ */
+export function songPageLinks(entries: readonly SongbookEntry[], id: string): SongPageLinks {
+  const song = entries.find(entry => entry.id === id);
+  if (!song) return { upNext: [], alsoLike: [], related: [] };
+  const link = (entry: SongbookEntry): SongLink => ({ id: entry.id, title: entry.title, meta: songMeta(entry) });
+  const universe = entries.filter(entry => entry.universe === song.universe);
+  const alsoLike = GENERIC_UNIVERSES.has(song.universe) || universe.length === 1
+    ? songSuggestions(entries, { currentId: id }, ALSO_LIKE_COUNT).map(pick => pick.song) : [];
+  const related = songSuggestions(universe, { currentId: id }, universe.length).map(pick => pick.song).filter(entry => !alsoLike.includes(entry));
+  return {
+    upNext: songSuggestions(entries, { currentId: id }, UP_NEXT_COUNT).map(pick => suggestionLink(pick, entries)),
+    alsoLike: alsoLike.map(link),
+    related: related.map(link),
+  };
 }
 
 /** A plain-text guide to the site for language models (https://llmstxt.org). */

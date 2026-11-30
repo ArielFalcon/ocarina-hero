@@ -54,7 +54,7 @@ const OUTCOME_WEIGHT: Record<VisitOutcome, number> = { completed: 1, practiced: 
 const EARLIER_DECAY = 0.6;
 const MAX_EARLIER = 5;
 /** Universes that collect unrelated songs; there an artist plays the part of a franchise. */
-const GENERIC_UNIVERSES = new Set(['Pop', 'Classics']);
+export const GENERIC_UNIVERSES: ReadonlySet<string> = new Set(['Pop', 'Classics']);
 const SHARED_ARTIST_EXCLUDED = 'Traditional';
 const CHRISTMAS = 'christmas';
 const JITTER = 0.3;
@@ -190,14 +190,18 @@ export function suggestSongs<T extends SuggestionSong>(songs: readonly T[], cont
     }
   }
 
-  // The other slots: the best remaining songs from families not picked yet; the third leaves the category after a franchise slot A.
+  // The other slots: the best remaining songs from families, and collections other than the current song's, not picked yet;
+  // the third leaves the category after a franchise slot A.
   while (picks.length < count) {
     const taken = new Set(picks.map(pick => family(pick.song)));
+    const takenCollections = new Set(picks.flatMap(pick => pick.song.collections ?? []).filter(collection => !current.collections?.includes(collection)));
+    const fresh = (candidate: Scored<T>) => !taken.has(family(candidate.song)) && !candidate.song.collections?.some(collection => takenCollections.has(collection));
     const remaining = ranked.filter(candidate => !picks.some(pick => pick.song.id === candidate.song.id));
     if (!remaining.length) break;
     const leaveCategory = fromFranchise && picks.length === 2;
     const preferences = [
-      (candidate: Scored<T>) => !taken.has(family(candidate.song)) && (!leaveCategory || candidate.song.categories[0] !== current.categories[0]),
+      (candidate: Scored<T>) => fresh(candidate) && (!leaveCategory || candidate.song.categories[0] !== current.categories[0]),
+      fresh,
       (candidate: Scored<T>) => !taken.has(family(candidate.song)),
       () => true,
     ];

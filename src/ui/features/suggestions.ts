@@ -1,11 +1,13 @@
 import type { Suggestion, VisitOutcome } from '../../core/suggestions';
+import { songCardsHtml } from '../../site/song-article';
+import { UP_NEXT_COUNT } from '../../site/song-pages';
 import { nextSong } from '../featured';
 import { loadPopular, type PopularEntry } from '../popularity';
 import { completedIds } from '../progress';
 import { currentVisit } from '../session-history';
-import { songSuggestions } from '../song-affinity';
+import { songSuggestions, suggestionLink } from '../song-affinity';
 import type { SongbookEntry } from '../songbook';
-import { nextSongButton, songComplete, state } from './state';
+import { APP_BASE, nextSongButton, songComplete, state } from './state';
 import { must } from './dom';
 import { catalogue } from './songbook';
 
@@ -18,10 +20,10 @@ let popular: readonly PopularEntry[] = [];
 let popularRequested = false;
 
 /** Fetch the shared ranking once the page is idle; suggestions use it as soon as it arrives. */
-export function prefetchPopularity(): void {
+function prefetchPopularity(): void {
   if (popularRequested) return;
   popularRequested = true;
-  const fetchRanking = () => void loadPopular().then(list => { popular = list; }, () => {});
+  const fetchRanking = () => void loadPopular().then(list => { popular = list; refreshUpNext(); });
   if ('requestIdleCallback' in window) window.requestIdleCallback(fetchRanking, { timeout: 4000 });
   else setTimeout(fetchRanking, 1500);
 }
@@ -68,3 +70,35 @@ export function offerNextStep(after: 'listen' | 'practice'): void {
   must('#practice-from-listen').hidden = after !== 'listen';
   songComplete.hidden = false;
 }
+
+const upNext = must('#up-next');
+const upNextCards = must('#up-next-cards');
+let upNextSong: string | null = null;
+/** Once the player reaches for the strip (pointer, touch or focus), its cards stay where they are. */
+let upNextHeld = false;
+let upNextHtml = '';
+
+function fillUpNext(): void {
+  const links = lessonSuggestions(UP_NEXT_COUNT).map(pick => suggestionLink(pick, catalogue.entries));
+  const html = songCardsHtml(links, APP_BASE);
+  if (html === upNextHtml) return;
+  upNextHtml = html;
+  upNextCards.innerHTML = html;
+}
+
+/** The Up next strip of a ranked visit's song lesson, ranked again whenever another song opens. */
+export function renderUpNext(): void {
+  const entry = state.selectedEntry;
+  upNext.hidden = !entry || !state.current || !rankedVisit();
+  if (upNext.hidden || !entry || entry.id === upNextSong) return;
+  upNextSong = entry.id;
+  upNextHeld = false;
+  fillUpNext();
+}
+
+/** New information (the shared ranking) re-ranks the strip until the player reaches for it. */
+function refreshUpNext(): void {
+  if (!upNext.hidden && !upNextHeld) fillUpNext();
+}
+
+for (const type of ['pointerover', 'touchstart', 'focusin'] as const) upNext.addEventListener(type, () => { upNextHeld = true; }, { passive: true });

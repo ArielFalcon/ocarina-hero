@@ -3499,5 +3499,16 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 5.77,
       "level": "hard"
     }
+  },
+  {
+    "id": "catalogue-i-see-the-light",
+    "title": "I See the Light",
+    "subtitle": "The first chorus of the Tangled lantern duet, three lines from the rising A-B-C call to the low C that closes it",
+    "tempoBpm": 90.00009000009,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 3.24,
+      "level": "easy"
+    }
   }
 ];

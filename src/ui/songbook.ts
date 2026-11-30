@@ -355,6 +355,9 @@ group('Aladdin', ['Film'], 'film', [
   ['catalogue-prince-ali', 'Prince Ali', { version: 'Film (1992)', aliases: ['Alan Menken', 'Howard Ashman', 'Robin Williams'] }],
   ['catalogue-a-whole-new-world', 'A Whole New World', { version: 'Film (1992)', aliases: ['Alan Menken', 'Tim Rice', 'Brad Kane', 'Lea Salonga', 'Peabo Bryson', 'Regina Belle', 'Aladdin'] }],
 ]);
+group('Tangled', ['Film'], 'film', [
+  ['catalogue-i-see-the-light', 'I See the Light', { version: 'Film (2010)', aliases: ['Alan Menken', 'Glenn Slater', 'Mandy Moore', 'Zachary Levi', 'Rapunzel'] }],
+]);
 group('Frozen', ['Film'], 'film', [
   ['catalogue-let-it-go', 'Let It Go', { version: 'Film (2013)', aliases: ['Idina Menzel', 'Kristen Anderson-Lopez', 'Robert Lopez', 'Disney Frozen'] }],
 ]);

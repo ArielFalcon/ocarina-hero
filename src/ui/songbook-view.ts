@@ -11,6 +11,7 @@ import { SAVED_STORAGE } from './local-data';
 import { readStored, writeStored } from './storage';
 import type { SongbookFilters } from './arrival';
 import { songPath } from './route';
+import { feedAdPositions } from '../site/ads';
 import { DIFFICULTY_NAMES, escapeHtml, playsHtml, rankHtml, sealMarkup, songRowHtml } from '../site/song-row';
 
 /** Below this many results the list is short enough to scan, so the letter rail is hidden. */
@@ -175,6 +176,8 @@ export class SongbookView {
     prefetch(entry: SongbookEntry): void;
     /** The player points at, presses or focuses a song: warm its page too, it is likely to open next. */
     intent(entry: SongbookEntry): void;
+    /** The in-feed ad for the `index`-th place of the full list, or null; absent while the build has no ads. */
+    feedAd?(index: number): string | null;
     savedChanged(): void;
     savedFilterChanged(): void;
     progress(): Progress;
@@ -505,7 +508,7 @@ export class SongbookView {
     const shelves = this.reset.hidden && result.length > 0;
     this.writeList({
       resume: shelves ? this.resumeShelfHtml(progress, completed) : null,
-      rows: result.length ? [...shelves ? this.featuredShelvesHtml(completed) : [], ...result.map(entry => this.rowHtml(entry, completed, anchors.get(entry.id)))] : [`<p class="empty">${this.onlySaved && !this.savedCount() ? `No saved songs yet. Tap ${threadIcon('heart-empty', 'inline-icon')}<span class="visually-hidden">the heart</span> next to a song to keep it here.` : 'No melodies found. Try another title or clear your filters.'}</p>`],
+      rows: result.length ? [...shelves ? this.featuredShelvesHtml(completed) : [], ...this.withFeedAds(result.map(entry => this.rowHtml(entry, completed, anchors.get(entry.id))), shelves ? result.map(entry => anchors.get(entry.id)) : [])] : [`<p class="empty">${this.onlySaved && !this.savedCount() ? `No saved songs yet. Tap ${threadIcon('heart-empty', 'inline-icon')}<span class="visually-hidden">the heart</span> next to a song to keep it here.` : 'No melodies found. Try another title or clear your filters.'}</p>`],
     });
     if (focused && !focused.isConnected) {
       const buttons = [...this.list.querySelectorAll<HTMLElement>(FOCUSABLE_ROW_CONTROLS)];
@@ -519,6 +522,18 @@ export class SongbookView {
     this.renderJourney(progress);
     this.renderPopularView(progress, completed);
     this.watchRows();
+  }
+
+  /** The full, unfiltered list carries in-feed ads between its letter groups; a search or filter shows none. */
+  private withFeedAds(rows: string[], letters: readonly (string | undefined)[]): string[] {
+    const feedAd = this.callbacks.feedAd;
+    if (!feedAd) return rows;
+    const positions = feedAdPositions(letters);
+    for (let index = positions.length - 1; index >= 0; index--) {
+      const ad = feedAd(index);
+      if (ad) rows.splice(positions[index]!, 0, ad);
+    }
+    return rows;
   }
 
   private writeList(next: ListMarkup): void {

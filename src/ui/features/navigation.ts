@@ -62,6 +62,8 @@ export function showView(next: AppView, pushHistory = true): void {
   viewEntered(next, state.selectedEntry?.id ?? null);
   if (next === 'workshop') void loadWorkshopTools();
   must('.app').classList.toggle('is-lesson', next === 'lesson');
+  // A song's lesson, not free play or a Workshop melody: the only lesson that may carry ads.
+  must('.app').classList.toggle('is-song-lesson', next === 'lesson' && state.selectedEntry !== null);
   for (const name of ['catalog', 'popular', 'lesson', 'workshop', 'settings'] as const) {
     must(`#${name}-view`).hidden = next !== name;
   }

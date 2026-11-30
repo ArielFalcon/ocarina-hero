@@ -927,7 +927,7 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
 .quick-play[data-state='playing'] .thread-icon, .quick-play[data-state='paused'] .thread-icon { box-shadow: 0 0 0 2px #604620, 0 0 0 3.5px #c19845; }
 .song-row .quick-play { margin-right: -9px; }
 
-.mini-player { position: absolute; bottom: calc(100% + 8px); left: 10px; right: 10px; z-index: 10; display: grid; gap: 2px; padding: 8px 12px 6px; border-radius: 6px; background: var(--bg) var(--cloth) repeat top left / var(--cloth-size); box-shadow: var(--slot-raised), 0 6px 16px #050a0699; }
+.mini-player { position: absolute; bottom: calc(100% + 8px - var(--ad-strip-space, 0px)); left: 10px; right: 10px; z-index: 10; display: grid; gap: 2px; padding: 8px 12px 6px; border-radius: 6px; background: var(--bg) var(--cloth) repeat top left / var(--cloth-size); box-shadow: var(--slot-raised), 0 6px 16px #050a0699; }
 #main-content::after { content: ''; display: block; height: var(--mini-player-space, 0px); }
 /* Tip card: centred over the dimmed app; it never pauses playback. */
 .support-card { position: fixed; top: 50%; left: 50%; translate: -50% -50%; z-index: 11; width: min(380px, calc(100% - 32px)); padding: 14px 16px 10px; border-radius: 6px; background: var(--bg) var(--cloth) repeat top left / var(--cloth-size); box-shadow: var(--slot-raised), 0 6px 16px #050a0699; }
@@ -1103,3 +1103,33 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
   .scene-piece[data-role='effect'] { display: none; }
 }
 @media (forced-colors: active) { .scene-slot { display: none; } }
+
+/* Ads (src/site/ads.ts, on only when its flag is): a quiet frame on dark cloth with a thread seam, labelled, that
+   reserves its unit's size before the ad arrives. Supporters (html[data-ads='off']) get none. */
+.ad-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0 8px; border: 1px dashed #a2824959; border-radius: 6px; background: #18251b8c; }
+.ad-label { font: 12px/1.2 var(--story-font); letter-spacing: .06em; color: var(--muted); }
+.ad-unit { display: block; width: var(--ad-w); height: var(--ad-h); max-width: 100%; overflow: hidden; }
+@media (min-width: 800px) { .ad-unit { width: var(--ad-w-wide); height: var(--ad-h-wide); } }
+@media (max-width: 389px) { .ad-unit { width: var(--ad-w-narrow, var(--ad-w)); height: var(--ad-h-narrow, var(--ad-h)); } }
+html[data-ads='off'] .ad-slot { display: none !important; }
+/* Above a song's notes: full width on phones; from 1100px in the page header beside the brand, inside its height, so
+   the staff and the Play row stay where they are. Between 800 and 1099px there is no room for it. */
+.ad-slot--lesson { flex: 0 0 100cqw; margin: 2px calc(50% - 50cqw) 4px; border-inline: 0; border-radius: 0; }
+.ad-slot--head { display: none; }
+@media (min-width: 800px) { .ad-slot--lesson { display: none; } }
+@media (min-width: 1100px) {
+  /* Cloth over the heading figure's cord, so nothing hangs across the ad. */
+  .app.is-song-lesson .ad-slot--head { position: relative; z-index: 1; display: flex; flex-direction: row; gap: 10px; margin-block: -12px; margin-inline: auto; padding: 3px 10px 3px 12px; background: var(--bg) var(--cloth) repeat top left / var(--cloth-size); }
+}
+.app:not(.is-song-lesson) .ad-slot--song-banner, .app:not(.is-song-lesson) .ad-slot--song-rect { display: none; }
+.ad-slot--song-rect { margin: 14px 0 6px; }
+@media (max-width: 799px) { .score-panel > .ad-slot--song-rect { order: 2; flex: 0 0 100cqw; margin-inline: calc(50% - 50cqw); border-inline: 0; border-radius: 0; } }
+/* Above the bottom navigation of the Songbook and Popular; while the quick player is open the strip rises above it
+   and the player takes its place (src/ui/ads.ts measures the strip for the player). */
+.ad-slot--bottom-strip { position: relative; z-index: 9; top: 0; padding-bottom: 6px; border-width: 1px 0 0; border-radius: 0; background: var(--bg) var(--cloth) repeat top left / var(--cloth-size); }
+.app:not(:has(#catalog-view:not([hidden]), #popular-view:not([hidden]))) .ad-slot--bottom-strip { display: none; }
+.menu-footer:has(#mini-player:not([hidden])) .ad-slot--bottom-strip { top: calc(-1 * var(--mini-player-space, 0px)); border-bottom-width: 1px; }
+.feed-ad { grid-column: 1 / -1; margin: 12px 0; }
+/* Below 340px the Songbook column beside the letter rail is narrower than any in-feed size: no in-feed ad there. */
+@media (max-width: 339px) { .feed-ad { display: none; } }
+@media (forced-colors: active) { .ad-slot { border-color: CanvasText; } }

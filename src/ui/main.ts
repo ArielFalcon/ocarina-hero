@@ -10,6 +10,7 @@ import { bindSettings, syncLink } from './features/settings';
 import { bindSupport } from './features/support';
 import { bindStaff, renderTab } from './features/staff';
 import { bindScenes } from './features/scenes';
+import { startAds } from './ads';
 
 /** The app's entry: the features own their parts of the page; this wires them in order. */
 buildPad();
@@ -28,6 +29,8 @@ for (const icon of document.querySelectorAll<HTMLElement>('[data-thread-icon]'))
 bindSettings();
 bindSupport();
 bindScenes();
+// After support: a tip confirmed by this very page load already turns ads off.
+startAds();
 
 restoreView();
 // After the page has loaded and gone idle, so the first paint and the song lists never wait for the drop.

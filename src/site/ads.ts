@@ -1,0 +1,103 @@
+/**
+ * Google AdSense, the single source of the ad configuration. Ads are manual ad units with a size reserved per
+ * placement (never Auto ads), each requested once per page load when it nears the screen; nothing refreshes them.
+ * While `enabled` is false the build carries no ad script, no ad markup and no reserved space. Activation steps
+ * (slot ids, Content-Security-Policy, consent) are in docs/project-notes.md, "Ads (AdSense)".
+ */
+import { ADSENSE_CLIENT } from './config';
+import { SUPPORTER_DAYS, SUPPORTER_STORAGE } from '../ui/supporter';
+
+/**
+ * Where ads may appear: above a song's notes (`song-banner`, in the page header on wide screens), under its Up next
+ * strip (`song-rect`), the strip above the bottom navigation of the Songbook and Popular (`bottom-strip`) and
+ * between letter groups of the Songbook list (`feed`).
+ */
+export const AD_PLACEMENTS = ['song-banner', 'song-rect', 'bottom-strip', 'feed'] as const;
+export type AdPlacement = typeof AD_PLACEMENTS[number];
+
+export interface AdsConfig {
+  readonly enabled: boolean;
+  /** The AdSense publisher id, `ca-pub-` and 16 digits. */
+  readonly client: string;
+  /** The AdSense ad unit id of each placement; a placement without one shows nothing. */
+  readonly slots: Readonly<Record<AdPlacement, string>>;
+}
+
+export const ADS: AdsConfig = {
+  enabled: false,
+  client: ADSENSE_CLIENT,
+  slots: { 'song-banner': '', 'song-rect': '', 'bottom-strip': '', feed: '' },
+};
+
+type AdSize = readonly [width: number, height: number];
+
+/**
+ * Reserved ad size per placement, in CSS pixels: on phones, from the 800px layout breakpoint (`wide`) and, where the
+ * phone size does not fit, below 390px (`narrow`: the Songbook column beside the letter rail is 302px wide at 390px).
+ */
+export const AD_SIZES: Readonly<Record<AdPlacement, { readonly phone: AdSize; readonly wide: AdSize; readonly narrow?: AdSize }>> = {
+  'song-banner': { phone: [320, 50], wide: [468, 60] },
+  'song-rect': { phone: [300, 250], wide: [300, 250] },
+  'bottom-strip': { phone: [320, 50], wide: [728, 90] },
+  feed: { phone: [300, 250], wide: [728, 90], narrow: [250, 250] },
+};
+
+/** In-feed slots one Songbook list may hold. */
+export const FEED_AD_LIMIT = 4;
+/** Songs between two in-feed slots, and before the first one, so none shows on the first screen. */
+export const FEED_AD_SPACING = 12;
+
+const CLIENT_ID = /^ca-pub-\d{16}$/;
+
+export function adsActive(config: AdsConfig): boolean {
+  return config.enabled && CLIENT_ID.test(config.client);
+}
+
+/** The AdSense loader, added by the page once a slot nears the screen. */
+export function adsLoaderUrl(config: AdsConfig): string {
+  return `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${config.client}`;
+}
+
+/**
+ * One ad slot: a quiet labelled frame that reserves its size, with the ad unit the page requests when it nears the
+ * screen. `variant` tells apart two elements of one placement (the song banner of the header and of the lesson).
+ * Empty while ads are off or the placement has no ad unit.
+ */
+export function adSlotHtml(placement: AdPlacement, config: AdsConfig = ADS, variant = ''): string {
+  const slot = config.slots[placement];
+  if (!adsActive(config) || !slot) return '';
+  const { phone: [width, height], wide: [wideWidth, wideHeight], narrow } = AD_SIZES[placement];
+  const size = `--ad-w:${width}px;--ad-h:${height}px;--ad-w-wide:${wideWidth}px;--ad-h-wide:${wideHeight}px${narrow ? `;--ad-w-narrow:${narrow[0]}px;--ad-h-narrow:${narrow[1]}px` : ''}`;
+  return `<aside class="ad-slot ad-slot--${placement}${variant ? ` ad-slot--${variant}` : ''}" aria-label="Advertisement" style="${size}">`
+    + '<span class="ad-label" aria-hidden="true">Advertisement</span>'
+    + `<ins class="adsbygoogle ad-unit" data-ad-client="${config.client}" data-ad-slot="${slot}" data-ad-placement="${placement}"></ins></aside>`;
+}
+
+/**
+ * Rows of the Songbook list before which an in-feed slot goes: at the first letter group that starts at least
+ * `FEED_AD_SPACING` songs after the list's start or the previous slot, at most `FEED_AD_LIMIT` of them.
+ * `letters` holds, per song row, the letter it starts a group of, if any.
+ */
+export function feedAdPositions(letters: readonly (string | undefined)[]): number[] {
+  const positions: number[] = [];
+  let since = 0;
+  letters.forEach((letter, index) => {
+    if (positions.length < FEED_AD_LIMIT && letter !== undefined && since >= FEED_AD_SPACING) {
+      positions.push(index);
+      since = 0;
+    }
+    since++;
+  });
+  return positions;
+}
+
+/**
+ * Hides the slots for a supporter before the first paint (it runs in theme-init.js, as CSP forbids inline scripts):
+ * ads stay off for `SUPPORTER_DAYS` after a confirmed tip, the rule of `src/ui/supporter.ts`. Empty while ads are off.
+ */
+export function supporterAdsGate(config: AdsConfig = ADS): string {
+  if (!adsActive(config)) return '';
+  return `// Supporters see no ads. Generated from src/site/ads.ts.
+try { var tip = JSON.parse(localStorage.getItem(${JSON.stringify(SUPPORTER_STORAGE)}) || 'null'), since = tip && tip.since, now = Date.now(); if (typeof since === 'number' && since >= 0 && now >= since && now - since < ${SUPPORTER_DAYS * 86_400_000}) document.documentElement.dataset.ads = 'off'; } catch {}
+`;
+}

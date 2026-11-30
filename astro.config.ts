@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import { SITE_URL } from './src/site/config';
+import { ADS, adsActive } from './src/site/ads';
 
 export default defineConfig({
   site: SITE_URL,
@@ -19,6 +20,8 @@ export default defineConfig({
   compressHTML: false,
   vite: {
     build: { assetsInlineLimit: 0 },
+    // Client code reads this constant, so with ads off the minifier drops every ad path from the bundles.
+    define: { __ADS__: JSON.stringify(adsActive(ADS)) },
     // tailscale serve proxies with the tailnet hostname as Host header.
     server: { allowedHosts: ['.ts.net'] },
   },

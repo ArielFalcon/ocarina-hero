@@ -11,6 +11,7 @@ import { must } from './dom';
 import { updateLessonHeading } from './staff';
 import { openSong, syncRoute } from './navigation';
 import { songPlaying } from './support';
+import { feedAdHtml } from '../ads';
 
 /** Notes of curated songs are separate files, fetched on demand and warmed when a song is likely to open. */
 export const trackLoader = createTrackLoader(LISTING, sourcesByFile(import.meta.glob<SongData>('../../core/songs/catalogue/*.json', { import: 'default' })));
@@ -23,6 +24,7 @@ export const catalogue = new SongbookView(must('#catalog-view'), LISTING, {
     trackLoader.prefetch(entry.id);
     prefetch(songPath(APP_BASE, entry.id));
   },
+  feedAd: __ADS__ ? feedAdHtml : undefined,
   quickPlay: entry => {
     reportPlay(entry.id, 'quick-play');
     miniPlayer.toggle(entry);

@@ -14,6 +14,8 @@ export default defineConfig({
     // The CSP is script-src 'self': every script and stylesheet is a file.
     inlineStylesheets: 'never',
   },
+  // Every song opens as its own page; links marked `data-astro-prefetch` fetch it as they are pressed (the Songbook also on hover).
+  prefetch: { prefetchAll: false, defaultStrategy: 'tap' },
   compressHTML: false,
   vite: {
     build: { assetsInlineLimit: 0 },

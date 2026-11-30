@@ -4,7 +4,9 @@ import { MiniPlayer } from '../mini-player';
 import { SongbookView } from '../songbook-view';
 import { loadPopular, reportPlay } from '../popularity';
 import { bindPullToRefresh } from '../pull-refresh';
-import { engine, state } from './state';
+import { prefetch } from 'astro:prefetch';
+import { songPath } from '../route';
+import { APP_BASE, engine, state } from './state';
 import { must } from './dom';
 import { updateLessonHeading } from './staff';
 import { openSong, syncRoute } from './navigation';
@@ -16,8 +18,11 @@ export const trackLoader = createTrackLoader(LISTING, sourcesByFile(import.meta.
 export const songOpening = latestRequest();
 
 export const catalogue = new SongbookView(must('#catalog-view'), LISTING, {
-  select: entry => openSong(entry),
   prefetch: entry => trackLoader.prefetch(entry.id),
+  intent: entry => {
+    trackLoader.prefetch(entry.id);
+    prefetch(songPath(APP_BASE, entry.id));
+  },
   quickPlay: entry => {
     reportPlay(entry.id, 'quick-play');
     miniPlayer.toggle(entry);

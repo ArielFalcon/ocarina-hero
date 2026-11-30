@@ -29,9 +29,9 @@ export function songSummary(song: SongArticle): string {
   return `${song.title}${song.version ? ` (${song.version})` : ''} from ${song.universe}: ${plural(song.noteCount, 'note')} in ${plural(song.passageCount, 'passage')}, ${level} difficulty.`;
 }
 
-/** Song links as cards: the title, then a line about the song. The app opens them in place (`data-song-link`). */
+/** Song links as cards: the title, then a line about the song. Each opens its song's page; the app tags a followed suggestion (`data-song-link`). */
 export function songCardsHtml(links: readonly SongLink[], base: string): string {
-  const card = (link: SongLink) => `<li><a class="song-card" href="${escapeHtml(songPath(base, link.id))}" data-song-link="${escapeHtml(link.id)}"><span class="song-card-title">${escapeHtml(link.title)}</span><span class="song-card-meta">${escapeHtml(link.meta)}</span></a></li>`;
+  const card = (link: SongLink) => `<li><a class="song-card" href="${escapeHtml(songPath(base, link.id))}" data-song-link="${escapeHtml(link.id)}" data-astro-prefetch><span class="song-card-title">${escapeHtml(link.title)}</span><span class="song-card-meta">${escapeHtml(link.meta)}</span></a></li>`;
   return `<ul class="song-cards">${links.map(card).join('')}</ul>`;
 }
 

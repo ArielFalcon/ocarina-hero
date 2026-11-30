@@ -58,3 +58,19 @@ export function currentVisit(): Visit {
   tabVisit ??= createVisit(sessionStore(), Date.now, Math.random);
   return tabVisit;
 }
+
+/** The view a followed suggestion leads to, waiting in session storage for the song page the click loads. */
+const FOLLOWED_SUGGESTION_STORAGE = 'ocarina.followed-suggestion.v1';
+
+/** The player followed a suggestion to the view `key`; the next page of the tab reads it once. */
+export function followSuggestion(key: string, storage: StorageLike | undefined = sessionStore()): void {
+  writeStored(FOLLOWED_SUGGESTION_STORAGE, key, storage ?? null);
+}
+
+/** The suggestion followed from the previous page, removed as it is read so only one page is tagged by it. */
+export function takeFollowedSuggestion(storage: StorageLike | undefined = sessionStore()): string | null {
+  const store = storage ?? null;
+  const { value } = readStored(FOLLOWED_SUGGESTION_STORAGE, stored => typeof stored === 'string' ? stored : null, store);
+  if (value !== null) writeStored(FOLLOWED_SUGGESTION_STORAGE, null, store);
+  return value;
+}

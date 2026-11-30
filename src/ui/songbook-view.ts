@@ -9,6 +9,8 @@ import { missedSearchNoter, normalizeSearch } from '../core/search-text';
 import { reportMissedSearch, type PopularEntry } from './popularity';
 import { SAVED_STORAGE } from './local-data';
 import { readStored, writeStored } from './storage';
+import type { SongbookFilters } from './arrival';
+import { songPath } from './route';
 import { DIFFICULTY_NAMES, escapeHtml, playsHtml, rankHtml, sealMarkup, songRowHtml } from '../site/song-row';
 
 /** Below this many results the list is short enough to scan, so the letter rail is hidden. */
@@ -30,11 +32,6 @@ const CATEGORY_ICONS: Record<SongCategory, ThreadIcon> = { All: 'songbook', Game
 /** A visible count badge; the noun stays available to assistive technology only. */
 function countHtml(count: number, noun: string): string {
   return `<span class="count-badge" aria-hidden="true">${count}</span><span class="visually-hidden">${count} ${noun}</span>`;
-}
-
-/** A click the browser would follow as a link in place, not into a new tab or window. */
-function isPlainClick(event: MouseEvent): boolean {
-  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
 function shelfTitle(text: string): string {
@@ -173,10 +170,11 @@ export class SongbookView {
   }, { rootMargin: '120px 0px' });
 
   constructor(private root: HTMLElement, tracks: readonly (DemoTrack | TrackSummary)[], private callbacks: {
-    select(entry: SongbookEntry): void;
     quickPlay(entry: SongbookEntry): void;
-    /** Warm the notes of a song the player is likely to open next. */
+    /** Warm the notes of a song the player may open soon. */
     prefetch(entry: SongbookEntry): void;
+    /** The player points at, presses or focuses a song: warm its page too, it is likely to open next. */
+    intent(entry: SongbookEntry): void;
     savedChanged(): void;
     savedFilterChanged(): void;
     progress(): Progress;
@@ -272,16 +270,12 @@ export class SongbookView {
       });
       this.categoryFold.fold();
     });
+    // A song's title is a plain link to its page; the row's buttons save it or play it here.
     const onRowClick = (event: MouseEvent) => {
-      const button = (event.target as Element).closest<HTMLElement>('[data-song], [data-save], [data-quick-play]');
+      const button = (event.target as Element).closest<HTMLElement>('[data-save], [data-quick-play]');
       if (button?.dataset.save) { this.toggleSaved(button.dataset.save); return; }
-      const id = button?.dataset.quickPlay ?? button?.dataset.song;
-      const entry = id && this.entries.find(item => item.id === id);
-      if (!entry) return;
-      if (button!.dataset.quickPlay) { this.callbacks.quickPlay(entry); return; }
-      if (!isPlainClick(event)) return;
-      event.preventDefault();
-      this.callbacks.select(entry);
+      const entry = button && this.entries.find(item => item.id === button.dataset.quickPlay);
+      if (entry) this.callbacks.quickPlay(entry);
     };
     this.list.addEventListener('click', onRowClick);
     this.popularList?.addEventListener('click', onRowClick);
@@ -289,16 +283,11 @@ export class SongbookView {
     const onRowIntent = (event: Event) => {
       const id = (event.target as Element).closest<HTMLElement>('[data-song], [data-quick-play]')?.dataset;
       const entry = id && this.entries.find(item => item.id === (id.quickPlay ?? id.song));
-      if (entry) this.callbacks.prefetch(entry);
+      if (entry) this.callbacks.intent(entry);
     };
     for (const list of [this.list, this.popularList, this.journey]) {
       for (const type of ['pointerover', 'pointerdown', 'focusin']) list?.addEventListener(type, onRowIntent);
     }
-    this.journey.addEventListener('click', event => {
-      const id = (event.target as Element).closest<HTMLButtonElement>('[data-song]')?.dataset.song;
-      const entry = id && this.entries.find(item => item.id === id);
-      if (entry) this.callbacks.select(entry);
-    });
     this.filterChanged();
   }
 
@@ -348,6 +337,20 @@ export class SongbookView {
 
   /** Redraw the list after progress changed elsewhere. */
   refresh(): void { this.renderResults(); }
+
+  /** The search and filters the player chose, kept while they visit a song page. */
+  chosenFilters(): SongbookFilters {
+    return { query: this.search.value, category: this.category, universe: this.universe, difficulty: this.difficulty };
+  }
+
+  /** Bring back filters kept earlier in the tab; Saved keeps every category, and a universe no longer listed falls back to all. */
+  restoreFilters(filters: SongbookFilters): void {
+    this.search.value = filters.query;
+    this.category = !this.onlySaved && filters.category in CATEGORY_ICONS ? filters.category : 'All';
+    this.universe = filters.universe;
+    this.difficulty = filters.difficulty;
+    this.filterChanged();
+  }
 
   /** Browser storage rejected a write: the count line tells the user nothing will be kept. */
   noteSessionOnly(): void {
@@ -564,9 +567,9 @@ export class SongbookView {
   private renderJourney(progress: Progress): void {
     const { resume, popular } = journey(this.entries, progress, this.popular);
     const resumeMeta = resume && [songMeta(resume.entry), resume.progress.completed && 'Completed', resume.progress.bestCombo > 1 && `Best combo ×${resume.progress.bestCombo}`].filter(Boolean).join(' · ');
-    const resumeHtml = resume ? `<section class="journey-section"><p class="eyebrow stitched-label">Continue</p><button class="song-open" type="button" data-song="${escapeHtml(resume.entry.id)}">${sealHtml(resume.entry.icon, resume.entry.difficulty.level)}<span class="song-copy"><span class="song-title">${escapeHtml(resume.entry.title)}</span><span class="song-meta">${escapeHtml(resumeMeta || '')}<span class="visually-hidden"> · ${DIFFICULTY_NAMES[resume.entry.difficulty.level]} difficulty</span></span></span></button></section>` : '';
+    const resumeHtml = resume ? `<section class="journey-section"><p class="eyebrow stitched-label">Continue</p><a class="song-open" href="${escapeHtml(songPath(import.meta.env.BASE_URL, resume.entry.id))}" data-song="${escapeHtml(resume.entry.id)}" data-astro-prefetch>${sealHtml(resume.entry.icon, resume.entry.difficulty.level)}<span class="song-copy"><span class="song-title">${escapeHtml(resume.entry.title)}</span><span class="song-meta">${escapeHtml(resumeMeta || '')}<span class="visually-hidden"> · ${DIFFICULTY_NAMES[resume.entry.difficulty.level]} difficulty</span></span></span></a></section>` : '';
     const body = popular.length
-      ? `<section class="journey-section"><h2 id="journey-title" class="embroidered">Most popular</h2><p class="journey-note">What players have been playing lately.</p><ol class="popular-list">${popular.map(({ entry, plays }, index) => `<li><button class="popular-song" type="button" data-song="${escapeHtml(entry.id)}" title="${escapeHtml(entry.title)} · ${escapeHtml(universeLabel(entry.universe))}">${rankHtml(index + 1)}<span class="popular-copy"><span class="popular-title">${escapeHtml(entry.title)}</span><span class="popular-meta">${escapeHtml(universeLabel(entry.universe))}</span></span>${playsHtml(plays)}</button></li>`).join('')}</ol></section>`
+      ? `<section class="journey-section"><h2 id="journey-title" class="embroidered">Most popular</h2><p class="journey-note">What players have been playing lately.</p><ol class="popular-list">${popular.map(({ entry, plays }, index) => `<li><a class="popular-song" href="${escapeHtml(songPath(import.meta.env.BASE_URL, entry.id))}" data-song="${escapeHtml(entry.id)}" data-astro-prefetch title="${escapeHtml(entry.title)} · ${escapeHtml(universeLabel(entry.universe))}">${rankHtml(index + 1)}<span class="popular-copy"><span class="popular-title">${escapeHtml(entry.title)}</span><span class="popular-meta">${escapeHtml(universeLabel(entry.universe))}</span></span>${playsHtml(plays)}</a></li>`).join('')}</ol></section>`
       : '<h2 id="journey-title" class="embroidered">One passage<br>at a time.</h2><p>Listen to a melody, follow the staff and make it yours on the controller.</p>';
     this.journey.innerHTML = resumeHtml + body;
   }

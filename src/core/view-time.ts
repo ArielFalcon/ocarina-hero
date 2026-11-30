@@ -1,15 +1,15 @@
 /**
  * Visible time per view: how long each song, Songbook or Popular view stays on screen. It sizes the in-view ad
  * refresh decision (a slot may refresh after 30 to 60 s in view), so only time with the page visible counts.
- * A view is one route of the single-page app: the first one arrives with the page load, later ones by in-app
- * navigation. Each view gets a random id that names nothing but that view; no visitor or session data is kept.
+ * A view is one route of the app: the first one arrives with the page load (every song is its own page), later ones
+ * by in-page navigation between the hash views. Each view gets a random id that names nothing but that view; no visitor or session data is kept.
  */
 
 export const VIEW_KINDS = ['song', 'songbook', 'popular', 'other'] as const;
 export type ViewKind = typeof VIEW_KINDS[number];
 export const VIEW_DEVICES = ['mobile', 'desktop'] as const;
 export type ViewDevice = typeof VIEW_DEVICES[number];
-/** How the view was reached: with the page load, by in-app navigation, or by following a song suggestion. */
+/** How the view was reached: with the page load, by in-page navigation (hash views), or by following a song suggestion. */
 export const VIEW_ENTRIES = ['load', 'spa', 'suggestion'] as const;
 export type ViewEntry = typeof VIEW_ENTRIES[number];
 /** The suggestion experiment arm of the visit: `control` keeps the old next-song behavior, `ranked` shows ranked suggestions. */
@@ -60,7 +60,10 @@ export interface ViewTimerOptions {
 export interface ViewTimer {
   /** The route now on screen; entering the view already open (same key) continues it. */
   enter(kind: ViewKind, key: string, visible: boolean): void;
-  /** The player followed a suggestion to this view; only the next entry, and only into this view, counts as reached by it. */
+  /**
+   * The player followed a suggestion to this view; only the next entry, and only into this view, counts as reached by it.
+   * Before the page's first view it is the suggestion the previous page's click followed: that view is tagged, not `load`.
+   */
   suggested(key: string): void;
   setVisible(visible: boolean): void;
   /** Reports for closed views and for the open view's time gained since its last report; closed views leave here. */
@@ -91,7 +94,7 @@ export function createViewTimer({ now, device, id, arm = () => undefined }: View
     enter(kind, key, visible) {
       if (current?.key === key) return;
       const at = now();
-      const entry: ViewEntry = !current ? 'load' : suggestedKey === key ? 'suggestion' : 'spa';
+      const entry: ViewEntry = suggestedKey === key ? 'suggestion' : !current ? 'load' : 'spa';
       suggestedKey = null;
       if (current) { pause(current, at); closed.push(current); }
       const visitArm = arm();

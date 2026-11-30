@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createViewTimer, DAY_MS, MAX_VIEW_SECONDS, measuredView, type ViewArm, type ViewReport } from '../src/core/view-time';
 import { handlePost, MAX_BATCH_VIEWS, VIEW_RETENTION_DAYS } from '../src/server/view-time';
 import type { Database } from '../src/server/popularity';
+import { followSuggestion, takeFollowedSuggestion } from '../src/ui/session-history';
 
 const DAY = 20_000;
 const START = DAY * DAY_MS + 1_000;
@@ -74,6 +75,29 @@ test('a song opened from a suggestion is tagged as such, with the visit arm, and
   plain.views.enter('song', 'song:megalovania', true);
   plain.advance(2_000);
   assert.ok(!('arm' in plain.views.take()[0]!), 'a visit without an arm reports none');
+});
+
+test('a suggestion followed on the previous page tags the view this page opens on, only when it is that song', () => {
+  const followed = timer();
+  followed.views.suggested('song:take-on-me');
+  followed.views.enter('song', 'song:take-on-me', true);
+  followed.advance(5_000);
+  const elsewhere = timer();
+  elsewhere.views.suggested('song:take-on-me');
+  elsewhere.views.enter('song', 'song:in-the-end', true);
+  elsewhere.advance(5_000);
+  assert.deepEqual([...followed.views.take(), ...elsewhere.views.take()].map(report => report.entry), ['suggestion', 'load']);
+});
+
+test('the suggestion a click followed is handed to the next page of the tab once, and lost when storage is blocked', () => {
+  const values = new Map<string, string>();
+  const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
+  followSuggestion('song:take-on-me', storage);
+  assert.equal(takeFollowedSuggestion(storage), 'song:take-on-me');
+  assert.equal(takeFollowedSuggestion(storage), null, 'a later page of the tab is not tagged again');
+  const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
+  followSuggestion('song:take-on-me', blocked);
+  assert.equal(takeFollowedSuggestion(blocked), null);
 });
 
 test('a view entered while the page is hidden starts counting when it becomes visible, and stops at the cap', () => {

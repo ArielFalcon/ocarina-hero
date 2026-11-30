@@ -20,7 +20,7 @@ test('the snapshot keeps the API rank order and drops songs the catalogue no lon
 
 test('the server rows are the rows the app draws: ranked, linked to the song path and unsaved', () => {
   const html = popularRowsHtml(popularSnapshot(entries, [{ id: first!.id, plays: 1200 }]), '/', icon);
-  assert.match(html, new RegExp(`^<article class="song-row"><span class="count-badge popular-rank"[^>]*>1</span><a class="song-open" href="/song/${first!.id}/" data-song="${first!.id}">`));
+  assert.match(html, new RegExp(`^<article class="song-row"><span class="count-badge popular-rank"[^>]*>1</span><a class="song-open" href="/song/${first!.id}/" data-song="${first!.id}" data-astro-prefetch>`));
   assert.ok(html.includes('1.2K plays'));
   assert.ok(html.includes('aria-pressed="false"'));
 });

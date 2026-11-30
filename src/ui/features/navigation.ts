@@ -4,6 +4,8 @@ import { POPULAR_TITLE } from '../../site/popular';
 import { songTitleQualifier, type SongbookEntry } from '../songbook';
 import { reportPlay } from '../popularity';
 import { viewEntered } from '../view-time';
+import { countsAsOpen, documentArrival, readSongbookPlace, restoresSongbookPlace, SONGBOOK_PLACE_STORAGE, type SongbookPlace } from '../arrival';
+import { readStored, sessionStore, writeStored } from '../storage';
 import { songOpened } from './support';
 import { markOpened } from '../progress';
 import { APP_BASE, type AppView, state } from './state';
@@ -16,8 +18,22 @@ import { saveProgress } from './practice';
 import { stopPlayback } from './playback';
 import { catalogue, miniPlayer, refreshPopular, songOpening, trackLoader } from './songbook';
 
-/** Songbook scroll position, kept while a lesson or the workshop is open so returning lands where the user left. */
-let catalogScroll = 0;
+/** The page has shown its first view; until then `state.view` is only the default, not what is on screen (a song page opens on its lesson). */
+let viewShown = false;
+
+const songbookOnScreen = (): boolean => viewShown && state.view === 'catalog';
+
+/** Keep where the player leaves the Songbook, for this page and the next ones of the tab (each song is its own page). */
+function keepSongbookPlace(): void {
+  writeStored(SONGBOOK_PLACE_STORAGE, { top: must('#main-content').scrollTop, filters: catalogue.chosenFilters() } satisfies SongbookPlace, sessionStore() ?? null);
+}
+
+/** The place to bring the Songbook back to as it shows: on a return to it, never when it is pressed while already shown. */
+function songbookPlaceToRestore(): SongbookPlace | null {
+  const arrival = !viewShown ? documentArrival() : state.view !== 'catalog' ? 'in-page' : null;
+  if (!arrival || !restoresSongbookPlace(arrival)) return null;
+  return readStored(SONGBOOK_PLACE_STORAGE, readSongbookPlace, sessionStore() ?? null).value;
+}
 
 /** The view the Settings gear returns to when it is pressed again. */
 let settingsReturn: AppView = 'catalog';
@@ -28,7 +44,8 @@ export function showView(next: AppView, pushHistory = true): void {
   cancelBinding();
   const scroller = must('#main-content');
   const returningToCatalog = state.view !== next && next === 'catalog';
-  if (state.view === 'catalog' && next !== 'catalog') catalogScroll = scroller.scrollTop;
+  const place = next === 'catalog' ? songbookPlaceToRestore() : null;
+  if (songbookOnScreen() && next !== 'catalog') keepSongbookPlace();
   if (next !== 'catalog' && next !== 'popular') miniPlayer.close();
   if (state.view !== next) {
     stopPlayback();
@@ -51,10 +68,12 @@ export function showView(next: AppView, pushHistory = true): void {
   syncRoute(pushHistory);
   if (next === 'lesson') updateLessonHeading();
   if (next === 'lesson') watchGamepads();
-  if (returningToCatalog) catalogue.refresh();
+  if (place) catalogue.restoreFilters(place.filters);
+  else if (returningToCatalog) catalogue.refresh();
   if (next === 'catalog' || next === 'popular') refreshPopular();
   document.title = next === 'popular' ? POPULAR_TITLE : next !== 'lesson' || !state.current ? 'Ocarina Hero' : state.selectedEntry ? songDocumentTitle(state.selectedEntry.title, songTitleQualifier(state.selectedEntry)) : `${state.current.title} · Ocarina Hero`;
-  scroller.scrollTop = returningToCatalog ? catalogScroll : 0;
+  scroller.scrollTop = place?.top ?? 0;
+  viewShown = true;
 }
 
 /** Mark the current destination in the navigation and, optionally, record it in the history. */
@@ -68,18 +87,28 @@ export function syncRoute(pushHistory: boolean): void {
   if (pushHistory && location.pathname + location.hash !== address) history.pushState(null, '', address);
 }
 
-/** Opens the lesson once the song's notes are in; a newer choice, or leaving the lesson, drops a slower earlier one. */
-export function openSong(entry: SongbookEntry, pushHistory = true): void {
+/** Opens a song's lesson. Every song is its own page, loaded in this tab, so each open is a page view. */
+export function openSong(entry: SongbookEntry): void {
+  location.assign(songPath(APP_BASE, entry.id));
+}
+
+/**
+ * Shows the page's song in the lesson once its notes are in; leaving the lesson first drops a slower load.
+ * `countOpen` is false when the history buttons bring the page back: the song was opened already.
+ */
+function loadSong(entry: SongbookEntry, countOpen: boolean): void {
   const latest = songOpening.begin();
   const begin = (track: DemoTrack): void => {
     if (!latest()) return;
     state.selectedEntry = entry;
     state.practiceMode = false;
-    saveProgress(markOpened(state.progress, entry.id, Date.now()));
-    reportPlay(entry.id, 'open');
+    if (countOpen) {
+      saveProgress(markOpened(state.progress, entry.id, Date.now()));
+      reportPlay(entry.id, 'open');
+    }
     songOpened(entry.id);
     runDemo(track);
-    showView('lesson', pushHistory);
+    showView('lesson', false);
   };
   const ready = trackLoader.cached(entry.id);
   if (ready) { begin(ready); return; }
@@ -88,18 +117,23 @@ export function openSong(entry: SongbookEntry, pushHistory = true): void {
   });
 }
 
+/** The page has loaded a song before; only its first load can be a return through the history buttons. */
+let songLoaded = false;
+
 function openFreePlay(): void {
   if (state.current) must<HTMLButtonElement>('#clear').click();
   else { state.practiceMode = false; showView('lesson'); }
 }
 
+/** Show the view of the page address: on load, and when the history buttons move between this page's views. */
 export function restoreView(): void {
   const route = parseLocation(APP_BASE, location.pathname, location.hash);
   if (route.view === 'song') {
     const entry = catalogue.entries.find(item => item.id === route.songId);
     if (!entry) { history.replaceState(null, '', `${APP_BASE}#catalog`); showView('catalog', false); return; }
     if (entry === state.selectedEntry && state.current) showView('lesson', false);
-    else openSong(entry, false);
+    else loadSong(entry, songLoaded || countsAsOpen(documentArrival()));
+    songLoaded = true;
     const address = songPath(APP_BASE, entry.id);
     if (location.pathname !== address || location.hash) history.replaceState(null, '', address + location.search);
     return;
@@ -132,6 +166,8 @@ export function bindNavigation(): void {
   });
 
   window.addEventListener('popstate', restoreView);
+  // A song link leaves the page from the Songbook: keep its place for the way back.
+  window.addEventListener('pagehide', () => { if (songbookOnScreen()) keepSongbookPlace(); });
 
   window.addEventListener('visibilitychange', () => {
     if (document.hidden) { stopPlayback(); miniPlayer.pause(); controls.reset(); clearActive(); state.editor?.stopPreview(); }

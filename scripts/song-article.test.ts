@@ -23,7 +23,7 @@ test('the article shows the tab and the summary as text, escaped', () => {
 
 test('the article links the related songs and the songbook under the deployment base', () => {
   const html = songArticleHtml(article, related, '/sub/');
-  assert.ok(html.includes('<a class="song-card" href="/sub/song/zeldas-lullaby/" data-song-link="zeldas-lullaby"><span class="song-card-title">Zelda’s &lt;Lullaby&gt;</span>'));
+  assert.ok(html.includes('<a class="song-card" href="/sub/song/zeldas-lullaby/" data-song-link="zeldas-lullaby" data-astro-prefetch><span class="song-card-title">Zelda’s &lt;Lullaby&gt;</span>'));
   assert.ok(html.includes('More The Legend of &lt;Zelda&gt; songs'));
   assert.ok(html.includes('<a href="/sub/" data-view-link="catalog">'));
   assert.doesNotMatch(songArticleHtml(article, [], '/'), /<ul|More /);
@@ -60,7 +60,7 @@ test('songs players may also like come first as cards, and the hint counts every
   assert.ok(after.indexOf('data-song-link="tapion"') < after.indexOf('More The Legend of &lt;Zelda&gt; songs'));
   assert.ok(html.includes('<span class="song-about-title">Button tab</span><span class="song-about-hint">and 2 related songs</span>'));
   assert.doesNotMatch(songArticleHtml(article, related, '/'), /You may also like/);
-  assert.equal(songCardsHtml(alsoLike, '/sub/'), '<ul class="song-cards"><li><a class="song-card" href="/sub/song/tapion/" data-song-link="tapion"><span class="song-card-title">Tapion’s Theme</span><span class="song-card-meta">Dragon Ball Z</span></a></li></ul>');
+  assert.equal(songCardsHtml(alsoLike, '/sub/'), '<ul class="song-cards"><li><a class="song-card" href="/sub/song/tapion/" data-song-link="tapion" data-astro-prefetch><span class="song-card-title">Tapion’s Theme</span><span class="song-card-meta">Dragon Ball Z</span></a></li></ul>');
 });
 
 test('the guide and the curated intro stay open above the folded tab, escaped', () => {

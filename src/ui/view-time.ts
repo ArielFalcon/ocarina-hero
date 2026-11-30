@@ -1,6 +1,6 @@
 import { createViewTimer, measuredView, type ViewReport } from '../core/view-time';
 import { MAX_BATCH_VIEWS } from '../server/view-time';
-import { currentVisit } from './session-history';
+import { currentVisit, followSuggestion, takeFollowedSuggestion } from './session-history';
 import type { AppView } from './features/state';
 
 const ENDPOINT = '/api/view-time';
@@ -10,6 +10,9 @@ const enabled = import.meta.env.PROD;
 const wide = window.matchMedia('(min-width: 800px)');
 
 const timer = createViewTimer({ now: () => Date.now(), device: () => wide.matches ? 'desktop' : 'mobile', id: () => crypto.randomUUID(), arm: () => currentVisit().arm });
+// A suggestion clicked on the previous page of the tab names the song this page opens on.
+const followed = enabled ? takeFollowedSuggestion() : null;
+if (followed) timer.suggested(followed);
 
 /** Fire and forget, like plays. */
 function send(reports: ViewReport[]): void {
@@ -42,8 +45,8 @@ export function viewEntered(view: AppView, songId: string | null): void {
   if (timer.closedCount() >= MAX_BATCH_VIEWS) flush();
 }
 
-/** The player chose a suggested song; its view, once it opens, is reported as reached by a suggestion. */
+/** The player chose a suggested song, which loads as its own page; that page reports its view as reached by a suggestion. */
 export function suggestionFollowed(songId: string): void {
   if (!enabled) return;
-  timer.suggested(measuredView('lesson', songId).key);
+  followSuggestion(measuredView('lesson', songId).key);
 }

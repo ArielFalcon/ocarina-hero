@@ -22,14 +22,11 @@ function switchLessonMode(practice: boolean): void {
   updateLessonHeading();
 }
 
-/** A song card opens in the app, counted as a suggestion when it was one; a modified click keeps the browser's own link behavior. */
-function openSongLink(event: MouseEvent, suggested: boolean): void {
-  const link = (event.target as Element).closest<HTMLElement>('[data-song-link]');
-  const entry = link && catalogue.entries.find(item => item.id === link.dataset.songLink);
-  if (!entry || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  if (suggested) suggestionFollowed(entry.id);
-  openSong(entry);
+/** An Up next card is a link to its song's page; a click that loads it in this tab counts it as a followed suggestion. */
+function followSuggestionLink(event: MouseEvent): void {
+  const songId = (event.target as Element).closest<HTMLElement>('[data-song-link]')?.dataset.songLink;
+  if (!songId || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  suggestionFollowed(songId);
 }
 
 export function bindLesson(): void {
@@ -142,7 +139,5 @@ export function bindLesson(): void {
 
   must('#open-import').addEventListener('click', () => showView('lesson'));
 
-  must('#song-article').addEventListener('click', event => openSongLink(event, false));
-
-  must('#up-next').addEventListener('click', event => openSongLink(event, true));
+  must('#up-next').addEventListener('click', followSuggestionLink);
 }

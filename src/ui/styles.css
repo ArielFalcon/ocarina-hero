@@ -278,6 +278,9 @@ details[open] summary { color: var(--text); }
 .menu-ornament { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); display: block; width: min(84%, 640px); height: auto; pointer-events: none; user-select: none; opacity: .55; z-index: -1; transition: opacity .3s ease-out; }
 /* Under the Songbook the list scrolls over the ornament, so it fades to a watermark and the rows stay readable. */
 .app:has(#catalog-view:not([hidden])) .menu-ornament { opacity: .14; }
+/* Each song is its own page: the browser cross-fades one page into the next while the bottom navigation stays put. Reduced motion keeps the plain page change. */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+.app-nav { view-transition-name: app-nav; }
 .app-nav { position: relative; flex-shrink: 0; z-index: 10; display: flex; gap: 6px; justify-content: center; padding: 8px 14px max(8px, env(safe-area-inset-bottom)); background: var(--bg) var(--cloth) repeat top left / var(--cloth-size); border-top: 1px solid #a2824980; }
 .app-nav a { flex: 1; max-width: 240px; min-height: 44px; padding: 8px 3px; text-align: center; text-decoration: none; }
 .app-nav a { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 6px; color: var(--muted); }
@@ -753,7 +756,7 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
   .journey-section .song-open { min-height: 54px; }
   .catalog-aside .journey-note { margin: -4px 0 4px; font-size: 16px; }
   .popular-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
-  .popular-song { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 0; border: 0; background: transparent; color: var(--text); text-align: left; }
+  .popular-song { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 0; border: 0; background: transparent; color: var(--text); text-align: left; text-decoration: none; }
   .popular-song:hover .popular-title { text-decoration: underline; text-underline-offset: 4px; }
   .popular-rank.is-trailing { background-color: var(--panel); }
   /* Title above its universe, so the narrow panel truncates neither in favour of the other. */

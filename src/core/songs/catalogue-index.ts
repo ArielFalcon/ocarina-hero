@@ -3523,6 +3523,17 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     }
   },
   {
+    "id": "catalogue-apt",
+    "title": "APT.",
+    "subtitle": "The sung chorus of APT.: the G-sharp G-sharp G-sharp, G G G call falling to D, climbing back through E-flat F to G, twice, the second time ending B-flat E-flat D E-flat on the tonic",
+    "tempoBpm": 149.50029526308313,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 5.71,
+      "level": "hard"
+    }
+  },
+  {
     "id": "catalogue-go-go-power-rangers",
     "title": "Go Go Power Rangers",
     "subtitle": "The chorus of the Mighty Morphin Power Rangers theme: the sung E E D E G E call answered by the E B A G F-sharp guitar riff, both twice, then the repeated-F line that turns on G and lands on the long E",

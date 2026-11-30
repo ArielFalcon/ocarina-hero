@@ -260,6 +260,6 @@ export function refreshPracticeStatus(lead = ''): void {
     const expected = recorded[state.practiceCursor];
     practiceStatus.textContent = lead + (expected
       ? `Next: ${instruction(pitchById(expected.pitch).button, expected.bend ?? 0)}`
-      : `You reached the end${state.combo.best > 1 ? ` with a best combo of ${state.combo.best}` : ''}.`);
+      : `Song complete!${state.combo.best > 1 ? ` Best combo: ${state.combo.best}` : ''}`);
   }
 }

@@ -88,7 +88,7 @@ function similarity(a: SuggestionSong, x: SuggestionSong, paired: boolean): Simi
   return {
     franchise: sameFranchise ? 3 + (a.version && a.version === x.version ? 1 : 0) : 0,
     artist: sharedArtist(a, x) ? 2.5 : 0,
-    pair: paired ? 3 : 0,
+    pair: paired ? 2 : 0,
     collection: (a.collections ?? []).some(collection => x.collections?.includes(collection)) ? 2 : 0,
     category: a.categories[0] === x.categories[0] ? 1 : sharesCategory ? 0.5 : 0,
   };

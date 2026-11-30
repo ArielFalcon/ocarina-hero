@@ -66,6 +66,12 @@ test('a Pop song leads with the same artist, then a franchise song leads with it
   assert.deepEqual([fans?.song.id, fans?.reason], ['rick', { kind: 'pair', anchorId: 'aha' }], 'a pair of an earlier song of the visit counts too');
 });
 
+test('the same artist outranks a curated pair, and the pair still follows', () => {
+  const picks = rank(LIBRARY, { currentId: 'linkin-a', pairs: [['linkin-a', 'queen']] });
+  assert.deepEqual(picks[0] && [picks[0].song.id, picks[0].reason], ['linkin-b', { kind: 'artist', artist: 'Linkin Park' }]);
+  assert.ok(picks.some(pick => pick.song.id === 'queen'), picks.map(pick => pick.song.id).join());
+});
+
 test('after slot A, no two picks share a universe (or a Pop artist) while others are eligible, and the last pick leaves the category', () => {
   const picks = rank(LIBRARY, { currentId: 'zelda-a' });
   assert.equal(picks.length, 3);

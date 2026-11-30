@@ -7,6 +7,7 @@ import { clearActive, controls } from './pad';
 import { renderTab } from './staff';
 import { songPlaying } from './support';
 import { sceneOnListenEnd, sceneOnPlayback } from './scenes';
+import { offerNextStep, recordOutcome } from './suggestions';
 
 function highlight(index: number | null): void {
   const next = index === null ? null : state.playbackIndices[index] ?? null;
@@ -28,6 +29,7 @@ export const playback = new Playback(engine, {
     songPlaying('lesson', state.selectedEntry?.id ?? null, playing);
     sceneOnPlayback(wasPlaying, playing);
     setPlayLabel(playing ? 'Stop' : 'Play');
+    if (playing) recordOutcome('played');
   },
   complete: () => {
     if (repeatPassage.checked && state.view === 'lesson' && state.current) {
@@ -37,6 +39,10 @@ export const playback = new Playback(engine, {
       state.repeatingTimer = window.setTimeout(() => { state.repeatingTimer = undefined; void replay(); }, 200);
     } else {
       sceneOnListenEnd();
+      if (!state.practiceMode && state.view === 'lesson') {
+        recordOutcome('listened');
+        offerNextStep('listen');
+      }
     }
   },
   error: (error) => { practiceStatus.textContent = `Playback failed: ${error instanceof Error ? error.message : 'unknown error'}`; },

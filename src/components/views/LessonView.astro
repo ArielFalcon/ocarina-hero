@@ -25,6 +25,8 @@ const Title = song ? 'h1' : 'h2';
       <div class="practice-line"><div class="status-slot"><p id="practice-status" class="practice-status" role="status" aria-live="polite">Play any note.</p></div><p id="combo" class="combo-badge" data-tier="0" aria-hidden="true" hidden><span class="combo-count embroidered">×0</span><span class="combo-label">combo</span></p></div>
       <div id="song-complete" class="song-complete" hidden>
         <button id="practice-again" class="action" type="button"><span data-thread-icon="reset"></span><span class="stitched-label">Retry</span></button>
+        <button id="listen-again" class="action" type="button" aria-label="Play again" hidden><span data-thread-icon="reset"></span><span class="stitched-label">Play again</span></button>
+        <button id="practice-from-listen" class="action" type="button" hidden><span class="stitched-label">Practice</span></button>
         <button id="next-song" class="action primary" type="button"><span class="stitched-label">Next song</span><span data-thread-icon="next"></span></button>
       </div>
       <div class="playback-controls">

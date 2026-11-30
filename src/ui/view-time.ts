@@ -1,5 +1,6 @@
 import { createViewTimer, measuredView, type ViewReport } from '../core/view-time';
 import { MAX_BATCH_VIEWS } from '../server/view-time';
+import { currentVisit } from './session-history';
 import type { AppView } from './features/state';
 
 const ENDPOINT = '/api/view-time';
@@ -8,7 +9,7 @@ const enabled = import.meta.env.PROD;
 /** The app's desktop layout breakpoint in styles.css. */
 const wide = window.matchMedia('(min-width: 800px)');
 
-const timer = createViewTimer({ now: () => Date.now(), device: () => wide.matches ? 'desktop' : 'mobile', id: () => crypto.randomUUID() });
+const timer = createViewTimer({ now: () => Date.now(), device: () => wide.matches ? 'desktop' : 'mobile', id: () => crypto.randomUUID(), arm: () => currentVisit().arm });
 
 /** Fire and forget, like plays. */
 function send(reports: ViewReport[]): void {

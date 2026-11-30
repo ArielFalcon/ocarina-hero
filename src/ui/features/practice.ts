@@ -2,14 +2,14 @@ import { pitchById, type ControllerButton } from '../../core/pitches';
 import { advancePractice, comboTier, scoreCombo, type ComboMilestone } from '../lesson';
 import { centreIn, haptic, retrigger, ribbon, sparkBurst, stitchRipple } from '../practice-fx';
 import { instruction } from '../platform';
-import { nextSong } from '../featured';
-import { completedIds, markPractice, PROGRESS_STORAGE, type Progress } from '../progress';
+import { markPractice, PROGRESS_STORAGE, type Progress } from '../progress';
 import { writeStored } from '../storage';
-import { bends, comboBadge, nextSongButton, pad, practiceLine, practiceStatus, progressTrack, recorded, repeatPassage, songComplete, state, statusSlot, tab } from './state';
+import { bends, comboBadge, pad, practiceLine, practiceStatus, progressTrack, recorded, repeatPassage, songComplete, state, statusSlot, tab } from './state';
 import { clearActive, controls } from './pad';
 import { refreshPracticeStatus, renderLessonMeta, renderTab } from './staff';
 import { playback, replay, stopPlayback } from './playback';
 import { catalogue } from './songbook';
+import { offerNextStep, recordOutcome } from './suggestions';
 import { sceneOnPracticeNote } from './scenes';
 
 let comboHideTimer: number | undefined;
@@ -87,18 +87,6 @@ function recordPractice(finished: boolean): void {
   renderLessonMeta();
 }
 
-/** After the last note, offer another run and the next song of the same collection. */
-function offerNextStep(): void {
-  const upcoming = state.selectedEntry && nextSong(catalogue.entries, state.selectedEntry.id, completedIds(state.progress));
-  nextSongButton.hidden = !upcoming;
-  if (upcoming) {
-    nextSongButton.querySelector('.stitched-label')!.textContent = upcoming.title;
-    nextSongButton.setAttribute('aria-label', `Next song: ${upcoming.title}`);
-    nextSongButton.dataset.song = upcoming.id;
-  }
-  songComplete.hidden = false;
-}
-
 export function practiceNote(button: ControllerButton): void {
   const expected = recorded[state.practiceCursor];
   if (!expected) return;
@@ -128,7 +116,8 @@ export function practiceNote(button: ControllerButton): void {
   sceneOnPracticeNote({ hit: true, milestone: result.milestone !== null, cleared, finished: songFinished });
   refreshPracticeStatus(result.milestone ? `${result.milestone.label}! ` : '');
   recordPractice(songFinished);
-  if (songFinished) offerNextStep();
+  recordOutcome(songFinished ? 'completed' : 'practiced');
+  if (songFinished) offerNextStep('practice');
 }
 
 export function selectPassage(index: number): void {

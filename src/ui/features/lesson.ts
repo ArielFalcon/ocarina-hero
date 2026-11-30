@@ -9,6 +9,7 @@ import { resetCombo, selectPassage } from './practice';
 import { playback, replay, stopPlayback } from './playback';
 import { catalogue } from './songbook';
 import { openSong, showView } from './navigation';
+import { suggestionFollowed } from '../view-time';
 import { sceneOnRestart } from './scenes';
 
 let shareResetTimer: number | undefined;
@@ -84,9 +85,15 @@ export function bindLesson(): void {
 
   must('#practice-again').addEventListener('click', () => selectPassage(0));
 
+  must('#listen-again').addEventListener('click', () => { selectPassage(0); replay(); });
+
+  must('#practice-from-listen').addEventListener('click', () => switchLessonMode(true));
+
   nextSongButton.addEventListener('click', () => {
     const entry = catalogue.entries.find(item => item.id === nextSongButton.dataset.song);
-    if (entry) openSong(entry);
+    if (!entry) return;
+    suggestionFollowed(entry.id);
+    openSong(entry);
   });
 
   passageSelect.addEventListener('change', () => selectPassage(Number(passageSelect.value)));

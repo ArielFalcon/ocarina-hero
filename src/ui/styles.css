@@ -387,6 +387,13 @@ progress::-moz-progress-bar { background: transparent; }
 .song-complete .action { min-width: 0; min-height: 46px; padding: 8px 14px; }
 #next-song { flex: 1 1 0; }
 .song-complete .stitched-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 450px) { #listen-again .stitched-label { display: none; } #listen-again { padding-inline: 10px; } }
+/* Phones: the end panel takes the Play row's place at the same height, so the staff and the controller never move. */
+@media (max-width: 799px) {
+  .song-complete { margin: 0; }
+  .song-complete .action { min-height: 44px; }
+  .song-complete:not([hidden]) ~ .playback-controls { display: none; }
+}
 
 /* Practice rewards: a woven combo slot, thread sparks, stitched ripples and a rust ribbon. */
 .combo-badge { position: relative; flex: 0 0 auto; display: flex; align-items: baseline; gap: 5px; margin: 0; padding: 4px 11px 5px; border-radius: 6px; background-color: #604620; background-image: var(--weave), var(--selected-cloth); box-shadow: var(--slot-raised); line-height: 1.1; }

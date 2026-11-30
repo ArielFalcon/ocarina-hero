@@ -1,5 +1,5 @@
 ---
-import { SITE_URL } from '../site/config';
+import { ADSENSE_CLIENT, SITE_URL } from '../site/config';
 import { assetUrl, jsonLd, SHARE_IMAGE, SITE_NAME, type PageHead } from '../site/site';
 import { DEFAULT_PLATFORM } from '../ui/platforms';
 
@@ -12,6 +12,7 @@ const image = SITE_URL + SHARE_IMAGE.path;
 <meta name="theme-color" content={DEFAULT_PLATFORM.themeColor} />
 <meta name="description" content={page.description} />
 {page.robots && <meta name="robots" content={page.robots} />}
+<meta name="google-adsense-account" content={ADSENSE_CLIENT} />
 <title>{page.title}</title>
 <link rel="canonical" href={page.url} />
 <meta property="og:type" content="website" />

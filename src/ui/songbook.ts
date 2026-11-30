@@ -294,6 +294,7 @@ group('The Lord of the Rings', ['Film'], 'film', [
   ['catalogue-concerning-hobbits', 'Concerning Hobbits', { aliases: ['Howard Shore'] }],
   ['catalogue-evenstar', 'Evenstar', { aliases: ['Howard Shore'] }],
   ['catalogue-may-it-be', 'May It Be', { aliases: ['Enya'] }],
+  ['catalogue-in-dreams', 'In Dreams', { version: 'The Fellowship of the Ring', aliases: ['Howard Shore', 'Fran Walsh', 'Edward Ross', 'The Breaking of the Fellowship'] }],
   ['catalogue-hobbit-misty-mountains', 'Misty Mountains', { version: 'The Hobbit: An Unexpected Journey', aliases: ['Howard Shore', 'Plan 9', 'David Donaldson', 'David Long', 'Steve Roche', 'Janet Roddick', 'Richard Armitage', 'Far Over the Misty Mountains Cold', 'Misty Mountains Cold', 'The Hobbit'] }],
 ]);
 group('Indiana Jones', ['Film'], 'film', [['catalogue-raiders-march', 'The Raiders March', { aliases: ['John Williams'] }]]);
@@ -365,6 +366,18 @@ group('Jeopardy!', ['Film'], 'film', [
 ]);
 group('Les Misérables', ['Film'], 'film', [
   ['catalogue-do-you-hear-the-people-sing', 'Do You Hear the People Sing?', { version: 'Musical (1980)', aliases: ['Claude-Michel Schönberg', 'Alain Boublil', 'Herbert Kretzmer', 'Les Mis', 'Les Miserables'] }],
+]);
+group('Moana', ['Film'], 'film', [
+  ['catalogue-how-far-ill-go', 'How Far I’ll Go', { version: 'Film (2016)', aliases: ['Lin-Manuel Miranda', 'Auliʻi Cravalho', 'Auli’i Cravalho', 'How Far Ill Go', 'Vaiana', 'Disney'] }],
+]);
+group('Titanic', ['Film', 'Pop'], 'film', [
+  ['catalogue-my-heart-will-go-on', 'My Heart Will Go On', { version: 'Film (1997)', aliases: ['Céline Dion', 'Celine Dion', 'James Horner', 'Will Jennings', 'Love Theme from Titanic'] }],
+]);
+group('The Little Mermaid', ['Film'], 'film', [
+  ['catalogue-part-of-your-world', 'Part of Your World', { version: 'Film (1989)', aliases: ['Alan Menken', 'Howard Ashman', 'Jodi Benson', 'Ariel', 'Disney'] }],
+]);
+group('Mulan', ['Film'], 'film', [
+  ['catalogue-ill-make-a-man-out-of-you', 'I’ll Make a Man Out of You', { version: 'Film (1998)', aliases: ['Matthew Wilder', 'David Zippel', 'Donny Osmond', 'Ill Make a Man Out of You', 'Be a Man', 'Disney'] }],
 ]);
 
 group('Spider-Man', ['Film'], 'film', [
@@ -484,6 +497,7 @@ group('Classics', ['Classics'], 'lyre', [
   ['catalogue-mozart-rondo-alla-turca', 'Rondo alla Turca', { artist: 'Wolfgang Amadeus Mozart', version: 'Piano Sonata No. 11, K. 331', aliases: ['Mozart', 'Turkish March', 'Alla Turca', 'K. 331', 'Marcia alla turca'] }],
   ['catalogue-bach-minuet-in-g', 'Minuet in G', { artist: 'Christian Petzold', version: 'Notebook for Anna Magdalena Bach, BWV Anh. 114', aliases: ['Johann Sebastian Bach', 'Bach', 'BWV Anh. 114', 'Minuet in G major', 'Menuet', 'Petzold'] }],
   ['catalogue-greensleeves-verse', 'Greensleeves', { artist: 'Traditional', aliases: ['Green Sleeves', 'English folk song'], icon: 'flower' }],
+  ['catalogue-bella-ciao', 'Bella Ciao', { artist: 'Traditional', aliases: ['Italian folk song', 'La Casa de Papel', 'Money Heist', 'Partisan song'], icon: 'flower' }],
   ['catalogue-brahms-lullaby', 'Lullaby', { artist: 'Johannes Brahms', version: 'Wiegenlied, Op. 49 No. 4', aliases: ['Brahms', 'Brahms’ Lullaby', 'Wiegenlied', 'Cradle Song', 'Op. 49 No. 4'], icon: 'moon' }],
   ['catalogue-swan-lake-theme', 'Swan Lake', { artist: 'Pyotr Ilyich Tchaikovsky', version: 'Swan theme, Op. 20', aliases: ['Tchaikovsky', 'Swan Theme', 'Le Lac des cygnes', 'Lebedinoye ozero', 'Op. 20'] }],
   ['catalogue-we-wish-you-a-merry-christmas', 'We Wish You a Merry Christmas', { collections: ['christmas'], artist: 'Traditional', aliases: ['English carol', 'West Country carol', 'Christmas carol'], icon: 'star' }],

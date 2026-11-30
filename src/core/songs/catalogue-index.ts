@@ -3400,5 +3400,71 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 4.37,
       "level": "medium"
     }
+  },
+  {
+    "id": "catalogue-how-far-ill-go",
+    "title": "How Far I'll Go",
+    "subtitle": "The complete chorus of the Moana anthem: the rising E F-sharp G-sharp calls, the climbs to C-sharp and the descent to the final E",
+    "tempoBpm": 169.0002788504601,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 5.02,
+      "level": "medium"
+    }
+  },
+  {
+    "id": "catalogue-my-heart-will-go-on",
+    "title": "My Heart Will Go On",
+    "subtitle": "The complete chorus of the Titanic love theme in E: the E F-sharp B rise to the high B, both halves, ending on the held E",
+    "tempoBpm": 99.000099000099,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 2.49,
+      "level": "easy"
+    }
+  },
+  {
+    "id": "catalogue-part-of-your-world",
+    "title": "Part of Your World",
+    "subtitle": "The chorus of The Little Mermaid wish song in F: two A F G A calls, the C B-flat line, the fall to low C and the cadence on F",
+    "tempoBpm": 67.00002903334591,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 4.11,
+      "level": "medium"
+    }
+  },
+  {
+    "id": "catalogue-in-dreams",
+    "title": "In Dreams",
+    "subtitle": "The complete hymn verse of In Dreams in D: four lines from F-sharp A F-sharp E D, then the two rising lines to D5 and F-sharp5",
+    "tempoBpm": 76.00006586672374,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 2.92,
+      "level": "easy"
+    }
+  },
+  {
+    "id": "catalogue-ill-make-a-man-out-of-you",
+    "title": "I'll Make a Man Out of You",
+    "subtitle": "The first verse of the Mulan training song in E minor: the E B D A B D riff stated twice, then the lower line ending on E",
+    "tempoBpm": 114.0001710002565,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 3.85,
+      "level": "medium"
+    }
+  },
+  {
+    "id": "catalogue-bella-ciao",
+    "title": "Bella Ciao",
+    "subtitle": "One complete stanza of the Italian folk song in D minor: three A D E F D calls, the climb to the repeated A and the B-flat line, and the fall back to D",
+    "tempoBpm": 112.00005973336519,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 5.39,
+      "level": "medium"
+    }
   }
 ];

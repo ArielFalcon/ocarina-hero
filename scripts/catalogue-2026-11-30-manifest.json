@@ -513,5 +513,76 @@
    ],
    "pitchShift": 0
   }
+ },
+ {
+  "id": "avengers-main-theme",
+  "title": "The Avengers",
+  "category": "film-tv",
+  "hook": "The first full statement of the Avengers main theme: the held E, the E E B rise to the long A, the G F-sharp fall back to E, then E E B C-sharp A and the held B",
+  "source": {
+   "file": "out/catalogue-2026-11-30/avengers/sources/avengers-main-theme-hooktheory-primary.mid",
+   "page": "https://www.hooktheory.com/theorytab/view/alan-silvestri/the-avengers#chorus",
+   "url": "https://www.hooktheory.com/v1/songs/public/OmNOlyza_gN?fields=ID,xmlData,song,jsonData",
+   "sha256": "2b2549e4504b4f5fa4a1939cd8502419745eafe367e7269d1fecdc5b09aef44f"
+  },
+  "trackIndex": 0,
+  "indices": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "phraseStarts": [
+   0,
+   7
+  ],
+  "beatsPerBar": 4,
+  "evidence": {
+   "level": "hooktheory-and-original-audio-audit",
+   "summary": "Hooktheory theorytab \"The Avengers\" (Alan Silvestri), section Chorus (JSON SHA-256 0b3d349d...), E minor, 120 BPM, 4/4, 14 rows written to a PPQ 9600 MIDI (SHA-256 2b2549e4504b4f5fa4a1939cd8502419745eafe367e7269d1fecdc5b09aef44f). Recording audit: the official track (MarvelMusicVEVO XNCQZ0wxphY), harmonic salience at 0.25 s steps over 84.6-101 s: the theme's first full statement is E4 from 84.85 s, A4 from 88.85, G4 90.85, F#4 91.85, E4 92.85, C#5 96.85, A4 97.85 and B4 98.85-100.85, i.e. every held pitch enters on Hooktheory's beat (0, 8, 12, 14, 16, 24, 26, 28) at 120 BPM; the short repeated E and B pickups sit inside the E spans and are not resolved at that step. The second statement from 100.85 s turns away after F#4 at 108.1 s, so the eight bars ending on the held B are the complete first statement. Hooktheory's \"Verse\" (G minor) is the secondary motif and was not used; the PHianonize tutorial (fCSm2Lphz9o) teaches only that motif.",
+   "urls": [
+    "https://www.hooktheory.com/theorytab/view/alan-silvestri/the-avengers",
+    "https://www.youtube.com/watch?v=XNCQZ0wxphY"
+   ]
+  },
+  "corpus": {
+   "clip": "corpus/original-clips/avengers-main-theme/clip.wav",
+   "alignmentValidated": false,
+   "originalRecordingAudited": true,
+   "notes": "Original clip 84.5-101.0 s of the official track. Held pitches and entry beats audited; the repeated pickups are not resolved."
+  },
+  "reference": {
+   "file": "out/catalogue-2026-11-30/avengers/sources/avengers-main-theme-recording-reference.mid",
+   "trackIndex": 0,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "pitchShift": 0,
+   "absentIndices": [
+    1,
+    2,
+    3,
+    8,
+    9,
+    10
+   ]
+  }
  }
 ]

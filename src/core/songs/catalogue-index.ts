@@ -3356,5 +3356,16 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 4.77,
       "level": "medium"
     }
+  },
+  {
+    "id": "catalogue-avengers-main-theme",
+    "title": "The Avengers",
+    "subtitle": "The first full statement of the Avengers main theme: the held E, the E E B rise to the long A, the G F-sharp fall back to E, then E E B C-sharp A and the held B",
+    "tempoBpm": 120,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 1.76,
+      "level": "easy"
+    }
   }
 ];

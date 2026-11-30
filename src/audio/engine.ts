@@ -20,7 +20,7 @@ interface Voice {
   /** H1..H5. Index 0 is the fundamental. */
   readonly partials: readonly OscillatorNode[];
   readonly partialGains: readonly GainNode[];
-  /** Faded by stop or note off; the breath's own shape lives on a separate node. */
+  /** Every release fades here: the breath's shape is a value curve, which no other event may touch. */
   readonly gate: GainNode;
 }
 
@@ -352,7 +352,6 @@ export class OcarinaEngine {
       });
     });
 
-    /** A value curve may not overlap other events, so the breath starts from the intrinsic value. */
     breath.gain.value = 0;
     if (end === undefined) {
       const rise = breathCurve([{ startTime: start, duration: LIVE_RISE }], [first.hz]);
@@ -360,7 +359,7 @@ export class OcarinaEngine {
     } else {
       const shaped = notes.map(note => ({ startTime: note.startTime, duration: Math.max(note.duration ?? 0, 0.05) }));
       breath.gain.setValueCurveAtTime(breathCurve(shaped, notes.map(note => note.hz)), start, end - start);
-      breath.gain.setTargetAtTime(0, end, release / 4.6);
+      gate.gain.setTargetAtTime(0, end, release / 4.6);
       for (const partial of partials) partial.detune.setTargetAtTime(VOICE.releaseFallCents, end, release / 3);
     }
 

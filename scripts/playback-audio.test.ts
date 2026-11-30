@@ -81,6 +81,20 @@ test('notes separated by a rest take separate breaths, each released after its o
   assert.deepEqual(shapes.map(event => [event[2], event[3]]), [[0.01, 0.25], [0.51, 0.25]]);
 }));
 
+test('no other automation shares a param with a breath curve, which browsers reject as an overlap', () => withFakeAudio(async ctx => {
+  const engine = new OcarinaEngine();
+  await engine.play({ title: '', tempoBpm: 137, notes: [
+    { pitch: 'D5', startBeat: 0, durationBeats: 0.37 },
+    { pitch: 'A4', startBeat: 0.37, durationBeats: 1.13 },
+    { pitch: 'B4', startBeat: 2.01, durationBeats: 0.5 },
+  ] });
+  engine.noteOn(pitchById('F4'));
+  engine.stopAll();
+  const curved = ctx().nodes.filter(node => node.gain.events.some(event => event[0] === 'curve'));
+  assert.equal(curved.length, 3, 'two scheduled breaths and one live breath');
+  for (const node of curved) assert.deepEqual(node.gain.events.map(event => event[0]), ['curve']);
+}));
+
 test('a breath released into a short rest fades within that rest', () => withFakeAudio(async ctx => {
   // 120 bpm: the rest between the notes is 0.04 s, shorter than the full release.
   await new OcarinaEngine().play({ title: '', tempoBpm: 120, notes: [

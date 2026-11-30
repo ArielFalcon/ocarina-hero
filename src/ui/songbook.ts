@@ -296,7 +296,7 @@ group('The Lord of the Rings', ['Film'], 'film', [
   ['catalogue-hobbit-misty-mountains', 'Misty Mountains', { version: 'The Hobbit: An Unexpected Journey', aliases: ['Howard Shore', 'Plan 9', 'David Donaldson', 'David Long', 'Steve Roche', 'Janet Roddick', 'Richard Armitage', 'Far Over the Misty Mountains Cold', 'Misty Mountains Cold', 'The Hobbit'] }],
 ]);
 group('Indiana Jones', ['Film'], 'film', [['catalogue-raiders-march', 'The Raiders March', { aliases: ['John Williams'] }]]);
-group('The Avengers', ['Film'], 'film', [['catalogue-avengers-main-theme', 'Main Theme', { version: 'The Avengers (2012)', aliases: ['The Avengers', 'Avengers theme', 'Alan Silvestri', 'Marvel', 'Avengers: Doomsday'] }]]);
+group('The Avengers', ['Film'], 'film', [['catalogue-avengers-main-theme', 'Main Theme', { version: '2012 film', aliases: ['The Avengers', 'Avengers theme', 'Alan Silvestri', 'Marvel', 'Avengers: Doomsday'] }]]);
 group('Jurassic Park', ['Film'], 'film', [['catalogue-jurassic-park', 'Main Theme', { aliases: ['John Williams'] }]]);
 group('James Bond', ['Film'], 'film', [['catalogue-james-bond', 'Main Theme', { aliases: ['James Bond Theme', 'Monty Norman'] }]]);
 group('Mission: Impossible', ['Film'], 'film', [['catalogue-mission-impossible', 'Main Theme', { aliases: ['Lalo Schifrin'] }]]);

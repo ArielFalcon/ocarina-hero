@@ -3,6 +3,7 @@ import { parseLocation, popularPath, songDocumentTitle, songPath } from '../rout
 import { POPULAR_TITLE } from '../../site/popular';
 import { songTitleQualifier, type SongbookEntry } from '../songbook';
 import { reportPlay } from '../popularity';
+import { viewEntered } from '../view-time';
 import { songOpened } from './support';
 import { markOpened } from '../progress';
 import { APP_BASE, type AppView, state } from './state';
@@ -41,6 +42,7 @@ export function showView(next: AppView, pushHistory = true): void {
     }
   }
   state.view = next;
+  viewEntered(next, state.selectedEntry?.id ?? null);
   if (next === 'workshop') void loadWorkshopTools();
   must('.app').classList.toggle('is-lesson', next === 'lesson');
   for (const name of ['catalog', 'popular', 'lesson', 'workshop', 'settings'] as const) {

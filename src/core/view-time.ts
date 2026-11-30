@@ -1,0 +1,107 @@
+/**
+ * Visible time per view: how long each song, Songbook or Popular view stays on screen. It sizes the in-view ad
+ * refresh decision (a slot may refresh after 30 to 60 s in view), so only time with the page visible counts.
+ * A view is one route of the single-page app: the first one arrives with the page load, later ones by in-app
+ * navigation. Each view gets a random id that names nothing but that view; no visitor or session data is kept.
+ */
+
+export const VIEW_KINDS = ['song', 'songbook', 'popular', 'other'] as const;
+export type ViewKind = typeof VIEW_KINDS[number];
+export const VIEW_DEVICES = ['mobile', 'desktop'] as const;
+export type ViewDevice = typeof VIEW_DEVICES[number];
+export const VIEW_ENTRIES = ['load', 'spa'] as const;
+export type ViewEntry = typeof VIEW_ENTRIES[number];
+
+export const DAY_MS = 86_400_000;
+/** Longer visible times are reported as this. */
+export const MAX_VIEW_SECONDS = 6 * 3600;
+
+export interface ViewReport {
+  view: string;
+  /** UTC day the view began, as whole days since the epoch. */
+  day: number;
+  kind: ViewKind;
+  device: ViewDevice;
+  entry: ViewEntry;
+  /** Whole visible seconds so far; every report of a view carries its total, never an increment. */
+  seconds: number;
+}
+
+interface OpenView {
+  report: Omit<ViewReport, 'seconds'>;
+  key: string;
+  visibleMs: number;
+  visibleSince: number | null;
+  reportedSeconds: number;
+}
+
+/** The measured view for an app view: a lesson with a song is that song; a lesson without one is free play. */
+export function measuredView(view: 'catalog' | 'popular' | 'lesson' | 'workshop' | 'settings', songId: string | null): { kind: ViewKind; key: string } {
+  if (view === 'lesson') return songId ? { kind: 'song', key: `song:${songId}` } : { kind: 'other', key: 'free' };
+  if (view === 'catalog') return { kind: 'songbook', key: view };
+  if (view === 'popular') return { kind: 'popular', key: view };
+  return { kind: 'other', key: view };
+}
+
+export interface ViewTimerOptions {
+  now(): number;
+  device(): ViewDevice;
+  id(): string;
+}
+
+export interface ViewTimer {
+  /** The route now on screen; entering the view already open (same key) continues it. */
+  enter(kind: ViewKind, key: string, visible: boolean): void;
+  setVisible(visible: boolean): void;
+  /** Reports for closed views and for the open view's time gained since its last report; closed views leave here. */
+  take(): ViewReport[];
+  /** Closed views not yet taken. */
+  closedCount(): number;
+}
+
+export function createViewTimer({ now, device, id }: ViewTimerOptions): ViewTimer {
+  let current: OpenView | null = null;
+  let closed: OpenView[] = [];
+
+  const pause = (view: OpenView, at: number): void => {
+    if (view.visibleSince === null) return;
+    view.visibleMs += at - view.visibleSince;
+    view.visibleSince = null;
+  };
+  const due = (view: OpenView, at: number): ViewReport | null => {
+    const running = view.visibleSince === null ? 0 : at - view.visibleSince;
+    const seconds = Math.min(MAX_VIEW_SECONDS, Math.floor((view.visibleMs + running) / 1000));
+    if (seconds < 1 || seconds <= view.reportedSeconds) return null;
+    view.reportedSeconds = seconds;
+    return { ...view.report, seconds };
+  };
+
+  return {
+    enter(kind, key, visible) {
+      if (current?.key === key) return;
+      const at = now();
+      const entry: ViewEntry = current ? 'spa' : 'load';
+      if (current) { pause(current, at); closed.push(current); }
+      current = {
+        report: { view: id(), day: Math.floor(at / DAY_MS), kind, device: device(), entry },
+        key,
+        visibleMs: 0,
+        visibleSince: visible ? at : null,
+        reportedSeconds: 0,
+      };
+    },
+    setVisible(visible) {
+      if (!current) return;
+      const at = now();
+      if (!visible) pause(current, at);
+      else if (current.visibleSince === null) current.visibleSince = at;
+    },
+    take() {
+      const at = now();
+      const reports = [...closed, ...current ? [current] : []].map(view => due(view, at)).filter(report => report !== null);
+      closed = [];
+      return reports;
+    },
+    closedCount: () => closed.length,
+  };
+}

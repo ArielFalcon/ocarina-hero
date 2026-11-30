@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import test from 'node:test';
+import { createViewTimer, DAY_MS, MAX_VIEW_SECONDS, measuredView, type ViewReport } from '../src/core/view-time';
+import { handlePost, MAX_BATCH_VIEWS, VIEW_RETENTION_DAYS } from '../src/server/view-time';
+import type { Database } from '../src/server/popularity';
+
+const DAY = 20_000;
+const START = DAY * DAY_MS + 1_000;
+
+function timer(start = START) {
+  let clock = start;
+  let ids = 0;
+  const views = createViewTimer({ now: () => clock, device: () => 'mobile', id: () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}` });
+  return { views, advance: (ms: number) => { clock += ms; } };
+}
+
+const seconds = (reports: ViewReport[]) => reports.map(report => [report.kind, report.entry, report.seconds]);
+
+test('only visible time counts, and a view is reported again only once it has grown', () => {
+  const { views, advance } = timer();
+  views.enter('song', 'song:megalovania', true);
+  advance(45_000);
+  views.setVisible(false);
+  assert.deepEqual(seconds(views.take()), [['song', 'load', 45]]);
+  advance(600_000);
+  assert.deepEqual(views.take(), [], 'hidden time adds nothing, so there is nothing new to report');
+  views.setVisible(true);
+  advance(30_500);
+  const [report] = views.take();
+  assert.equal(report.seconds, 75, 'the report carries the whole visible time so far, not the increment');
+  assert.equal(report.day, DAY);
+});
+
+test('entering another view closes the previous one; later views count as in-app navigations', () => {
+  const { views, advance } = timer();
+  views.enter('songbook', 'catalog', true);
+  advance(12_000);
+  views.enter('songbook', 'catalog', true);
+  advance(3_000);
+  views.enter('song', 'song:sarias-song', true);
+  advance(90_000);
+  views.enter('song', 'song:song-of-storms', true);
+  advance(5_000);
+  const reports = views.take();
+  assert.deepEqual(seconds(reports), [['songbook', 'load', 15], ['song', 'spa', 90], ['song', 'spa', 5]],
+    'a repeated entry of the same view continues it; each song is its own view');
+  assert.equal(new Set(reports.map(report => report.view)).size, 3, 'each view has its own id');
+  assert.equal(views.closedCount(), 0, 'taken views are released, so the batch threshold counts only new ones');
+  advance(10_000);
+  assert.deepEqual(seconds(views.take()), [['song', 'spa', 15]], 'closed views leave once; the open one keeps reporting');
+});
+
+test('a view entered while the page is hidden starts counting when it becomes visible, and stops at the cap', () => {
+  const { views, advance } = timer();
+  views.enter('popular', 'popular', false);
+  advance(20_000);
+  assert.deepEqual(views.take(), [], 'under one visible second there is nothing to report');
+  views.setVisible(true);
+  advance((MAX_VIEW_SECONDS + 60) * 1000);
+  assert.equal(views.take()[0].seconds, MAX_VIEW_SECONDS);
+});
+
+test('a lesson is measured as its song, and free play, the workshop and settings as other views', () => {
+  assert.deepEqual(measuredView('lesson', 'megalovania'), { kind: 'song', key: 'song:megalovania' });
+  assert.deepEqual(measuredView('lesson', null), { kind: 'other', key: 'free' });
+  assert.deepEqual(measuredView('catalog', 'megalovania'), { kind: 'songbook', key: 'catalog' }, 'a song kept selected behind the Songbook does not count');
+  assert.deepEqual(measuredView('popular', null), { kind: 'popular', key: 'popular' });
+  assert.notDeepEqual(measuredView('workshop', null).key, measuredView('settings', null).key);
+  assert.equal(measuredView('workshop', null).kind, 'other');
+});
+
+function database() {
+  const sql = new DatabaseSync(':memory:');
+  sql.exec(readFileSync(new URL('../migrations/0004_view_time.sql', import.meta.url), 'utf8'));
+  const db: Database = {
+    prepare(text) {
+      const statement = (values: unknown[]) => ({
+        bind: (...next: unknown[]) => statement(next),
+        run: async () => ({ meta: { changes: Number(sql.prepare(text).run(...values as never[]).changes) } }),
+        all: async <T>() => ({ results: sql.prepare(text).all(...values as never[]) as T[] }),
+      });
+      return statement([]);
+    },
+  };
+  return { db, sql };
+}
+
+const rows = (sql: DatabaseSync) => (sql.prepare('SELECT view, day, kind, device, entry, seconds FROM view_time ORDER BY view').all() as Record<string, unknown>[]).map(row => ({ ...row }));
+
+function post(db: Database | undefined, body: unknown, now = START, origin: string | null = 'https://ocarinahero.app') {
+  const headers = new Headers({ 'Content-Type': 'application/json' });
+  if (origin) headers.set('Origin', origin);
+  const request = new Request('https://ocarinahero.app/api/view-time', { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) });
+  return handlePost({ request, env: { DB: db }, waitUntil: () => {} }, now);
+}
+
+const report = (overrides: Partial<ViewReport> = {}): ViewReport => ({
+  view: '11111111-2222-4333-8444-555555555555', day: DAY, kind: 'song', device: 'mobile', entry: 'load', seconds: 40, ...overrides,
+});
+
+test('a view is stored once with its longest reported time, whatever order the reports arrive in', async () => {
+  const { db, sql } = database();
+  assert.equal((await post(db, { views: [report({ seconds: 40 })] })).status, 204);
+  assert.equal((await post(db, { views: [report({ seconds: 130 })] })).status, 204);
+  assert.equal((await post(db, { views: [report({ seconds: 70, kind: 'other' })] })).status, 204);
+  assert.deepEqual(rows(sql), [{ view: report().view, day: DAY, kind: 'song', device: 'mobile', entry: 'load', seconds: 130 }],
+    'a late, shorter report neither shrinks the time nor rewrites what the view was');
+});
+
+test('a batch with any invalid view, a foreign origin or too many views writes nothing', async () => {
+  const { db, sql } = database();
+  const valid = report();
+  const invalid: [string, unknown][] = [
+    ['unknown kind', { views: [valid, report({ view: '11111111-2222-4333-8444-000000000000', kind: 'lesson' as never })] }],
+    ['not a random view id', { views: [report({ view: 'visitor-42' })] }],
+    ['a day other than today or yesterday', { views: [report({ day: DAY - 2 })] }],
+    ['no visible time', { views: [report({ seconds: 0 })] }],
+    ['more than the cap', { views: [report({ seconds: MAX_VIEW_SECONDS + 1 })] }],
+    ['fractional seconds', { views: [report({ seconds: 1.5 })] }],
+    ['an empty batch', { views: [] }],
+    ['too many views', { views: Array.from({ length: MAX_BATCH_VIEWS + 1 }, (_, i) => report({ view: `11111111-2222-4333-8444-${String(i).padStart(12, '0')}` })) }],
+  ];
+  for (const [why, body] of invalid) assert.equal((await post(db, body)).status, 400, why);
+  assert.equal((await post(db, { views: [valid] }, START, 'https://elsewhere.example')).status, 403);
+  assert.equal((await post(undefined, { views: [valid] })).status, 503);
+  assert.deepEqual(rows(sql), []);
+  assert.equal((await post(db, { views: [report({ day: DAY - 1 })] })).status, 204, 'a view begun before midnight UTC is still accepted');
+});
+
+test('views older than the retention window are dropped when new ones arrive', async () => {
+  const { db, sql } = database();
+  await post(db, { views: [report({ view: 'aaaaaaaa-2222-4333-8444-555555555555' })] });
+  const lastDayKept = START + (VIEW_RETENTION_DAYS - 1) * DAY_MS;
+  await post(db, { views: [report({ view: 'bbbbbbbb-2222-4333-8444-555555555555', day: DAY + VIEW_RETENTION_DAYS - 1 })] }, lastDayKept);
+  assert.deepEqual(rows(sql).map(row => row.view), ['aaaaaaaa-2222-4333-8444-555555555555', 'bbbbbbbb-2222-4333-8444-555555555555'],
+    `a view stays for ${VIEW_RETENTION_DAYS} days, today included`);
+  await post(db, { views: [report({ view: 'cccccccc-2222-4333-8444-555555555555', day: DAY + VIEW_RETENTION_DAYS })] }, lastDayKept + DAY_MS);
+  assert.deepEqual(rows(sql).map(row => row.view), ['bbbbbbbb-2222-4333-8444-555555555555', 'cccccccc-2222-4333-8444-555555555555']);
+});

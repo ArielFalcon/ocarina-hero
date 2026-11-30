@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { ensureExternalMedia } from './media-directory';
-import { VOICE, VOICE_PARTIAL_SUM, releaseForGap } from '../src/audio/voice-model';
+import { CURVE_RATE, VOICE, breathChains, breathCurve, harmonicGains } from '../src/audio/voice-model';
 import { DEMOS } from './catalogue-loader';
 import { frequencyOf } from '../src/core/pitches';
 import { prepareMelody } from '../src/core/prepare';
@@ -22,42 +22,34 @@ const prepared = prepareMelody(demo, { simplify: false, maxBend: 2 });
 const schedule = buildSchedule(prepared.notes, demo.tempoBpm, 0);
 
 const totalSeconds =
-  Math.max(...schedule.map((note) => note.startTime + note.duration + VOICE.release)) + 0.2;
+  Math.max(...schedule.map((note) => note.startTime + note.duration)) + VOICE.release * 3 + 0.2;
 const samples = new Float32Array(Math.ceil(totalSeconds * SR));
 
-function envelope(t: number, duration: number, releaseDuration: number): number {
-  if (t < 0) return 0;
-  const attackEnd = Math.min(VOICE.attack, duration);
-  const decayEnd = Math.min(VOICE.attack + VOICE.decay, duration);
-  if (t < attackEnd) return VOICE.peak * (t / attackEnd);
-  if (t < decayEnd) {
-    return VOICE.peak + (VOICE.sustain - VOICE.peak) * ((t - attackEnd) / (decayEnd - attackEnd));
-  }
-  if (t < duration) return VOICE.sustain;
-  const ratio = (t - duration) / releaseDuration;
-  if (ratio >= 1) return 0;
-  return VOICE.sustain * (0.0001 / VOICE.sustain) ** ratio;
-}
-
-function triangle(phase: number): number {
-  return (2 / Math.PI) * Math.asin(Math.sin(phase));
-}
-
-for (const [index, note] of schedule.entries()) {
-  const gap = (schedule[index + 1]?.startTime ?? Infinity) - note.startTime - note.duration;
-  const releaseDuration = releaseForGap(gap);
-  const hz = frequencyOf(note.pitch, note.bend);
-  const from = Math.max(0, Math.floor(note.startTime * SR));
-  const to = Math.min(samples.length, Math.floor((note.startTime + note.duration + releaseDuration) * SR));
-
+// One continuous tone per breath, as the engine plays it: notes of a breath glide, partials follow the measured table.
+for (const chain of breathChains(schedule)) {
+  const hz = chain.map((note) => frequencyOf(note.pitch, note.bend));
+  const curve = breathCurve(chain.map((note) => ({ startTime: note.startTime, duration: Math.max(note.duration, 0.05) })), hz);
+  const start = chain[0]!.startTime;
+  const last = chain[chain.length - 1]!;
+  const end = last.startTime + Math.max(last.duration, 0.05);
+  const from = Math.max(0, Math.floor(start * SR));
+  const to = Math.min(samples.length, Math.floor((end + VOICE.release * 3) * SR));
+  let phase = 0;
+  let index = 0;
   for (let i = from; i < to; i += 1) {
-    const t = i / SR - note.startTime;
-    const env = envelope(t, note.duration, releaseDuration);
-    if (env <= 0) continue;
-    const phase = 2 * Math.PI * hz * t;
-    const signal =
-      Math.sin(phase) + VOICE.overtoneGain * triangle(phase * 2) + VOICE.thirdGain * Math.sin(phase * 3);
-    samples[i] += (env * signal * VOICE.master) / VOICE_PARTIAL_SUM;
+    const time = i / SR;
+    while (index + 1 < chain.length && time >= chain[index + 1]!.startTime) index += 1;
+    const into = time - chain[index]!.startTime;
+    const f = index > 0 && into < VOICE.glide ? hz[index - 1]! + (hz[index]! - hz[index - 1]!) * (into / VOICE.glide) : hz[index]!;
+    phase += (2 * Math.PI * f) / SR;
+    const gains = harmonicGains(f);
+    let signal = Math.sin(phase);
+    for (const [k, gain] of gains.entries()) signal += gain * Math.sin((k + 2) * phase);
+    const t = time - start;
+    const env = time < end
+      ? curve[Math.min(curve.length - 1, Math.round(t * CURVE_RATE))] ?? 0
+      : (curve[curve.length - 1] ?? 0) * Math.exp(-(time - end) / (VOICE.release / 4.6));
+    samples[i] += env * signal * VOICE.master;
   }
 }
 
@@ -66,7 +58,7 @@ mkdirSync('out', { recursive: true });
 applyHeadroom(samples);
 writeFileSync(`out/${id}.wav`, encodeWav(samples));
 
-console.log('Approximate handwritten renderer: no native delay or engine-equivalence guarantee.');
+console.log('Approximate handwritten renderer: tone and breath shape only, without the room, breath noise or pitch motion.');
 const report = analyse(samples, schedule);
 printReport(report);
 

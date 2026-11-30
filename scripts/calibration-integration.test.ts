@@ -64,21 +64,21 @@ test('live bend changes and returns preserve the calibrated sounding register', 
   ] as const) {
     const engine = new OcarinaEngine() as any;
     const values: number[] = [];
-    const param = () => ({
+    // Only the fundamental is recorded; the other partials follow it.
+    const param = (record: boolean) => ({
       value: 0,
       cancelScheduledValues() {},
-      setValueAtTime(value: number) { values.push(value); },
-      linearRampToValueAtTime(value: number) { values.push(value); },
+      setValueAtTime(value: number) { if (record) values.push(value); },
+      linearRampToValueAtTime(value: number) { if (record) values.push(value); },
     });
     const ctx = { currentTime: 0 };
     engine.ensure = () => ({ ctx, master: {} });
-    engine.createVoice = (_ctx: unknown, _master: unknown, hz: number) => {
-      values.push(hz);
+    engine.createVoice = (_ctx: unknown, _master: unknown, notes: Array<{ hz: number }>) => {
+      values.push(notes[0]!.hz);
       return {
         ctx,
-        fundamental: { frequency: param() },
-        overtone: { frequency: param() },
-        third: { frequency: param() },
+        partials: Array.from({ length: 5 }, (_, index) => ({ frequency: param(index === 0) })),
+        partialGains: Array.from({ length: 5 }, () => ({ gain: { setTargetAtTime() {} } })),
       };
     };
     engine.noteOn(pitchById(id));
@@ -87,8 +87,8 @@ test('live bend changes and returns preserve the calibrated sounding register', 
     engine.setBend(0);
     assert.ok(Math.abs(values[0]! - base) < 3);
     assert.ok(Math.abs(values[1]! - up) < 1);
-    assert.ok(Math.abs(values[4]! - down) < 1);
-    assert.ok(Math.abs(values[7]! - base) < 1);
+    assert.ok(Math.abs(values[2]! - down) < 1);
+    assert.ok(Math.abs(values[3]! - base) < 1);
   }
 });
 
@@ -106,7 +106,7 @@ test('scheduled bent notes start at their calibrated targets', async () => {
   const engine = new OcarinaEngine() as any;
   const calls: number[] = [];
   engine.ensure = () => ({ ctx: { currentTime: 0, state: 'running' }, master: {} });
-  engine.createVoice = (_ctx: unknown, _master: unknown, hz: number) => { calls.push(hz); return {}; };
+  engine.createVoice = (_ctx: unknown, _master: unknown, notes: Array<{ hz: number }>) => { for (const note of notes) calls.push(note.hz); return {}; };
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { setInterval: () => 1, clearInterval() {} } });
   await engine.play({ title: '', tempoBpm: 120, notes: [
     { pitch: 'D5', bend: 1, startBeat: 0, durationBeats: 1 },

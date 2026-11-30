@@ -16,11 +16,14 @@ test('live note handoff reuses the voice and preserves the bend', async () => {
   const { pitchForButton, frequencyOf } = await import('../src/core/pitches');
   const engine = new OcarinaEngine() as any;
   const targets: number[] = [];
-  const param = () => ({ cancelScheduledValues() {}, setValueAtTime(v: number) { targets.push(v); } });
+  const param = () => ({ value: 0, cancelScheduledValues() {}, setValueAtTime() {}, linearRampToValueAtTime(v: number) { targets.push(v); } });
   const ctx = { currentTime: 0 };
   let voices = 0;
   engine.ensure = () => ({ ctx, master: {} });
-  engine.createVoice = () => { voices++; return { ctx, fundamental: {frequency: param()}, overtone: {frequency: param()}, third: {frequency: param()} }; };
+  engine.createVoice = () => {
+    voices++;
+    return { ctx, partials: Array.from({ length: 5 }, () => ({ frequency: param() })), partialGains: Array.from({ length: 5 }, () => ({ gain: { setTargetAtTime() {} } })) };
+  };
   engine.noteOn(pitchForButton('Y'), 1);
   engine.noteOn(pitchForButton('X'), 1);
   assert.equal(voices, 1);

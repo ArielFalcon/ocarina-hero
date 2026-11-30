@@ -14,7 +14,7 @@ test('waits for resume, preserves first duration and original indices through re
   const calls: number[][] = [];
   engine.ctx = ctx;
   engine.ensure = () => ({ ctx, master: {} });
-  engine.createVoice = (_c: unknown, _m: unknown, hz: number, start: number, duration: number) => { calls.push([hz, start, duration]); return {}; };
+  engine.createVoice = (_c: unknown, _m: unknown, notes: Array<{ hz: number; startTime: number; duration: number }>) => { for (const note of notes) calls.push([note.hz, note.startTime, note.duration]); return {}; };
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { setInterval: () => 1, clearInterval() {} } });
   const pending = engine.play(song);
   assert.deepEqual(engine.getPlaybackState(), { playing: true, noteIndex: null });

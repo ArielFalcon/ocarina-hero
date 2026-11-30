@@ -3312,5 +3312,27 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 3.94,
       "level": "medium"
     }
+  },
+  {
+    "id": "catalogue-gta-san-andreas-theme",
+    "title": "Theme from San Andreas",
+    "subtitle": "The lead synth hook of the Grand Theft Auto: San Andreas theme, stated twice: G, the E-flat D turn down to C, then the B-flat C answer that falls back to G",
+    "tempoBpm": 97.00010993345792,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 6.47,
+      "level": "hard"
+    }
+  },
+  {
+    "id": "catalogue-gta-iv-soviet-connection",
+    "title": "Soviet Connection",
+    "subtitle": "The driving string ostinato of the Grand Theft Auto IV theme, two four-bar statements: C, D and E-flat over the repeated G, turning down through B",
+    "tempoBpm": 146.00032120070665,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 9.02,
+      "level": "expert"
+    }
   }
 ];

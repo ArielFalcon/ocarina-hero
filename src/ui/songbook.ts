@@ -218,6 +218,10 @@ group('Clair Obscur: Expedition 33', ['Games'], 'gamepad', [
   ['catalogue-clair-obscur-alicia', 'Alicia', { version: 'Chorus', aliases: ['Lorien Testard', 'Expedition 33'] }],
   ['catalogue-clair-obscur-une-vie-a-taimer', 'Une vie à t’aimer', { version: 'Verse', aliases: ['Une vie à t\'aimer', 'Une vie a t\'aimer', 'Lorien Testard', 'Expedition 33'] }],
 ]);
+group('Grand Theft Auto', ['Games'], 'gamepad', [
+  ['catalogue-gta-san-andreas-theme', 'Main Theme', { version: 'Grand Theft Auto: San Andreas', aliases: ['Theme from San Andreas', 'GTA San Andreas theme', 'GTA SA', 'Michael Hunter'] }],
+  ['catalogue-gta-iv-soviet-connection', 'Soviet Connection', { version: 'Grand Theft Auto IV', aliases: ['GTA IV theme', 'GTA 4 theme', 'Theme from GTA IV', 'Michael Hunter'] }],
+]);
 // Anime
 group('Naruto', ['Anime'], 'konohaLeaf', [
   ['catalogue-naruto', 'Sadness and Sorrow'],

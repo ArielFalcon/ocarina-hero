@@ -90,8 +90,9 @@ export function offerNextStep(after: 'listen' | 'practice'): void {
 const upNext = must('#up-next');
 const upNextCards = must('#up-next-cards');
 let upNextSong: string | null = null;
-/** Once the player reaches for the strip (pointer, touch or focus), its cards stay where they are. */
+/** Once the strip has been on screen, or the player reaches for it (pointer, touch or focus), its cards stay where they are. */
 let upNextHeld = false;
+let upNextOnScreen = false;
 let upNextHtml = '';
 
 function fillUpNext(): void {
@@ -120,18 +121,24 @@ export function renderUpNext(): void {
   upNext.hidden = !entry || !state.current || !rankedVisit();
   if (upNext.hidden || !entry || entry.id === upNextSong) return;
   upNextSong = entry.id;
-  upNextHeld = false;
   fillUpNext();
+  upNextHeld = upNextOnScreen;
 }
 
-/** New information (the shared ranking) re-ranks the strip until the player reaches for it. */
+/** New information (the shared ranking) re-ranks the strip until it is seen or the player reaches for it. */
 function refreshUpNext(): void {
   if (!upNext.hidden && !upNextHeld) fillUpNext();
 }
 
 for (const type of ['pointerover', 'touchstart', 'focusin'] as const) upNext.addEventListener(type, () => { upNextHeld = true; }, { passive: true });
 
-/** The strip is seen once half of it is on screen. */
-if ('IntersectionObserver' in window) {
-  new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) suggestionsSeen('up-next'); }, { threshold: 0.5 }).observe(upNext);
-} else suggestionsSeen('up-next');
+/** The strip is seen once half of it is on screen: the arrangement seen is the one counted and the one clicked. */
+function upNextShown(onScreen: boolean): void {
+  upNextOnScreen = onScreen;
+  if (!onScreen) return;
+  upNextHeld = true;
+  suggestionsSeen('up-next');
+}
+
+if ('IntersectionObserver' in window) new IntersectionObserver(entries => upNextShown(entries.some(entry => entry.isIntersecting)), { threshold: 0.5 }).observe(upNext);
+else upNextShown(true);

@@ -111,8 +111,8 @@ export function handoffFor(key: string, handoff: PageHandoff | null, now: number
 }
 
 export interface ViewTimer {
-  /** The route now on screen, with its song for a song view; entering the view already open (same key) continues it. */
-  enter(kind: ViewKind, key: string, visible: boolean, song?: string): void;
+  /** The route now on screen, with its song for a song view; entering the view already open (same key) continues it. True when a view began. */
+  enter(kind: ViewKind, key: string, visible: boolean, song?: string): boolean;
   /** The view's content is scrolled `offset` pixels down; only its deepest point is kept. */
   scrolled(offset: number): void;
   setVisible(visible: boolean): void;
@@ -143,7 +143,7 @@ export function createViewTimer({ now, device, id, arm = () => undefined, arriva
 
   return {
     enter(kind, key, visible, song) {
-      if (current?.key === key) return;
+      if (current?.key === key) return false;
       const at = now();
       const entry: ViewEntry = firstShown ? 'spa' : arrival(key);
       firstShown = true;
@@ -158,6 +158,7 @@ export function createViewTimer({ now, device, id, arm = () => undefined, arriva
         depth: 0,
         reportedDepth: 0,
       };
+      return true;
     },
     scrolled(offset) {
       if (current) current.depth = Math.max(current.depth, Math.min(MAX_VIEW_DEPTH, Math.round(offset)));

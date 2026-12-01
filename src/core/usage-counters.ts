@@ -100,9 +100,17 @@ export interface UsageLog {
   arrived(handoff: PageHandoff, song: string | null): void;
   /** The player went as far as `outcome` with `song` on this page. */
   reached(song: string, outcome: VisitOutcome): void;
-  /** What grew since the last take; rows older than yesterday are dropped, as the server would refuse them. */
-  take(): UsageReport;
+  /** A song view began on this page. */
+  songViewed(): void;
+  /**
+   * What grew since the last take, with the visit's own totals (`Visit.summary`) in its row; rows older than yesterday
+   * are dropped, as the server would refuse them.
+   */
+  take(visit?: VisitTotals): UsageReport;
 }
+
+/** The totals a visit adds, kept by the visit itself across the pages of the tab. */
+export type VisitTotals = Pick<VisitCount, 'visits' | 'played' | 'practiced' | 'completed' | 'multiSong'>;
 
 interface SurfaceState { reasons: readonly SuggestionReasonKind[]; seen: boolean; counted: boolean }
 
@@ -119,6 +127,8 @@ export function createUsageLog({ now, arm }: { now(): number; arm(): ViewArm }):
   let moves: MoveCount[] = [];
   let followedBy: FollowedSuggestion | null = null;
   let reachedIndex = 0;
+  let songViews = 0;
+  let followed = 0;
 
   const surface = (name: SuggestionSurface): SurfaceState => {
     let state = surfaces.get(name);
@@ -138,6 +148,7 @@ export function createUsageLog({ now, arm }: { now(): number; arm(): ViewArm }):
     clicked(suggestion) {
       surface(suggestion.surface).seen = true;
       follow(suggestion).clicked++;
+      followed++;
     },
     arrived(handoff, song) {
       if (!song) return;
@@ -154,8 +165,11 @@ export function createUsageLog({ now, arm }: { now(): number; arm(): ViewArm }):
       }
       reachedIndex = index;
     },
-    take() {
+    songViewed() { songViews++; },
+    take(visit = { visits: 0, played: 0, practiced: 0, completed: 0, multiSong: 0 }) {
       const today = Math.floor(now() / DAY_MS);
+      const grew = [visit.visits, visit.played, visit.practiced, visit.completed, visit.multiSong, songViews, followed].some(count => count > 0);
+      const visits: VisitCount[] = grew ? [{ day: today, arm: arm(), ...visit, songViews, followed }] : [];
       const shown: ShownCount[] = [];
       for (const [name, state] of surfaces) {
         if (!state.seen || state.counted || !state.reasons.length) continue;
@@ -163,9 +177,11 @@ export function createUsageLog({ now, arm }: { now(): number; arm(): ViewArm }):
         shown.push({ day: today, arm: arm(), surface: name, reasons: [...state.reasons], shown: 1 });
       }
       const recent = <T extends { day: number }>(rows: T[]) => rows.filter(row => row.day >= today - 1);
-      const report = { shown, follows: recent([...follows.values()]), moves: recent(moves), visits: [] };
+      const report = { shown, follows: recent([...follows.values()]), moves: recent(moves), visits };
       follows = new Map();
       moves = [];
+      songViews = 0;
+      followed = 0;
       return report;
     },
   };

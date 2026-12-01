@@ -27,14 +27,16 @@
  *     FROM visit_summary GROUP BY arm;
  */
 import {
-  COUNTED_OUTCOMES, MAX_BATCH_FOLLOWS, MAX_BATCH_MOVES, MAX_BATCH_SHOWN, MAX_COUNT, MAX_SUGGESTION_SLOTS, MOVE_VIAS, oneOf,
-  SUGGESTION_REASONS, SUGGESTION_SURFACES, type FollowCount, type MoveCount, type ShownCount, type UsageReport,
+  COUNTED_OUTCOMES, MAX_BATCH_FOLLOWS, MAX_BATCH_MOVES, MAX_BATCH_SHOWN, MAX_BATCH_VISITS, MAX_COUNT, MAX_SUGGESTION_SLOTS, MOVE_VIAS, oneOf,
+  SUGGESTION_REASONS, SUGGESTION_SURFACES, type FollowCount, type MoveCount, type ShownCount, type UsageReport, type VisitCount,
 } from '../core/usage-counters';
 import { VIEW_ARMS } from '../core/view-time';
 import type { Database, Statement } from './popularity';
 
 /** Days of counters kept; older rows are deleted as new ones arrive. */
 export const USAGE_RETENTION_DAYS = 120;
+/** The count fields of a visit row and their columns. */
+const VISIT_COUNTS = [['visits', 'visits'], ['songViews', 'song_views'], ['played', 'played'], ['practiced', 'practiced'], ['completed', 'completed'], ['followed', 'followed'], ['multiSong', 'multi_song']] as const;
 /** Longest song id accepted before the catalogue check. */
 const MAX_SONG_ID = 120;
 
@@ -75,8 +77,14 @@ export function parseUsage(body: Fields, today: number): UsageReport | null {
   });
   const moves = parseList(body.moves, MAX_BATCH_MOVES, ({ day, from, to, via, moves }): MoveCount | null =>
     isDay(day, today) && isSong(from) && isSong(to) && oneOf(MOVE_VIAS, via) && isCount(moves, 1) ? { day: day as number, from, to, via, moves: moves as number } : null);
-  if (!shown || !follows || !moves) return null;
-  return { shown, follows, moves, visits: [] };
+  const visits = parseList(body.visits, MAX_BATCH_VISITS, (row): VisitCount | null => {
+    if (!isDay(row.day, today) || !oneOf(VIEW_ARMS, row.arm)) return null;
+    const counts = VISIT_COUNTS.map(([field]) => row[field]);
+    if (!counts.every(count => isCount(count)) || !counts.some(count => (count as number) > 0)) return null;
+    return { day: row.day as number, arm: row.arm, ...Object.fromEntries(VISIT_COUNTS.map(([field]) => [field, row[field]])) } as VisitCount;
+  });
+  if (!shown || !follows || !moves || !visits) return null;
+  return { shown, follows, moves, visits };
 }
 
 /** The songs the counters name, to check against the catalogue. */
@@ -107,6 +115,8 @@ export function usageStatements(db: Database, usage: UsageReport, songIds: Reado
     follows.map(row => [row.day, row.arm, row.from, row.to, row.surface, row.slot, row.reason, row.clicked, ...COUNTED_OUTCOMES.map(outcome => row[outcome])]))]);
   if (moves.length) written.push(['song_moves', upsert(db, 'song_moves', ['day', 'from_song', 'to_song', 'via'], ['moves'],
     moves.map(row => [row.day, row.from, row.to, row.via, row.moves]))]);
+  if (usage.visits.length) written.push(['visit_summary', upsert(db, 'visit_summary', ['day', 'arm'], VISIT_COUNTS.map(([, column]) => column),
+    usage.visits.map(row => [row.day, row.arm, ...VISIT_COUNTS.map(([field]) => row[field])]))]);
   const oldest = today - USAGE_RETENTION_DAYS + 1;
   return [...written.map(([, statement]) => statement), ...written.map(([table]) => db.prepare(`DELETE FROM ${table} WHERE day < ?`).bind(oldest))];
 }

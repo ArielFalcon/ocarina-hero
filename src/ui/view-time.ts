@@ -39,7 +39,7 @@ let pageSong: string | null = null;
 
 /** The views and counters that grew since the last report, in one request (more only past a batch cap); fire and forget, like plays. */
 function flush(): void {
-  for (const body of beaconBodies(timer.take(), usage.take(), MAX_BATCH_VIEWS)) {
+  for (const body of beaconBodies(timer.take(), usage.take(currentVisit().summary()), MAX_BATCH_VIEWS)) {
     fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(() => {});
   }
 }
@@ -84,8 +84,11 @@ export function viewEntered(view: AppView, songId: string | null): void {
   if (!enabled) return;
   const { kind, key } = measuredView(view, songId);
   const song = kind === 'song' ? songId ?? undefined : undefined;
-  if (song) pageSong = song;
-  timer.enter(kind, key, document.visibilityState === 'visible', song);
+  if (song) {
+    pageSong = song;
+    currentVisit().record(song, 'opened');
+  }
+  if (timer.enter(kind, key, document.visibilityState === 'visible', song) && song) usage.songViewed();
   if (timer.closedCount() >= MAX_BATCH_VIEWS) flush();
 }
 

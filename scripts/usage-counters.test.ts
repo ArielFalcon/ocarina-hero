@@ -9,6 +9,7 @@ import { DAY_MS, type ViewReport } from '../src/core/view-time';
 import { resetSongIds, type Database, type Statement } from '../src/server/popularity';
 import { USAGE_RETENTION_DAYS } from '../src/server/usage-counters';
 import { handlePost } from '../src/server/view-time';
+import { createVisit, VISIT_STORAGE } from '../src/ui/session-history';
 
 const DAY = 20_000;
 const START = DAY * DAY_MS + 1_000;
@@ -178,4 +179,70 @@ test(`counter rows are kept ${USAGE_RETENTION_DAYS} days and pruned by their key
   assert.deepEqual(all(sql, 'song_moves').map(row => row.day), [DAY + USAGE_RETENTION_DAYS - 1, DAY + USAGE_RETENTION_DAYS]);
   const placeholders = COUNTER_TABLES.map(() => '?').join(', ');
   assert.deepEqual(sql.prepare(`SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name IN (${placeholders})`).all(...COUNTER_TABLES), []);
+});
+
+function sessionStorageDouble() {
+  const values = new Map<string, string>();
+  return { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
+}
+
+test('a visit counts once, each of its songs once per outcome reached, and once more when it opens a second song, across its pages', () => {
+  const storage = sessionStorageDouble();
+  const first = createVisit(storage, () => 1_000, () => 0.5);
+  first.record('megalovania', 'opened');
+  first.record('megalovania', 'listened');
+  assert.deepEqual(first.summary(), { visits: 1, played: 1, practiced: 0, completed: 0, multiSong: 0 });
+  first.record('megalovania', 'played');
+  assert.deepEqual(first.summary(), { visits: 0, played: 0, practiced: 0, completed: 0, multiSong: 0 }, 'nothing new: a lower outcome, a song counted already');
+  const next = createVisit(storage, () => 9_000, () => 0.9);
+  next.record('take-on-me', 'opened');
+  next.record('take-on-me', 'completed');
+  next.record('megalovania', 'practiced');
+  assert.deepEqual(next.summary(), { visits: 0, played: 1, practiced: 2, completed: 1, multiSong: 1 }, 'the next page of the tab continues the visit');
+});
+
+test('a page brought back by the history buttons continues the visit as stored, not as it last saw it', () => {
+  const storage = sessionStorageDouble();
+  const earlier = createVisit(storage, () => 1_000, () => 0.5);
+  earlier.record('megalovania', 'opened');
+  earlier.summary();
+  const later = createVisit(storage, () => 2_000, () => 0.5);
+  later.record('take-on-me', 'practiced');
+  later.summary();
+  earlier.record('megalovania', 'played');
+  assert.deepEqual(earlier.summary(), { visits: 0, played: 1, practiced: 0, completed: 0, multiSong: 0 }, 'the other page counted its own songs already');
+  const progress = { 'take-on-me': { completed: false, bestCombo: 0, openedAt: 2_000 } };
+  assert.deepEqual(createVisit(storage, () => 3_000, () => 0.5).songs(progress), [{ id: 'take-on-me', outcome: 'practiced' }], 'and keeps what the other page recorded');
+});
+
+test('a page reports its song views and suggestions followed with the visit totals, in one row per day and arm', () => {
+  const { usage } = log();
+  assert.deepEqual(usage.take({ visits: 0, played: 0, practiced: 0, completed: 0, multiSong: 0 }).visits, [], 'nothing grew, nothing is sent');
+  usage.songViewed();
+  usage.clicked(PICK);
+  assert.deepEqual(usage.take({ visits: 1, played: 1, practiced: 0, completed: 0, multiSong: 0 }).visits,
+    [{ day: DAY, arm: 'ranked', visits: 1, songViews: 1, played: 1, practiced: 0, completed: 0, followed: 1, multiSong: 0 }]);
+  assert.deepEqual(usage.take().visits, [], 'what was taken is not sent again');
+});
+
+const VISIT = { day: DAY, arm: 'control', visits: 1, songViews: 2, played: 1, practiced: 1, completed: 0, followed: 1, multiSong: 1 } as const;
+
+test('visit totals add up per day and arm; an invalid one writes nothing', async () => {
+  const { db, sql } = database();
+  assert.equal((await post(db, { views: [], visits: [VISIT] })).status, 204);
+  assert.equal((await post(db, { views: [], visits: [{ ...VISIT, visits: 0, songViews: 1, multiSong: 0 }] })).status, 204);
+  assert.deepEqual(all(sql, 'visit_summary'), [{ day: DAY, arm: 'control', visits: 1, song_views: 3, played: 2, practiced: 2, completed: 0, followed: 2, multi_song: 1 }]);
+  for (const invalid of [{ ...VISIT, arm: 'treatment' }, { ...VISIT, songViews: 1.5 }, { ...VISIT, visits: 0, songViews: 0, played: 0, practiced: 0, followed: 0, multiSong: 0 }]) {
+    assert.equal((await post(db, { views: [view(1)], visits: [invalid] })).status, 400);
+  }
+  assert.deepEqual(all(sql, 'view_time'), []);
+});
+
+test('a visit begun before its totals were measured counts only what happens from then on', () => {
+  const storage = sessionStorageDouble();
+  storage.setItem(VISIT_STORAGE, JSON.stringify({ start: 1_000, seed: 7, arm: 'ranked', outcomes: { megalovania: 'completed', 'take-on-me': 'opened' } }));
+  const visit = createVisit(storage, () => 2_000, () => 0.5);
+  assert.deepEqual(visit.summary(), { visits: 0, played: 0, practiced: 0, completed: 0, multiSong: 0 });
+  visit.record('take-on-me', 'played');
+  assert.deepEqual(visit.summary(), { visits: 0, played: 1, practiced: 0, completed: 0, multiSong: 0 });
 });

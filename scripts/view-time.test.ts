@@ -36,9 +36,9 @@ test('only visible time counts, and a view is reported again only once it has gr
 
 test('entering another view closes the previous one; later views count as in-app navigations', () => {
   const { views, advance } = timer();
-  views.enter('songbook', 'catalog', true);
+  assert.equal(views.enter('songbook', 'catalog', true), true, 'a view began');
   advance(12_000);
-  views.enter('songbook', 'catalog', true);
+  assert.equal(views.enter('songbook', 'catalog', true), false, 'the same view continues');
   advance(3_000);
   views.enter('song', 'song:sarias-song', true);
   advance(90_000);

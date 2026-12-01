@@ -3587,5 +3587,16 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 7.34,
       "level": "hard"
     }
+  },
+  {
+    "id": "catalogue-linus-and-lucy-ostinato",
+    "title": "Linus and Lucy",
+    "subtitle": "The left-hand ostinato that opens Linus and Lucy: low A-flat, E-flat, A-flat in a jumping pattern, twice on the tonic and twice turning to F, played twice through as the piano starts alone, landing on the low A-flat where the melody enters (A-flat major, 160 BPM)",
+    "tempoBpm": 160,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 5.61,
+      "level": "hard"
+    }
   }
 ];

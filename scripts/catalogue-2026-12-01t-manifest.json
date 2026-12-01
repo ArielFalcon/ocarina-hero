@@ -108,5 +108,100 @@
    ],
    "pitchShift": -12
   }
+ },
+ {
+  "id": "linus-and-lucy-ostinato",
+  "title": "Linus and Lucy",
+  "category": "film-tv",
+  "hook": "The left-hand ostinato that opens Linus and Lucy: low A-flat, E-flat, A-flat in a jumping pattern, twice on the tonic and twice turning to F, played twice through as the piano starts alone, landing on the low A-flat where the melody enters (A-flat major, 160 BPM)",
+  "source": {
+   "file": "out/catalogue-2026-11-30/us-eu/linus-and-lucy/sources/linus-and-lucy-bitmidi-prepared.mid",
+   "page": "https://bitmidi.com/linus-and-lucy-mid",
+   "url": "https://bitmidi.com/uploads/68969.mid",
+   "sha256": "5fc50c798b270e0a8ed08bc940d885fa12f23ef4363d314d0a687251159bba3b"
+  },
+  "trackIndex": 1,
+  "indices": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24
+  ],
+  "phraseStarts": [
+   0,
+   12
+  ],
+  "beatsPerBar": 4,
+  "evidence": {
+   "level": "independent-transcriptions-and-original-audio-audit",
+   "summary": "bitmidi 68969 (Linus and Lucy, 4 tracks, PPQ 96, raw SHA-256 fa786ec3e9b4a6d727cb991f2beee1ae35f63666296e2fba5d5ed5371def26dc, 181 BPM); prepared derivative with the tempo set to 160 BPM from the recording (one global time scaling, every tick unchanged; bitmidi 84331 and 84326 are the same arrangement and are not counted as independent); selected track 1 (piano left hand) events 0-24: the four bars the left hand plays alone (two statements of the two-bar ostinato, 24 attacks) and the low A-flat at beat 19.5 that the recording holds under the entrance of the melody. Reference: Songsterr song 57748 revision 9374591, track 1 Vince Guaraldi piano (LH), measures 0-3 written to MIDI with out/catalogue-2026-11-30/us-eu/tools/songsterr2mid.cjs (SHA-256 ce1113e5...): 25 of 25 selected notes match pitch for pitch in order at shift 0 (LCS alignment), onsets within 0.00 beats at the fitted 160 BPM; no selected note is missing. Tutorial rolls agree on every pitch of the two statements: Peter PlutaX EASY (qcABLVVKeQA, left hand 4.2-10.2 s, tools/rollhue.py) and Atlantic Notes intermediate (vJ_MKy3ffOg, labelled keyboard, 8.6-14.3 s, us-eu/tools/rolldiff.py): A-flat E-flat A-flat, A-flat E-flat A-flat, A-flat E-flat F, A-flat E-flat F. The Hooktheory theorytab (vince-guaraldi-trio/linus-and-lucy) has only the right-hand lines and confirms 160 BPM. Recording audit (Vince Guaraldi Trio upload x6zypc_LhnM, 0-30 s): the piano plays the ostinato alone from 0.22 s; on a 160 BPM grid from that attack, 22 of the 25 selected attacks have a detected onset within 0.10 beat (positions 1, 2 and 15 have no separate onset; pyin on a 250 Hz low-pass shows E-flat2 at 0.46 s and A-flat2 at 0.64 s for positions 1 and 2), and pyin reads A-flat1, E-flat2, A-flat2 and F2 in this order; the low A-flat of position 24 starts at 6.03 s and is held to 8.06 s under the melody. Range A-flat1 to A-flat2, 12 semitones, 4 distinct pitches. The right-hand melody (Hooktheory verse, A-flat4 to C5, three pitches) was not selected: the left-hand figure is the riff that opens the piece and plays alone.",
+   "urls": [
+    "https://bitmidi.com/linus-and-lucy-mid",
+    "https://www.songsterr.com/a/wsa/vince-guaraldi-trio-linus-and-lucy-tab-s57748",
+    "https://www.youtube.com/watch?v=qcABLVVKeQA",
+    "https://www.youtube.com/watch?v=vJ_MKy3ffOg",
+    "https://www.hooktheory.com/theorytab/view/vince-guaraldi-trio/linus-and-lucy",
+    "https://www.youtube.com/watch?v=x6zypc_LhnM"
+   ]
+  },
+  "corpus": {
+   "clip": "corpus/original-clips/linus-and-lucy-ostinato/clip.wav",
+   "alignmentValidated": false,
+   "originalRecordingAudited": true,
+   "notes": "Original clip 0.0-6.6 s of the Vince Guaraldi Trio upload x6zypc_LhnM: the solo left-hand ostinato and the held A-flat. Onsets checked on a 160 BPM grid (22 of 25 within 0.10 beat); not aligned note by note."
+  },
+  "reference": {
+   "file": "out/catalogue-2026-11-30/us-eu/linus-and-lucy/sources/linus-and-lucy-ostinato-reference.mid",
+   "trackIndex": 0,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "pitchShift": 0
+  }
  }
 ]

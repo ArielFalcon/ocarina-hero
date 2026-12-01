@@ -318,6 +318,7 @@ group('Interstellar', ['Film'], 'film', [['catalogue-cornfield-chase', 'Cornfiel
 group('The X-Files', ['Film'], 'film', [['catalogue-x-files', 'Main Theme', { aliases: ['Mark Snow'] }]]);
 group('Knight Rider', ['Film'], 'film', [['catalogue-knight-rider', 'Main Theme', { aliases: ['Stu Phillips'] }]]);
 group('The Simpsons', ['Film'], 'film', [['catalogue-simpsons', 'Main Theme', { aliases: ['Danny Elfman'] }]]);
+group('Peanuts', ['Film'], 'film', [['catalogue-linus-and-lucy-ostinato', 'Linus and Lucy', { version: 'A Charlie Brown Christmas', collections: ['christmas'], aliases: ['Vince Guaraldi', 'Vince Guaraldi Trio', 'Charlie Brown', 'Snoopy', 'Peanuts Theme', 'Christmas'] }]]);
 group('The Good, the Bad and the Ugly', ['Film'], 'film', [
   ['catalogue-good-bad-ugly-main-theme', 'Main Theme', { aliases: ['Ennio Morricone', 'Il buono, il brutto, il cattivo'] }],
 ]);

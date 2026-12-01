@@ -9,10 +9,11 @@ import { SUPPORTER_DAYS, SUPPORTER_STORAGE } from '../ui/supporter';
 
 /**
  * Where ads may appear: above a song's notes (`song-banner`, in the page header on wide screens), under its Up next
- * strip (`song-rect`), the strip above the bottom navigation of the Songbook and Popular (`bottom-strip`) and
- * between letter groups of the Songbook list (`feed`).
+ * strip (`song-rect`), at the start of the Songbook and Popular lists on phones (`list-top`, inside the scroller so it
+ * scrolls away like the songs: AdSense allows no sticky ad on phones) and between letter groups of the Songbook list
+ * (`feed`).
  */
-export const AD_PLACEMENTS = ['song-banner', 'song-rect', 'bottom-strip', 'feed'] as const;
+export const AD_PLACEMENTS = ['song-banner', 'song-rect', 'list-top', 'feed'] as const;
 export type AdPlacement = typeof AD_PLACEMENTS[number];
 
 export interface AdsConfig {
@@ -26,24 +27,28 @@ export interface AdsConfig {
 export const ADS: AdsConfig = {
   enabled: false,
   client: ADSENSE_CLIENT,
-  slots: { 'song-banner': '', 'song-rect': '', 'bottom-strip': '', feed: '' },
+  slots: { 'song-banner': '', 'song-rect': '', 'list-top': '', feed: '' },
 };
 
 type AdSize = readonly [width: number, height: number];
 
 /**
- * Reserved ad size per placement, in CSS pixels: on phones, from the 800px layout breakpoint (`wide`) and, where the
- * phone size does not fit, below 390px (`narrow`: the Songbook column beside the letter rail is 302px wide at 390px).
+ * Reserved ad size per placement, in CSS pixels: on phones, from the 800px layout breakpoint (`wide`; a placement
+ * without it is not shown there) and, where the phone size does not fit, below 390px (`narrow`: the Songbook column
+ * beside the letter rail is 302px wide at 390px).
  */
-export const AD_SIZES: Readonly<Record<AdPlacement, { readonly phone: AdSize; readonly wide: AdSize; readonly narrow?: AdSize }>> = {
+export const AD_SIZES: Readonly<Record<AdPlacement, { readonly phone: AdSize; readonly wide?: AdSize; readonly narrow?: AdSize }>> = {
   'song-banner': { phone: [320, 50], wide: [468, 60] },
   'song-rect': { phone: [300, 250], wide: [300, 250] },
-  'bottom-strip': { phone: [320, 50], wide: [728, 90] },
+  'list-top': { phone: [320, 50] },
   feed: { phone: [300, 250], wide: [728, 90], narrow: [250, 250] },
 };
 
-/** In-feed slots one Songbook list may hold. */
-export const FEED_AD_LIMIT = 4;
+/**
+ * Ad requests one page load may make per placement: one unit each (the twins of a placement, such as the Songbook
+ * and Popular list-top units, share it) and four in-feed ads.
+ */
+export const AD_REQUEST_LIMITS: Readonly<Record<AdPlacement, number>> = { 'song-banner': 1, 'song-rect': 1, 'list-top': 1, feed: 4 };
 /** Songs between two in-feed slots, and before the first one, so none shows on the first screen. */
 export const FEED_AD_SPACING = 12;
 
@@ -66,8 +71,8 @@ export function adsLoaderUrl(config: AdsConfig): string {
 export function adSlotHtml(placement: AdPlacement, config: AdsConfig = ADS, variant = ''): string {
   const slot = config.slots[placement];
   if (!adsActive(config) || !slot) return '';
-  const { phone: [width, height], wide: [wideWidth, wideHeight], narrow } = AD_SIZES[placement];
-  const size = `--ad-w:${width}px;--ad-h:${height}px;--ad-w-wide:${wideWidth}px;--ad-h-wide:${wideHeight}px${narrow ? `;--ad-w-narrow:${narrow[0]}px;--ad-h-narrow:${narrow[1]}px` : ''}`;
+  const { phone: [width, height], wide, narrow } = AD_SIZES[placement];
+  const size = `--ad-w:${width}px;--ad-h:${height}px${wide ? `;--ad-w-wide:${wide[0]}px;--ad-h-wide:${wide[1]}px` : ''}${narrow ? `;--ad-w-narrow:${narrow[0]}px;--ad-h-narrow:${narrow[1]}px` : ''}`;
   return `<aside class="ad-slot ad-slot--${placement}${variant ? ` ad-slot--${variant}` : ''}" aria-label="Advertisement" style="${size}">`
     + '<span class="ad-label" aria-hidden="true">Advertisement</span>'
     + `<ins class="adsbygoogle ad-unit" data-ad-client="${config.client}" data-ad-slot="${slot}" data-ad-placement="${placement}"></ins></aside>`;
@@ -75,20 +80,35 @@ export function adSlotHtml(placement: AdPlacement, config: AdsConfig = ADS, vari
 
 /**
  * Rows of the Songbook list before which an in-feed slot goes: at the first letter group that starts at least
- * `FEED_AD_SPACING` songs after the list's start or the previous slot, at most `FEED_AD_LIMIT` of them.
+ * `FEED_AD_SPACING` songs after the list's start or the previous slot, at most `AD_REQUEST_LIMITS.feed` of them.
  * `letters` holds, per song row, the letter it starts a group of, if any.
  */
 export function feedAdPositions(letters: readonly (string | undefined)[]): number[] {
   const positions: number[] = [];
   let since = 0;
   letters.forEach((letter, index) => {
-    if (positions.length < FEED_AD_LIMIT && letter !== undefined && since >= FEED_AD_SPACING) {
+    if (positions.length < AD_REQUEST_LIMITS.feed && letter !== undefined && since >= FEED_AD_SPACING) {
       positions.push(index);
       since = 0;
     }
     since++;
   });
   return positions;
+}
+
+/** Counts the ad requests of one page load and refuses those beyond `AD_REQUEST_LIMITS`. */
+export function adRequestBudget(limits: Readonly<Record<AdPlacement, number>> = AD_REQUEST_LIMITS) {
+  const made = new Map<AdPlacement, number>();
+  const spent = (placement: AdPlacement): boolean => (made.get(placement) ?? 0) >= limits[placement];
+  return {
+    spent,
+    /** Spends one request of `placement`; false when its limit is reached. */
+    take(placement: AdPlacement): boolean {
+      if (spent(placement)) return false;
+      made.set(placement, (made.get(placement) ?? 0) + 1);
+      return true;
+    },
+  };
 }
 
 /**

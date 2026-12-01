@@ -1,9 +1,10 @@
 /**
  * The page side of the ads of `src/site/ads.ts`: every slot is requested once, when it first nears the screen, and
- * never again in this page load. Supporters and play views get none. Every function is a no-op unless the build has
- * ads on (`__ADS__`), so with ads off the minifier drops this module's ad code from the bundles.
+ * never again in this page load, within the load's `AD_REQUEST_LIMITS`. Supporters and play views get none. Every
+ * function is a no-op unless the build has ads on (`__ADS__`), so with ads off the minifier drops this module's ad code
+ * from the bundles.
  */
-import { ADS, adsLoaderUrl, adSlotHtml, FEED_AD_LIMIT } from '../site/ads';
+import { ADS, AD_REQUEST_LIMITS, adRequestBudget, adsLoaderUrl, adSlotHtml, type AdPlacement } from '../site/ads';
 import { isSupporter, readSupporter, SUPPORTER_STORAGE } from './supporter';
 import { readStored } from './storage';
 import { must } from './features/dom';
@@ -12,6 +13,7 @@ declare global {
   interface Window { adsbygoogle?: unknown[] }
 }
 
+const budget = adRequestBudget();
 /** In-feed slots already requested in this page, by their place in the list. */
 const requestedFeed = new Map<number, Element>();
 let loaderAdded = false;
@@ -20,13 +22,17 @@ function supporter(): boolean {
   return isSupporter(readStored(SUPPORTER_STORAGE, readSupporter).value, Date.now());
 }
 
+/** Twins of a spent placement (the other list-top or song banner) leave the page instead of showing an empty frame. */
+function hideUnrequestable(placement: AdPlacement): void {
+  for (const unit of document.querySelectorAll<HTMLElement>(`ins[data-ad-placement="${placement}"]:not([data-ad-requested])`)) unit.closest<HTMLElement>('.ad-slot')!.dataset.adSpent = 'true';
+}
+
 function request(unit: HTMLElement): void {
-  if (unit.dataset.adRequested) return;
-  if (unit.dataset.adPlacement === 'feed') {
-    if (requestedFeed.size >= FEED_AD_LIMIT) return;
-    requestedFeed.set(Number(unit.closest<HTMLElement>('[data-feed-ad]')?.dataset.feedAd), unit);
-  }
+  const placement = unit.dataset.adPlacement as AdPlacement;
+  if (unit.dataset.adRequested || !budget.take(placement)) return;
+  if (placement === 'feed') requestedFeed.set(Number(unit.closest<HTMLElement>('[data-feed-ad]')?.dataset.feedAd), unit);
   unit.dataset.adRequested = 'true';
+  if (budget.spent(placement)) hideUnrequestable(placement);
   if (!loaderAdded) {
     loaderAdded = true;
     const script = document.createElement('script');
@@ -43,7 +49,7 @@ function request(unit: HTMLElement): void {
  * while it is on the page; once a redraw has removed it, its place stays empty rather than ask for another ad.
  */
 export function feedAdHtml(index: number): string | null {
-  if (!__ADS__ || index >= FEED_AD_LIMIT) return null;
+  if (!__ADS__ || index >= AD_REQUEST_LIMITS.feed) return null;
   if (requestedFeed.get(index)?.isConnected === false) return null;
   const slot = adSlotHtml('feed', ADS);
   return slot && `<div class="feed-ad" data-feed-ad="${index}">${slot}</div>`;
@@ -65,7 +71,4 @@ export function startAds(): void {
   watch(document);
   const songList = must('#demos');
   new MutationObserver(() => watch(songList)).observe(songList, { childList: true });
-  // The quick player opens under the bottom strip, which then rises above it: the player moves down by the strip's height.
-  const strip = document.querySelector<HTMLElement>('.ad-slot--bottom-strip');
-  if (strip) new ResizeObserver(() => strip.parentElement?.style.setProperty('--ad-strip-space', `${strip.offsetHeight}px`)).observe(strip);
 }

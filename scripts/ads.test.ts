@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AD_PLACEMENTS, adSlotHtml, type AdsConfig, feedAdPositions, supporterAdsGate } from '../src/site/ads';
+import { AD_PLACEMENTS, adRequestBudget, adSlotHtml, type AdsConfig, feedAdPositions, supporterAdsGate } from '../src/site/ads';
 import { isSupporter, readSupporter, SUPPORTER_STORAGE } from '../src/ui/supporter';
 
-const SLOTS = { 'song-banner': '1111111111', 'song-rect': '2222222222', 'bottom-strip': '3333333333', feed: '4444444444' };
+const SLOTS = { 'song-banner': '1111111111', 'song-rect': '2222222222', 'list-top': '3333333333', feed: '4444444444' };
 const ON: AdsConfig = { enabled: true, client: 'ca-pub-0000000000000001', slots: SLOTS };
 const OFF: AdsConfig = { ...ON, enabled: false };
 
@@ -18,7 +18,8 @@ test('with the flag on every placement is a labelled manual ad unit that reserve
   const expected = {
     'song-banner': '--ad-w:320px;--ad-h:50px;--ad-w-wide:468px;--ad-h-wide:60px',
     'song-rect': '--ad-w:300px;--ad-h:250px;--ad-w-wide:300px;--ad-h-wide:250px',
-    'bottom-strip': '--ad-w:320px;--ad-h:50px;--ad-w-wide:728px;--ad-h-wide:90px',
+    // Phones only: from 800px the list-top unit is not shown, so it has no wide size.
+    'list-top': '--ad-w:320px;--ad-h:50px',
     feed: '--ad-w:300px;--ad-h:250px;--ad-w-wide:728px;--ad-h-wide:90px;--ad-w-narrow:250px;--ad-h-narrow:250px',
   };
   for (const placement of AD_PLACEMENTS) {
@@ -37,6 +38,16 @@ test('in-feed slots open letter groups at least twelve songs apart, never before
   assert.deepEqual(feedAdPositions(letters.slice(0, 15)), [], 'a short list gets none');
   const long = Array.from({ length: 40 }, (_, index) => index === 3 || index === 12 || index === 30 ? 'x' : undefined);
   assert.deepEqual(feedAdPositions(long), [12, 30], 'exactly twelve songs before a group is enough');
+});
+
+test('a page load requests at most four in-feed ads and one unit of every other placement', () => {
+  const budget = adRequestBudget();
+  assert.deepEqual(Array.from({ length: 6 }, () => budget.take('feed')), [true, true, true, true, false, false]);
+  assert.ok(budget.spent('feed'));
+  assert.ok(!budget.spent('list-top'), 'placements keep separate counts');
+  assert.deepEqual([budget.take('list-top'), budget.take('list-top')], [true, false], 'the Songbook and Popular list-top units share one request');
+  assert.ok(budget.spent('list-top'));
+  assert.deepEqual([budget.take('song-banner'), budget.take('song-banner')], [true, false], 'the header and lesson twins of the song banner share one request');
 });
 
 test('the pre-paint gate hides ads for exactly the visitors the supporter rule names', () => {

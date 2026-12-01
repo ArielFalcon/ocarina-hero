@@ -85,8 +85,8 @@ export function adSlotHtml(placement: AdPlacement, config: AdsConfig = ADS, vari
   if (!adsActive(config) || !slot) return '';
   const { phone, ...variants } = AD_SIZES[placement];
   const size = [`--ad-w:${phone[0]}px;--ad-h:${phone[1]}px`, ...(['wide', 'tall', 'narrow'] as const).flatMap(key => {
-    const variant = variants[key];
-    return variant ? [`--ad-w-${key}:${variant[0]}px;--ad-h-${key}:${variant[1]}px`] : [];
+    const box = variants[key];
+    return box ? [`--ad-w-${key}:${box[0]}px;--ad-h-${key}:${box[1]}px`] : [];
   })].join(';');
   return `<aside class="ad-slot ad-slot--${placement}${variant ? ` ad-slot--${variant}` : ''}" aria-label="Advertisement" style="${size}">`
     + '<span class="ad-label" aria-hidden="true">Advertisement</span>'

@@ -20,7 +20,7 @@ import { DIFFICULTY_NAMES, escapeHtml, newTagHtml, playsHtml, rankHtml, sealMark
 const RAIL_MIN_RESULTS = 12;
 /** Every control in a song row: the title link, quick play and save. */
 const FOCUSABLE_ROW_CONTROLS = 'button, a[href]';
-/** Frames a letter jump keeps its row aligned while the rows around it are drawn for the first time. */
+/** Frames an alignment (a letter jump, a restored place) holds while the rows around it are drawn for the first time. */
 const ALIGN_SETTLE_FRAMES = 6;
 /** Range steps: 0 is every difficulty, then one step per tier. */
 const DIFFICULTY_STEPS = ['', ...DIFFICULTY_LEVELS] as const;

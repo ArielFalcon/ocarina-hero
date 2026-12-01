@@ -60,8 +60,7 @@ export function feedAdHtml(index: number): string | null {
 export function startAds(): void {
   if (!__ADS__) return;
   if (supporter()) { document.documentElement.dataset.ads = 'off'; return; }
-  // Hidden slots (another view, a phone or wide layout's twin) never intersect, so they are never requested. An empty
-  // in-feed slot has no height and hides its frame, so its place in the list is what nears.
+  // Hidden slots (another view, a phone or wide layout's twin) never intersect; an empty in-feed place is watched by its own box.
   const scroller = must('#main-content');
   const observers = new Map<number, IntersectionObserver>();
   const observerFor = (placement: AdPlacement): IntersectionObserver => {
@@ -72,7 +71,6 @@ export function startAds(): void {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         observer.unobserve(entry.target);
-        // A report describes an earlier frame; a box that has since moved away waits for a fresh report.
         const shown = entry.target.getClientRects().length > 0;
         if (shown && adWithinReach(entry.target.getBoundingClientRect(), scroller.getBoundingClientRect(), margin)) request(entry.target.matches('ins') ? entry.target as HTMLElement : entry.target.querySelector<HTMLElement>('ins')!);
         else observer.observe(entry.target);

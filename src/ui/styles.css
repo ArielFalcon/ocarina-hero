@@ -1155,7 +1155,6 @@ html[data-ads='off'] .ad-slot { display: none !important; }
 @media (min-width: 800px) { .ad-slot--list-top { display: none; } }
 /* An in-feed place takes no space until its slot is requested: the places a page load never reaches, past its four
    requests, leave no gap. Its zero-height box is what src/ui/ads.ts watches near the screen. */
-/* Padding, not margin: the kept Songbook place subtracts each place's box, so the box must hold all its room. */
 .feed-ad { grid-column: 1 / -1; padding: 12px 0; }
 .feed-ad:not(:has(.ad-unit[data-ad-requested])) { padding: 0; }
 .feed-ad:not(:has(.ad-unit[data-ad-requested])) > .ad-slot { display: none; }

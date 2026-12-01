@@ -16,10 +16,8 @@ test('with the ads flag off no placement renders and no supporter gate ships, wh
 
 test('with the flag on every placement is a labelled manual ad unit that reserves its size on phones and wide screens', () => {
   const expected = {
-    // 320x100 on phones tall enough to keep the staff, the Play row and the pad above the navigation (styles.css).
     'song-banner': '--ad-w:320px;--ad-h:50px;--ad-w-wide:468px;--ad-h-wide:60px;--ad-w-tall:320px;--ad-h-tall:100px',
     'song-rect': '--ad-w:300px;--ad-h:250px;--ad-w-wide:300px;--ad-h-wide:250px',
-    // Phones only: from 800px the list-top unit is not shown, so it has no wide size.
     'list-top': '--ad-w:320px;--ad-h:50px',
     feed: '--ad-w:300px;--ad-h:250px;--ad-w-wide:728px;--ad-h-wide:90px;--ad-w-narrow:250px;--ad-h-narrow:250px',
   };

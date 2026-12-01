@@ -5,7 +5,7 @@
  */
 import { oneOf, type UsageReport } from '../core/usage-counters';
 import { DAY_MS, MAX_VIEW_DEPTH, MAX_VIEW_SECONDS, VIEW_ARMS, VIEW_DEVICES, VIEW_ENTRIES, VIEW_KINDS, type ViewReport } from '../core/view-time';
-import { insertRows, runBatch } from './d1';
+import { insertRows, pruneStatement, runBatch } from './d1';
 import { knownSongs, type Database, type PopularityContext, type Statement } from './popularity';
 import { empty, readSameOriginJson } from './request';
 import { parseUsage, usageSongs, usageStatements } from './usage-counters';
@@ -75,7 +75,7 @@ export async function handlePost(context: PopularityContext, now = Date.now()): 
     if (!env.ASSETS) return empty(503);
     try { songIds = await knownSongs(env); } catch { return empty(503); }
   }
-  const viewWrites = views.length ? [...viewStatements(env.DB, views, songIds), env.DB.prepare('DELETE FROM view_time WHERE day < ?').bind(today - VIEW_RETENTION_DAYS + 1)] : [];
+  const viewWrites = views.length ? [...viewStatements(env.DB, views, songIds), pruneStatement(env.DB, 'view_time', ['day', 'view'], today - VIEW_RETENTION_DAYS + 1)] : [];
   try {
     await runBatch(env.DB, [...viewWrites, ...usageStatements(env.DB, usage, songIds, today)]);
   } catch {

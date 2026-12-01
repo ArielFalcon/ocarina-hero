@@ -16,6 +16,15 @@ export function insertRows(db: Database, table: string, columns: readonly string
   return statements;
 }
 
+/** Most expired rows one request deletes from a table: enough to keep up with the rows a day adds, small enough to bound each request's reads and writes. */
+export const MAX_PRUNED_ROWS = 20;
+
+/** Deletes the oldest rows of `table` (keyed by `key`, starting with `day`) before day `oldest`, at most MAX_PRUNED_ROWS of them, by a range of the key. */
+export function pruneStatement(db: Database, table: string, key: readonly string[], oldest: number): Statement {
+  const columns = key.join(', ');
+  return db.prepare(`DELETE FROM ${table} WHERE (${columns}) IN (SELECT ${columns} FROM ${table} WHERE day < ? ORDER BY ${columns} LIMIT ?)`).bind(oldest, MAX_PRUNED_ROWS);
+}
+
 /** D1 runs a batch as one call and one transaction; the Node test double without `batch` runs the statements in order. */
 type BatchDatabase = Database & { batch?(statements: Statement[]): Promise<unknown> };
 

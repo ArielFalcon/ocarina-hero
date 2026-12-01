@@ -9,6 +9,7 @@ import { DAY_MS, type ViewReport } from '../src/core/view-time';
 import { resetSongIds, type Database, type Statement } from '../src/server/popularity';
 import { USAGE_RETENTION_DAYS } from '../src/server/usage-counters';
 import { handlePost, MAX_BATCH_VIEWS } from '../src/server/view-time';
+import { MAX_PRUNED_ROWS } from '../src/server/d1';
 import { createVisit, VISIT_STORAGE } from '../src/ui/session-history';
 
 const DAY = 20_000;
@@ -242,6 +243,23 @@ test('a page brought back by the history buttons continues the visit as stored, 
   assert.deepEqual(earlier.summary(), { visits: 0, played: 1, practiced: 0, completed: 0, multiSong: 0 }, 'the other page counted its own songs already');
   const progress = { 'take-on-me': { completed: false, bestCombo: 0, openedAt: 2_000 } };
   assert.deepEqual(createVisit(storage, () => 3_000, () => 0.5).songs(progress), [{ id: 'take-on-me', outcome: 'practiced' }], 'and keeps what the other page recorded');
+});
+
+test(`each request deletes at most ${MAX_PRUNED_ROWS} expired rows per table it writes, oldest first, through the key`, async () => {
+  const { db, sql } = database();
+  const expired = (day: number) => day - USAGE_RETENTION_DAYS;
+  const insertMove = sql.prepare('INSERT INTO song_moves VALUES (?, ?, ?, ?, 1)');
+  const insertView = sql.prepare("INSERT INTO view_time (view, day, kind, device, entry, seconds) VALUES (?, ?, 'song', 'mobile', 'load', 5)");
+  for (let index = 0; index < MAX_PRUNED_ROWS + 5; index++) {
+    insertMove.run(expired(DAY) - (index % 3), `song-${index}`, 'take-on-me', 'other');
+    insertView.run(`00000000-0000-4000-8000-${String(index).padStart(12, '0')}`, expired(DAY) - (index % 3));
+  }
+  const count = (table: string) => (sql.prepare(`SELECT COUNT(*) AS n, MIN(day) AS oldest FROM ${table} WHERE day < ?`).get(DAY - 40) as { n: number; oldest: number });
+  assert.equal((await post(db, { views: [view(1)], moves: [MOVE] })).status, 204);
+  assert.deepEqual([count('song_moves'), count('view_time')].map(left => left.n), [5, 5], 'one request prunes a bounded number of rows');
+  assert.deepEqual([count('song_moves'), count('view_time')].map(left => left.oldest), [expired(DAY), expired(DAY)], 'the oldest days go first');
+  await post(db, { views: [view(2)], moves: [MOVE] });
+  assert.deepEqual([count('song_moves').n, count('view_time').n], [0, 0], 'later requests catch up');
 });
 
 test('a page reports its song views and suggestions followed with the visit totals, in one row per day and arm', () => {

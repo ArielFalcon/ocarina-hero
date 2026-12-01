@@ -2,7 +2,7 @@
  * Usage counters (see `src/core/usage-counters.ts`), stored by the view-time endpoint in the same D1 batch as the views.
  * Each upsert adds to its row; tables are WITHOUT ROWID, keyed by their natural key from the day, with no secondary index
  * (`migrations/0008_usage_counters.sql`). A request writes one row per counter it carries, and prunes only the tables it
- * wrote, by a range of their key.
+ * wrote, at most MAX_PRUNED_ROWS rows each, by a range of their key.
  *
  * Queries for the analysis (run with `npx wrangler d1 execute ocarina-hero-popularity --remote --command "<query>"`;
  * days are whole days since the epoch, `date(day * 86400, 'unixepoch')` prints one):
@@ -31,11 +31,16 @@ import {
   SUGGESTION_REASONS, SUGGESTION_SURFACES, type FollowCount, type MoveCount, type ShownCount, type UsageReport, type VisitCount,
 } from '../core/usage-counters';
 import { VIEW_ARMS } from '../core/view-time';
-import { insertRows } from './d1';
+import { insertRows, pruneStatement } from './d1';
 import type { Database, Statement } from './popularity';
 
 /** Days of counters kept; older rows are deleted as new ones arrive. */
 export const USAGE_RETENTION_DAYS = 120;
+/** The primary key of each counter table (`migrations/0008_usage_counters.sql`). */
+const SHOWN_KEY = ['day', 'arm', 'surface', 'reasons'];
+const FOLLOW_KEY = ['day', 'arm', 'from_song', 'to_song', 'surface', 'slot', 'reason'];
+const MOVE_KEY = ['day', 'from_song', 'to_song', 'via'];
+const VISIT_KEY = ['day', 'arm'];
 /** The count fields of a visit row and their columns. */
 const VISIT_COUNTS = [['visits', 'visits'], ['songViews', 'song_views'], ['played', 'played'], ['practiced', 'practiced'], ['completed', 'completed'], ['followed', 'followed'], ['multiSong', 'multi_song']] as const;
 /** Longest song id accepted before the catalogue check. */
@@ -106,15 +111,15 @@ export function usageStatements(db: Database, usage: UsageReport, songIds: Reado
   const known = (row: { from: string; to: string }) => songIds.has(row.from) && songIds.has(row.to);
   const follows = usage.follows.filter(known);
   const moves = usage.moves.filter(known);
-  const written: [string, Statement[]][] = [];
-  if (usage.shown.length) written.push(['suggestion_shown', upsert(db, 'suggestion_shown', ['day', 'arm', 'surface', 'reasons'], ['shown'],
+  const written: [string, readonly string[], Statement[]][] = [];
+  if (usage.shown.length) written.push(['suggestion_shown', SHOWN_KEY, upsert(db, 'suggestion_shown', SHOWN_KEY, ['shown'],
     usage.shown.map(row => [row.day, row.arm, row.surface, JSON.stringify(row.reasons), row.shown]))]);
-  if (follows.length) written.push(['suggestion_follows', upsert(db, 'suggestion_follows', ['day', 'arm', 'from_song', 'to_song', 'surface', 'slot', 'reason'], ['clicked', ...COUNTED_OUTCOMES],
+  if (follows.length) written.push(['suggestion_follows', FOLLOW_KEY, upsert(db, 'suggestion_follows', FOLLOW_KEY, ['clicked', ...COUNTED_OUTCOMES],
     follows.map(row => [row.day, row.arm, row.from, row.to, row.surface, row.slot, row.reason, row.clicked, ...COUNTED_OUTCOMES.map(outcome => row[outcome])]))]);
-  if (moves.length) written.push(['song_moves', upsert(db, 'song_moves', ['day', 'from_song', 'to_song', 'via'], ['moves'],
+  if (moves.length) written.push(['song_moves', MOVE_KEY, upsert(db, 'song_moves', MOVE_KEY, ['moves'],
     moves.map(row => [row.day, row.from, row.to, row.via, row.moves]))]);
-  if (usage.visits.length) written.push(['visit_summary', upsert(db, 'visit_summary', ['day', 'arm'], VISIT_COUNTS.map(([, column]) => column),
+  if (usage.visits.length) written.push(['visit_summary', VISIT_KEY, upsert(db, 'visit_summary', VISIT_KEY, VISIT_COUNTS.map(([, column]) => column),
     usage.visits.map(row => [row.day, row.arm, ...VISIT_COUNTS.map(([field]) => row[field])]))]);
   const oldest = today - USAGE_RETENTION_DAYS + 1;
-  return [...written.flatMap(([, statements]) => statements), ...written.map(([table]) => db.prepare(`DELETE FROM ${table} WHERE day < ?`).bind(oldest))];
+  return [...written.flatMap(([, , statements]) => statements), ...written.map(([table, key]) => pruneStatement(db, table, key, oldest))];
 }

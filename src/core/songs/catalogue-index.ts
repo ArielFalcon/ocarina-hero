@@ -3675,5 +3675,16 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 6.12,
       "level": "hard"
     }
+  },
+  {
+    "id": "catalogue-sleigh-ride",
+    "title": "Sleigh Ride",
+    "subtitle": "The Ronettes verse of Sleigh Ride: the bouncing opening line, the ring-a-ling answer, then the line that resolves to the tonic",
+    "tempoBpm": 179.5004502469627,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 7.24,
+      "level": "hard"
+    }
   }
 ];

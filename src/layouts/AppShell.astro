@@ -60,6 +60,7 @@ const freeLine = adsActive(ADS) ? 'no sign-up.' : 'no ads, no sign-up.';
         <WorkshopView />
         <SettingsView />
       </main>
+      <Fragment set:html={adSlotHtml('rail')} />
       <footer class="menu-footer">
         <img class="menu-ornament" src={assetUrl(DEFAULT_PLATFORM.art.ornament)} data-art="ornament" width="1280" height="546" alt="" aria-hidden="true" draggable="false" decoding="async" />
         <section id="support-card" class="support-card" role="dialog" aria-modal="false" aria-labelledby="support-ask-title" hidden>

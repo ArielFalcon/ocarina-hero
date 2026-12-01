@@ -1,10 +1,11 @@
 /**
  * The page side of the ads of `src/site/ads.ts`: every slot is requested once, when it first comes within its
- * placement's `AD_REQUEST_MARGINS` of the visible scroller, and never again in this page load, within the load's
- * `AD_REQUEST_LIMITS`. Supporters and play views get none. Every function is a no-op unless the build has ads on
+ * placement's `AD_REQUEST_MARGINS` of the visible scroller (the rail: once it shows), and never again in this page
+ * load, within the load's `AD_REQUEST_LIMITS`. Each slot carries its `adSlotState` in `data-ad-state`; the styles
+ * collapse the empty ones. Supporters and play views get none. Every function is a no-op unless the build has ads on
  * (`__ADS__`), so with ads off the minifier drops this module's ad code from the bundles.
  */
-import { ADS, AD_REQUEST_MARGINS, adRequestBudget, adRequestObserverInit, adsLoaderUrl, adSlotHtml, adWithinReach, type AdPlacement } from '../site/ads';
+import { ADS, AD_FILL_TIMEOUT_MS, AD_REQUEST_MARGINS, adRequestBudget, adRequestObserverInit, adsLoaderUrl, adSlotHtml, adSlotState, adWithinReach, type AdPlacement } from '../site/ads';
 import { isSupporter, readSupporter, SUPPORTER_STORAGE } from './supporter';
 import { readStored } from './storage';
 import { must } from './features/dom';
@@ -16,7 +17,10 @@ declare global {
 const budget = adRequestBudget();
 /** In-feed slots already requested in this page, by their place in the list. */
 const requestedFeed = new Map<number, Element>();
+/** When each requested unit was requested (`performance.now()`). */
+const requestedAt = new Map<Element, number>();
 let loaderAdded = false;
+let loaderFailed = false;
 
 function supporter(): boolean {
   return isSupporter(readStored(SUPPORTER_STORAGE, readSupporter).value, Date.now());
@@ -27,22 +31,48 @@ function hideUnrequestable(placement: AdPlacement): void {
   for (const unit of document.querySelectorAll<HTMLElement>(`ins[data-ad-placement="${placement}"]:not([data-ad-requested])`)) unit.closest<HTMLElement>('.ad-slot')!.dataset.adSpent = 'true';
 }
 
+/** Writes a slot's `adSlotState` from its unit's request time and AdSense status, at `now`. */
+function settle(unit: Element, now = performance.now()): void {
+  const slot = unit.closest<HTMLElement>('.ad-slot')!;
+  slot.dataset.adState = adSlotState({ requestedAt: requestedAt.get(unit) ?? null, status: unit.getAttribute('data-ad-status') }, loaderFailed, now);
+}
+
+/** Watches `data-ad-status`, which AdSense sets on a unit once its request is answered. */
+let answers: MutationObserver | undefined;
+
+/** The loader failed or an ad blocker stopped it: every slot on the page collapses, and none is requested again. */
+function loaderFailure(): void {
+  loaderFailed = true;
+  for (const unit of document.querySelectorAll('ins.ad-unit')) settle(unit);
+}
+
+function addLoader(): void {
+  loaderAdded = true;
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = adsLoaderUrl(ADS);
+  script.crossOrigin = 'anonymous';
+  script.addEventListener('error', loaderFailure);
+  // A blocker can also answer with a script that never defines the AdSense queue.
+  script.addEventListener('load', () => { if (typeof window.adsbygoogle?.push !== 'function') loaderFailure(); });
+  document.head.append(script);
+}
+
 function request(unit: HTMLElement): void {
   const placement = unit.dataset.adPlacement as AdPlacement;
-  if (unit.dataset.adRequested || !budget.take(placement)) return;
+  if (unit.dataset.adRequested || loaderFailed || !budget.take(placement)) return;
   if (placement === 'feed') requestedFeed.set(Number(unit.closest<HTMLElement>('[data-feed-ad]')?.dataset.feedAd), unit);
   unit.dataset.adRequested = 'true';
   if (budget.spent(placement)) hideUnrequestable(placement);
+  const at = performance.now();
+  const deadline = at + AD_FILL_TIMEOUT_MS;
+  requestedAt.set(unit, at);
+  settle(unit, at);
+  (answers ??= new MutationObserver(records => { for (const record of records) settle(record.target as Element); })).observe(unit, { attributeFilter: ['data-ad-status'] });
+  setTimeout(() => settle(unit, Math.max(performance.now(), deadline)), AD_FILL_TIMEOUT_MS);
   // Each push fills the first unprocessed ins.adsbygoogle of the page, so only a requested unit carries the class.
   unit.classList.add('adsbygoogle');
-  if (!loaderAdded) {
-    loaderAdded = true;
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = adsLoaderUrl(ADS);
-    script.crossOrigin = 'anonymous';
-    document.head.append(script);
-  }
+  if (!loaderAdded) addLoader();
   (window.adsbygoogle ??= []).push({});
 }
 
@@ -62,23 +92,26 @@ export function feedAdHtml(index: number): string | null {
 export function startAds(): void {
   if (!__ADS__) return;
   if (supporter()) { document.documentElement.dataset.ads = 'off'; return; }
-  // Hidden slots (another view, a phone or wide layout's twin) never intersect; an empty in-feed place is watched by its own box.
+  // Hidden slots (another view, a phone or wide layout's twin, the rail below its threshold) never intersect; an empty
+  // in-feed place is watched by its own box.
   const scroller = must('#main-content');
-  const observers = new Map<number, IntersectionObserver>();
+  const observers = new Map<AdPlacement, IntersectionObserver>();
   const observerFor = (placement: AdPlacement): IntersectionObserver => {
-    const margin = AD_REQUEST_MARGINS[placement];
-    const known = observers.get(margin);
+    const known = observers.get(placement);
     if (known) return known;
+    const init = adRequestObserverInit(scroller, placement);
+    const margin = AD_REQUEST_MARGINS[placement];
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         observer.unobserve(entry.target);
         const shown = entry.target.getClientRects().length > 0;
-        if (shown && adWithinReach(entry.target.getBoundingClientRect(), scroller.getBoundingClientRect(), margin)) request(entry.target.matches('ins') ? entry.target as HTMLElement : entry.target.querySelector<HTMLElement>('ins')!);
+        const view = init.root ? scroller.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+        if (shown && adWithinReach(entry.target.getBoundingClientRect(), view, margin)) request(entry.target.matches('ins') ? entry.target as HTMLElement : entry.target.querySelector<HTMLElement>('ins')!);
         else observer.observe(entry.target);
       }
-    }, adRequestObserverInit(scroller, placement));
-    observers.set(margin, observer);
+    }, init);
+    observers.set(placement, observer);
     return observer;
   };
   const watch = (root: ParentNode) => {

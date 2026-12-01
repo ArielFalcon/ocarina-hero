@@ -11,10 +11,10 @@ import { SUPPORTER_DAYS, SUPPORTER_STORAGE } from '../ui/supporter';
 /**
  * Where ads may appear: above a song's notes (`song-banner`, in the page header on wide screens), under its Up next
  * strip (`song-rect`), at the start of the Songbook and Popular lists on phones (`list-top`, inside the scroller so it
- * scrolls away like the songs: AdSense allows no sticky ad on phones) and between letter groups of the Songbook list
- * (`feed`).
+ * scrolls away like the songs: AdSense allows no sticky ad on phones), between letter groups of the Songbook list
+ * (`feed`) and, on wide desktop windows, in a column of its own left of the scroller (`rail`, see `AD_RAIL`).
  */
-export const AD_PLACEMENTS = ['song-banner', 'song-rect', 'list-top', 'feed'] as const;
+export const AD_PLACEMENTS = ['song-banner', 'song-rect', 'list-top', 'feed', 'rail'] as const;
 export type AdPlacement = typeof AD_PLACEMENTS[number];
 
 export interface AdsConfig {
@@ -28,39 +28,57 @@ export interface AdsConfig {
 export const ADS: AdsConfig = {
   enabled: false,
   client: ADSENSE_CLIENT,
-  slots: { 'song-banner': '', 'song-rect': '', 'list-top': '', feed: '' },
+  slots: { 'song-banner': '', 'song-rect': '', 'list-top': '', feed: '', rail: '' },
 };
 
 type AdSize = readonly [width: number, height: number];
 
 /**
- * Reserved ad size per placement, in CSS pixels: on phones, from the 800px layout breakpoint (`wide`; a placement
- * without it is not shown there), on phones at least 808px tall (`tall`: there the song banner's extra 50px still keeps
- * the staff, the Play row and the pad above the bottom navigation) and, where the phone size does not fit, below 390px
- * (`narrow`: the Songbook column beside the letter rail is 302px wide at 390px). CSS media queries pick the size, so it
- * is fixed from the first paint.
+ * Reserved ad size per placement, in CSS pixels: `base` wherever no other size applies (on phones, for every placement
+ * but the rail, which shows only from `AD_RAIL.minWidth`), from the 800px layout breakpoint (`wide`), on phones at least
+ * 808px tall (`tall`: there the song banner's extra 50px still keeps the staff, the Play row and the pad above the
+ * bottom navigation) and, where the phone size does not fit, below 390px (`narrow`: the Songbook column beside the
+ * letter rail is 302px wide at 390px). The styles hide a placement where it has no room. CSS media queries pick the
+ * size, so it is fixed from the first paint.
  */
-export const AD_SIZES: Readonly<Record<AdPlacement, { readonly phone: AdSize; readonly wide?: AdSize; readonly tall?: AdSize; readonly narrow?: AdSize }>> = {
-  'song-banner': { phone: [320, 50], wide: [468, 60], tall: [320, 100] },
-  'song-rect': { phone: [300, 250], wide: [300, 250] },
-  'list-top': { phone: [320, 50] },
-  feed: { phone: [300, 250], wide: [728, 90], narrow: [250, 250] },
+export const AD_SIZES: Readonly<Record<AdPlacement, { readonly base: AdSize; readonly wide?: AdSize; readonly tall?: AdSize; readonly narrow?: AdSize }>> = {
+  'song-banner': { base: [320, 50], wide: [468, 60], tall: [320, 100] },
+  'song-rect': { base: [300, 250], wide: [300, 250] },
+  'list-top': { base: [320, 50] },
+  feed: { base: [300, 250], wide: [728, 90], narrow: [250, 250] },
+  rail: { base: [300, 600] },
 };
+
+/**
+ * The desktop rail: a 300x600 unit that stays in view in a column left of the scroller, on song lessons and the
+ * Songbook and Popular lists. AdSense allows sticky units on desktop only, at most 300px wide, never overlapping or too
+ * close to content, navigation, scrollbars or another ad (https://support.google.com/adsense/answer/10734935). It shows
+ * from `minWidth` (the content then keeps the width of the 1280px layout) and `minHeight` (the band, the framed unit and
+ * clear space above and below it fit). The column (`column`, `--ad-rail-column` in styles.css) is held while the request
+ * is pending and gives its width back to the content when the slot ends up empty.
+ */
+export const AD_RAIL = { minWidth: 1640, minHeight: 720, column: 360 } as const;
 
 /**
  * Ad requests one page load may make per placement: one unit each (the twins of a placement, such as the Songbook
  * and Popular list-top units, share it) and four in-feed ads, wherever in the list the visitor scrolls.
  */
-export const AD_REQUEST_LIMITS: Readonly<Record<AdPlacement, number>> = { 'song-banner': 1, 'song-rect': 1, 'list-top': 1, feed: 4 };
+export const AD_REQUEST_LIMITS: Readonly<Record<AdPlacement, number>> = { 'song-banner': 1, 'song-rect': 1, 'list-top': 1, feed: 4, rail: 1 };
 /**
  * How far beyond the visible part of the scroller (`#main-content`), in CSS pixels, a unit is requested; a negative
  * margin asks that much of it to show first. The song rect starts under the fold on most phones and most song views
  * never scroll to it, and a song page can load with a sliver of it above the navigation (when Up next is hidden), so it
  * waits until 50px of it show, a fifth of its height; the next 75px of scroll, to half of it in view, are the time the
  * ad has to render. An empty in-feed place opens 200px ahead, so opening it never moves rows on screen. The song banner
- * and list-top units are on the first screen.
+ * and list-top units are on the first screen; the rail, outside the scroller, is requested as soon as it shows.
  */
-export const AD_REQUEST_MARGINS: Readonly<Record<AdPlacement, number>> = { 'song-banner': 200, 'song-rect': -50, 'list-top': 200, feed: 200 };
+export const AD_REQUEST_MARGINS: Readonly<Record<AdPlacement, number>> = { 'song-banner': 200, 'song-rect': -50, 'list-top': 200, feed: 200, rail: 0 };
+/**
+ * How long a requested slot may stay without an answer before it collapses, in milliseconds. A slot on the first screen
+ * holds an empty labelled frame (or the rail's column) while it waits; past twice the 2.5s "good" Largest Contentful
+ * Paint budget it reads as broken. A fill that arrives later still shows (`adSlotState`).
+ */
+export const AD_FILL_TIMEOUT_MS = 5000;
 /** Songs between two in-feed slots, and before the first one, so none shows on the first screen. */
 export const FEED_AD_SPACING = 12;
 
@@ -85,8 +103,8 @@ export function adsLoaderUrl(config: AdsConfig): string {
 export function adSlotHtml(placement: AdPlacement, config: AdsConfig = ADS, variant = ''): string {
   const slot = config.slots[placement];
   if (!adsActive(config) || !slot) return '';
-  const { phone, ...variants } = AD_SIZES[placement];
-  const size = [`--ad-w:${phone[0]}px;--ad-h:${phone[1]}px`, ...(['wide', 'tall', 'narrow'] as const).flatMap(key => {
+  const { base, ...variants } = AD_SIZES[placement];
+  const size = [`--ad-w:${base[0]}px;--ad-h:${base[1]}px`, ...(['wide', 'tall', 'narrow'] as const).flatMap(key => {
     const box = variants[key];
     return box ? [`--ad-w-${key}:${box[0]}px;--ad-h-${key}:${box[1]}px`] : [];
   })].join(';');
@@ -116,10 +134,28 @@ export function feedAdPositions(letters: readonly (string | undefined)[]): numbe
 
 /**
  * The IntersectionObserver settings that request a placement's units. The root is the scroller (`#main-content`): with
- * the viewport as root, the scroller's clipping hides every unit below its visible part and no margin reaches them.
+ * the viewport as root, the scroller's clipping hides every unit below its visible part and no margin reaches them. The
+ * rail lives beside the scroller, not in it, so the viewport (`null`) watches it.
  */
-export function adRequestObserverInit<Root>(scroller: Root, placement: AdPlacement): { root: Root; rootMargin: string } {
-  return { root: scroller, rootMargin: `${AD_REQUEST_MARGINS[placement]}px 0px` };
+export function adRequestObserverInit<Root>(scroller: Root, placement: AdPlacement): { root: Root | null; rootMargin: string } {
+  return { root: placement === 'rail' ? null : scroller, rootMargin: `${AD_REQUEST_MARGINS[placement]}px 0px` };
+}
+
+/**
+ * What a slot shows: `idle` before its request, `pending` while AdSense works on it, `filled` once it shows an ad, and
+ * three empty endings that collapse it with no frame, label or reserved space (styles.css): `unfilled` (AdSense found no
+ * ad and set `data-ad-status="unfilled"` on the unit, https://support.google.com/adsense/answer/10762946), `failed` (the
+ * loader failed or was blocked: every slot, requested or not) and `timed-out` (no answer within `AD_FILL_TIMEOUT_MS`).
+ * `unfill-optimized` means AdSense placed something of its own in the unit, so it shows. An answer always wins over the
+ * timeout: a late fill shows. `status` is the unit's `data-ad-status`, `requestedAt` the request time or null.
+ */
+export type AdSlotState = 'idle' | 'pending' | 'filled' | 'unfilled' | 'failed' | 'timed-out';
+export function adSlotState(slot: { readonly requestedAt: number | null; readonly status: string | null }, loaderFailed: boolean, now: number): AdSlotState {
+  if (slot.status === 'filled' || slot.status === 'unfill-optimized') return 'filled';
+  if (slot.status === 'unfilled') return 'unfilled';
+  if (loaderFailed) return 'failed';
+  if (slot.requestedAt === null) return 'idle';
+  return now - slot.requestedAt >= AD_FILL_TIMEOUT_MS ? 'timed-out' : 'pending';
 }
 
 /**

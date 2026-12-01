@@ -1126,6 +1126,9 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
 
 /* Ads (src/site/ads.ts, on only when its flag is): a quiet frame on dark cloth with a thread seam, labelled, that
    reserves its unit's size before the ad arrives. Supporters (html[data-ads='off']) get none. */
+/* No empty ad space, ever: a slot AdSense leaves unfilled, or whose loader failed or was blocked, or that got no answer
+   in time (data-ad-state, from adSlotState in src/ui/ads.ts) goes with its frame, label and reserved space. */
+.ad-slot:is([data-ad-state='unfilled'], [data-ad-state='failed'], [data-ad-state='timed-out']) { display: none !important; }
 .ad-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0 8px; border: 1px dashed #a2824959; border-radius: 6px; background: #18251b8c; }
 .ad-label { font: 12px/1.2 var(--story-font); letter-spacing: .06em; color: var(--muted); }
 .ad-unit { display: block; width: var(--ad-w); height: var(--ad-h); max-width: 100%; overflow: hidden; }
@@ -1158,6 +1161,19 @@ html[data-ads='off'] .ad-slot { display: none !important; }
 .feed-ad { grid-column: 1 / -1; padding: 12px 0; }
 .feed-ad:not(:has(.ad-unit[data-ad-requested])) { padding: 0; }
 .feed-ad:not(:has(.ad-unit[data-ad-requested])) > .ad-slot { display: none; }
+.feed-ad:has(> .ad-slot:is([data-ad-state='unfilled'], [data-ad-state='failed'], [data-ad-state='timed-out'])) { display: none; }
 /* Below 340px the Songbook column beside the letter rail is narrower than any in-feed size: no in-feed ad there. */
 @media (max-width: 339px) { .feed-ad { display: none; } }
+/* The desktop rail (AD_RAIL in src/site/ads.ts): a 300x600 unit in a column of its own left of the scroller and the
+   bottom navigation, from 1640px wide, so the content keeps the width of the 1280px layout, and 720px tall, so the band,
+   the frame and clear space above and below it fit. Outside the scroller it stays in view while the page scrolls, with
+   29px of clear space to the window edge and to the content; one unit, on song lessons and the Songbook and Popular
+   lists only. The column is held while the request is pending and given back to the content when the slot ends up
+   empty (AdSense advises against units that start hidden: they may never be requested). */
+.ad-slot--rail { display: none; }
+@media (min-width: 1640px) and (min-height: 720px) {
+  .app { --ad-rail-column: 360px; }
+  .app:is(.is-song-lesson, :has(#catalog-view:not([hidden])), :has(#popular-view:not([hidden]))) > .ad-slot--rail { position: absolute; z-index: 1; top: calc(var(--tapestry-band-height) + 24px); left: calc((var(--ad-rail-column) - var(--ad-w) - 2px) / 2); display: flex; width: calc(var(--ad-w) + 2px); }
+  html:not([data-ads='off']) .app:is(.is-song-lesson, :has(#catalog-view:not([hidden])), :has(#popular-view:not([hidden]))):has(> .ad-slot--rail:not([data-ad-state='unfilled'], [data-ad-state='failed'], [data-ad-state='timed-out'])) > :is(#main-content, .menu-footer) { margin-left: var(--ad-rail-column); }
+}
 @media (forced-colors: active) { .ad-slot { border-color: CanvasText; } }

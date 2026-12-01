@@ -432,6 +432,7 @@ group('Pop', ['Pop'], 'microphone', [
   ['catalogue-yellow-submarine-verse', 'Yellow Submarine', { artist: 'The Beatles', aliases: ['Revolver', 'Lennon-McCartney', 'Ringo Starr'] }],
   ['catalogue-come-as-you-are-riff', 'Come As You Are', { artist: 'Nirvana', aliases: ['Nevermind', 'Kurt Cobain'], icon: 'waveform' }],
   ['catalogue-beat-it-bass-riff', 'Beat It', { artist: 'Michael Jackson', aliases: ['Thriller', 'Quincy Jones'], icon: 'waveform' }],
+  ['catalogue-billie-jean-bass-riff', 'Billie Jean', { artist: 'Michael Jackson', aliases: ['Thriller', 'Quincy Jones', 'Louis Johnson'], icon: 'waveform' }],
   ['catalogue-dont-look-back-in-anger-chorus', 'Don’t Look Back in Anger', { artist: 'Oasis', aliases: ['Dont Look Back in Anger', 'Noel Gallagher', 'Morning Glory'] }],
   ['catalogue-shape-of-you-marimba', 'Shape of You', { artist: 'Ed Sheeran', aliases: ['Divide', 'Marimba'], icon: 'cassette' }],
   ['catalogue-we-are-the-champions-chorus', 'We Are the Champions', { artist: 'Queen', aliases: ['Freddie Mercury', 'News of the World'], icon: 'star' }],

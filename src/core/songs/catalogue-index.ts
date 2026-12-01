@@ -3576,5 +3576,16 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 2.63,
       "level": "easy"
     }
+  },
+  {
+    "id": "catalogue-billie-jean-bass-riff",
+    "title": "Billie Jean",
+    "subtitle": "Opening bass riff of Billie Jean: F#2 C#2 E2 F#2 E2 C#2 B1 C#2 in staccato eighths, one bar per statement, four statements as the bass plays it alone at the start of the song (F# minor, 117 BPM)",
+    "tempoBpm": 117.000117000117,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 7.34,
+      "level": "hard"
+    }
   }
 ];

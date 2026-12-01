@@ -12,7 +12,11 @@ export const MIN_INDEXED_SONGS = 3;
 /** The notes of a song's tab the Zelda hub shows before it sends the reader to the lesson. */
 export const OPENING_NOTES = 12;
 
+/** The New songs hub lists whole days of additions, newest first, until it holds at least this many songs. */
+export const NEW_HUB_MIN_SONGS = 20;
+
 const ZELDA_PATH = 'zelda-ocarina-songs/';
+const NEW_PATH = 'songs/new/';
 
 /** URL-safe name of a universe: lowercase ASCII words joined by hyphens. */
 export function universeSlug(universe: string): string {
@@ -61,7 +65,7 @@ export interface HubSong {
 }
 export interface HubSection { readonly heading: string; readonly songs: readonly HubSong[] }
 export interface Hub {
-  readonly kind: 'zelda' | 'universe' | 'collection';
+  readonly kind: 'zelda' | 'universe' | 'collection' | 'new';
   /** Below the site root, ending with a slash. */
   readonly path: string;
   readonly name: string;
@@ -132,7 +136,37 @@ function collectionHub(slug: string, songs: readonly SongPage[]): Hub {
   };
 }
 
-/** Every hub of the site, built from the songbook's pages: the Zelda hub first, then a hub per collection a song declares, then a hub per other universe. Throws when a song names an unknown collection or two hubs would share an address. */
+const ADDED_DAY = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+function newSongsHub(pages: readonly SongPage[]): Hub | null {
+  const days = new Map<string, SongPage[]>();
+  for (const page of pages) if (page.added) days.set(page.added, [...days.get(page.added) ?? [], page]);
+  const sections: HubSection[] = [];
+  let count = 0;
+  for (const day of [...days.keys()].sort().reverse()) {
+    if (count >= NEW_HUB_MIN_SONGS) break;
+    const songs = days.get(day)!;
+    sections.push({ heading: `Added ${ADDED_DAY.format(new Date(`${day}T00:00:00Z`))}`, songs: songs.map(song => ({ ...hubSong(song, false), detail: song.meta })).sort(byTitle) });
+    count += songs.length;
+  }
+  if (!sections.length) return null;
+  return {
+    kind: 'new', path: NEW_PATH, name: 'New songs',
+    title: 'New Songs on the Zelda Ocarina: Latest Button Tabs',
+    h1: 'New songs on the ocarina',
+    description: `The latest ${plural(count, 'song')} added to Ocarina Hero as button tabs for the Zelda ocarina, newest first. Listen, then practice one passage at a time. Free, in your browser.`,
+    intro: 'The songs most recently added to Ocarina Hero, grouped by the day they arrived, the most played first. Open one to listen to it and practice it one passage at a time.',
+    sections, songIds: idsOf(sections), indexable: count >= MIN_INDEXED_SONGS,
+  };
+}
+
+/** The New songs hub as its page shows it: each day's songs most played first, then by title. */
+export function newHubByPlays(hub: Hub, plays: ReadonlyMap<string, number>): Hub {
+  const sections = hub.sections.map(section => ({ ...section, songs: [...section.songs].sort((a, b) => (plays.get(b.id) ?? 0) - (plays.get(a.id) ?? 0) || byTitle(a, b)) }));
+  return { ...hub, sections, songIds: idsOf(sections) };
+}
+
+/** Every hub of the site, built from the songbook's pages: the Zelda hub first, then a hub per collection a song declares and the New songs hub, then a hub per other universe. Throws when a song names an unknown collection or two hubs would share an address. */
 export function buildHubs(pages: readonly SongPage[]): Hub[] {
   const universes = new Map<string, SongPage[]>();
   for (const page of pages) universes.set(page.universe, [...universes.get(page.universe) ?? [], page]);
@@ -146,7 +180,8 @@ export function buildHubs(pages: readonly SongPage[]): Hub[] {
     if (!COLLECTIONS[slug]) throw new Error(`The song "${page.id}" names the unknown collection "${slug}"`);
     collections.set(slug, [...collections.get(slug) ?? [], page]);
   }
-  hubs.splice(zelda.length ? 1 : 0, 0, ...Object.keys(COLLECTIONS).filter(slug => collections.has(slug)).map(slug => collectionHub(slug, collections.get(slug)!)));
+  const newHub = newSongsHub(pages);
+  hubs.splice(zelda.length ? 1 : 0, 0, ...Object.keys(COLLECTIONS).filter(slug => collections.has(slug)).map(slug => collectionHub(slug, collections.get(slug)!)), ...newHub ? [newHub] : []);
   const seen = new Map<string, string>();
   for (const hub of hubs) {
     if (seen.has(hub.path)) throw new Error(`The hubs "${seen.get(hub.path)}" and "${hub.name}" share the address ${hub.path}`);

@@ -32,6 +32,8 @@ export interface SongPage {
   readonly tab: string;
   /** How that arrangement is played, over the passages a phone shows. */
   readonly guide?: SongGuide;
+  /** Day (YYYY-MM-DD) the song joined the catalogue; absent for the songs it launched with. */
+  readonly added?: string;
 }
 
 export function songPageOf(song: SongbookEntry & { track: DemoTrack }): SongPage {
@@ -48,6 +50,7 @@ export function songPageOf(song: SongbookEntry & { track: DemoTrack }): SongPage
     version: song.version, artist: song.artist, collections: song.collections ?? [], noteCount: notes.length, passageCount, difficulty: song.difficulty.level,
     tab: toTabText(notes, song.track.beatsPerBar, song.track.tempoBpm, { noteSeparator: ', ' }),
     guide: songGuide({ notes, tempoBpm: song.track.tempoBpm, passages }),
+    ...song.added && { added: song.added },
   };
 }
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
-import { buildHubs, COLLECTIONS, hubHead, hubPath, MIN_INDEXED_SONGS, OCARINA_GAMES, OPENING_NOTES, universeSlug, ZELDA_UNIVERSE } from '../src/site/hubs';
+import { buildHubs, COLLECTIONS, hubHead, hubPath, MIN_INDEXED_SONGS, NEW_HUB_MIN_SONGS, newHubByPlays, OCARINA_GAMES, OPENING_NOTES, universeSlug, ZELDA_UNIVERSE } from '../src/site/hubs';
 import { homeDirectoryHtml, llmsTxt, sitemapXml, songGroups, songHead, songPageOf } from '../src/site/song-pages';
 import { songArticleHtml } from '../src/site/song-article';
 import { createSongbookEntries } from '../src/ui/songbook';
@@ -166,4 +166,27 @@ test('the sitemap and llms.txt list the collection hub, and the home directory l
   assert.ok(llmsTxt(SITE, songGroups(entries), hubs).includes(`(${SITE}${hub.path})`));
   const guides = homeDirectoryHtml(songGroups(entries), SITE, hubs).match(/<p>Guides: .*?<\/p>/)![0];
   assert.ok(guides.includes(`href="${SITE}${hub.path}"`));
+});
+
+test('the New songs hub lists whole days of additions, newest first, until it holds enough songs', () => {
+  const hub = hubOf('new');
+  assert.equal(hub.path, 'songs/new/');
+  const days = [...new Set(pages.flatMap(page => page.added ? [page.added] : []))].sort().reverse();
+  const perDay = (day: string) => pages.filter(page => page.added === day).map(page => page.id).sort();
+  assert.deepEqual(hub.sections.map(section => [...section.songs.map(song => song.id)].sort()), days.slice(0, hub.sections.length).map(perDay));
+  const sizes = hub.sections.map(section => section.songs.length);
+  const total = sizes.reduce((sum, size) => sum + size, 0);
+  assert.ok(total >= NEW_HUB_MIN_SONGS && total - sizes.at(-1)! < NEW_HUB_MIN_SONGS, 'the last day is the one that reaches the minimum');
+  assert.ok(hub.sections.every(section => section.songs.every(song => song.detail === pages.find(page => page.id === song.id)!.meta)), 'a mixed list names each song\'s universe');
+  assert.ok(!hub.songIds.some(id => !pages.find(page => page.id === id)!.added), 'launch songs never appear');
+});
+
+test('the New songs page ranks each day by plays, then title, and lists its songs in that order', () => {
+  const hub = hubOf('new');
+  const [first, second] = hub.sections[0]!.songs;
+  const ranked = newHubByPlays(hub, new Map([[second!.id, 9], ['elsewhere', 99]]));
+  assert.equal(ranked.sections[0]!.songs[0]!.id, second!.id);
+  assert.equal(ranked.sections[0]!.songs[1]!.id, first!.id, 'unplayed songs keep the title order after the played one');
+  assert.deepEqual(ranked.songIds, ranked.sections.flatMap(section => section.songs.map(song => song.id)));
+  assert.deepEqual(new Set(ranked.songIds), new Set(hub.songIds));
 });

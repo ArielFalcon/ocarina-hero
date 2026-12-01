@@ -1,7 +1,11 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import HubPage from '../../components/HubPage.astro';
+import { SITE_URL } from '../../site/config';
+import { newHubByPlays } from '../../site/hubs';
+import { fetchPopularSnapshot } from '../../site/popular';
 import { hubs } from '../../site/songs';
+import { MAX_QUERY_SONGS } from '../../server/popularity';
 
 export const getStaticPaths = (() => hubs.filter(hub => hub.kind !== 'zelda').map(hub => ({
   params: { universe: hub.path.replace(/^songs\/|\/$/g, '') },
@@ -9,5 +13,12 @@ export const getStaticPaths = (() => hubs.filter(hub => hub.kind !== 'zelda').ma
 }))) satisfies GetStaticPaths;
 
 const { hub } = Astro.props;
+/** The New songs page orders each day by plays as of this build; the others keep their own order. */
+async function playsOf(ids: readonly string[]): Promise<Map<string, number>> {
+  const ranking = process.env.POPULARITY_SNAPSHOT_URL ?? `${SITE_URL}api/popularity`;
+  const songs = await fetchPopularSnapshot(`${ranking}?songs=${encodeURIComponent(ids.slice(0, MAX_QUERY_SONGS).join(','))}`);
+  return new Map(songs.map(song => [song.id, song.plays]));
+}
+const shown = hub.kind === 'new' ? newHubByPlays(hub, await playsOf(hub.songIds)) : hub;
 ---
-<HubPage hub={hub} />
+<HubPage hub={shown} />

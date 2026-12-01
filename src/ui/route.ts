@@ -56,6 +56,13 @@ export function qualifiedSongName(title: string, qualifier: string): string {
 
 /** Characters a search result shows of a page title. */
 export const TITLE_LIMIT = 60;
+/** Characters a search result shows of a page description. */
+export const DESCRIPTION_LIMIT = 155;
+
+/** The first of `forms`, ordered from fullest to shortest, that fits `limit` characters; undefined when none does. */
+export function firstFitting(forms: readonly string[], limit: number): string | undefined {
+  return forms.find(form => form.length <= limit);
+}
 
 /**
  * Document title of a song lesson, shared by the app and its prerendered page. It reads as people search for a song (its name,
@@ -65,5 +72,5 @@ export const TITLE_LIMIT = 60;
 export function songDocumentTitle(title: string, qualifier: string): string {
   const named = qualifiedSongName(title, qualifier);
   const forms = [`${named}: Ocarina of Time Tabs & Notes`, `${named}: Ocarina of Time Tabs`, `${named} Ocarina Tabs`];
-  return forms.find(form => form.length <= TITLE_LIMIT) ?? forms[1]!;
+  return firstFitting(forms, TITLE_LIMIT) ?? forms[1]!;
 }

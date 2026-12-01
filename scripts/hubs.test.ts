@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
+import { DESCRIPTION_LIMIT, TITLE_LIMIT } from '../src/ui/route';
 import { buildHubs, COLLECTIONS, hubHead, hubPath, MIN_INDEXED_SONGS, NEW_HUB_MIN_SONGS, newHubByPlays, OCARINA_GAMES, OPENING_NOTES, universeSlug, ZELDA_UNIVERSE } from '../src/site/hubs';
 import { homeDirectoryHtml, llmsTxt, sitemapXml, songGroups, songHead, songPageOf } from '../src/site/song-pages';
 import { songArticleHtml } from '../src/site/song-article';
@@ -189,4 +190,17 @@ test('the New songs page ranks each day by plays, then title, and lists its song
   assert.equal(ranked.sections[0]!.songs[1]!.id, first!.id, 'unplayed songs keep the title order after the played one');
   assert.deepEqual(ranked.songIds, ranked.sections.flatMap(section => section.songs.map(song => song.id)));
   assert.deepEqual(new Set(ranked.songIds), new Set(hub.songIds));
+});
+
+test('hub titles and descriptions carry the Ocarina of Time keywords, no brand, and fit a search result', () => {
+  for (const hub of hubs) {
+    assert.ok(hub.title.length <= TITLE_LIMIT, `${hub.path}: ${hub.title}`);
+    assert.match(hub.title, /Ocarina/, hub.path);
+    assert.doesNotMatch(hub.title, /Ocarina Hero|\|/, hub.path);
+    assert.ok(hub.description.length <= DESCRIPTION_LIMIT, `${hub.path}: ${hub.description.length}`);
+    assert.match(hub.description, /Ocarina of Time/, hub.path);
+  }
+  const naruto = hubs.find(hub => hub.path === 'songs/naruto/')!;
+  assert.equal(naruto.title, 'Naruto Ocarina of Time Songs: Tabs & Notes');
+  assert.match(hubOf('zelda').description, /remake/);
 });

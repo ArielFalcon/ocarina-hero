@@ -9,7 +9,7 @@ export const SITE_NAME = 'Ocarina Hero';
 const songsOver = (count: number): number => Math.floor((count - 1) / 100) * 100;
 
 function homeDescription(songCount: number): string {
-  return `Play over ${songsOver(songCount)} songs on the Zelda ocarina: button tabs for the ocarina of Ocarina of Time, from game, anime and film themes to pop hits. Listen, then practice with a controller or keyboard. Free, in your browser.`;
+  return `Play over ${songsOver(songCount)} songs on the ocarina in Ocarina of Time and the remake: tabs and notes for game, anime, film and pop hits. Practice free.`;
 }
 
 /** The publisher's public profiles; structured data links them so search and answer engines tie the site to one identity. */
@@ -50,7 +50,7 @@ export function jsonLd(value: unknown): string {
 export function homeHead(siteUrl: string, songCount: number): PageHead {
   const description = homeDescription(songCount);
   return {
-    title: 'Ocarina Hero · Play songs on the Zelda ocarina (Ocarina of Time tabs)',
+    title: `Ocarina Hero: Ocarina of Time Tabs for Over ${songsOver(songCount)} Songs`,
     description,
     url: siteUrl,
     shareTitle: SITE_NAME,

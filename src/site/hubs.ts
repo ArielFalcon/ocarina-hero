@@ -1,5 +1,6 @@
-import { songPath } from '../ui/route';
+import { DESCRIPTION_LIMIT, firstFitting, songPath, TITLE_LIMIT } from '../ui/route';
 import { universeLabel } from '../ui/songbook';
+import { GAME_SONG_IDS } from '../ui/featured';
 import { websiteNode, type PageHead } from './site';
 import type { SongPage } from './song-pages';
 
@@ -47,10 +48,10 @@ export interface Collection {
 export const COLLECTIONS: Readonly<Record<string, Collection>> = {
   christmas: {
     name: 'Christmas songs',
-    title: 'Christmas Songs on the Zelda Ocarina: Button Tabs',
-    h1: 'Christmas songs on the ocarina',
-    description: 'Play Christmas songs and carols on the Zelda ocarina: button tabs and notes for classics and pop hits. Listen, then practice one passage at a time. Free, in your browser.',
-    intro: 'Christmas carols and holiday hits as button tabs for the ocarina of The Legend of Zelda: Ocarina of Time. Open one to listen to it and practice it one passage at a time.',
+    title: 'Christmas Songs on Ocarina of Time: Ocarina Tabs & Notes',
+    h1: 'Christmas songs for Ocarina of Time',
+    description: 'Christmas carols and holiday hits as ocarina tabs and notes for Ocarina of Time and the remake, from Jingle Bells to Last Christmas. Practice free.',
+    intro: 'Christmas carols and holiday hits as button tabs for the ocarina of The Legend of Zelda: Ocarina of Time and its remake. Open one to listen to it and practice it one passage at a time.',
   },
 };
 
@@ -79,6 +80,13 @@ export interface Hub {
 }
 
 export const plural = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? '' : 's'}`;
+
+/** A hub description: `lead`, then as many example titles as fit DESCRIPTION_LIMIT, then the closing call to practice. */
+function describe(lead: string, titles: readonly string[]): string {
+  const close = ' Listen, then practice free.';
+  const forms = [3, 2, 1].filter(count => count <= titles.length).map(count => `${lead}: ${titles.slice(0, count).join(', ')}${titles.length > count ? ' and more' : ''}.${close}`);
+  return firstFitting([...forms, `${lead}.${close}`], DESCRIPTION_LIMIT) ?? `${lead}.`;
+}
 const byTitle = (a: { title: string }, b: { title: string }): number => a.title.localeCompare(b.title, 'en');
 
 const idsOf = (sections: readonly HubSection[]): string[] => sections.flatMap(section => section.songs.map(song => song.id));
@@ -105,10 +113,10 @@ function zeldaHub(zelda: readonly SongPage[]): Hub {
   const split = sections.filter(section => (OCARINA_GAMES as readonly string[]).includes(section.heading)).map(section => `${section.songs.length} from ${section.heading}`).join(', ');
   return {
     kind: 'zelda', path: ZELDA_PATH, name: 'Zelda ocarina songs',
-    title: 'Zelda Ocarina Songs: Ocarina of Time Button Tabs by Game',
+    title: 'Zelda Ocarina Songs: All Ocarina of Time Tabs & Notes',
     h1: 'Zelda ocarina songs',
-    description: `Button tabs for ${plural(zelda.length, 'Zelda song')} on the ocarina, grouped by game: ${split} and more. Each tab is on the page; open a song to listen and practice it one passage at a time. Free, in your browser.`,
-    intro: `${plural(zelda.length, 'song')} from The Legend of Zelda to play on the ocarina, grouped by game: ${split} and more. Each one lists the controller buttons of its melody in order; a plus sign joins buttons held together. Long songs show their opening notes here and the whole melody in the lesson.`,
+    description: describe('Every Zelda ocarina song as Ocarina of Time tabs and notes, original and remake', GAME_SONG_IDS.flatMap(id => zelda.find(song => song.id === id)?.title ?? [])),
+    intro: `${plural(zelda.length, 'song')} from The Legend of Zelda to play on the ocarina of Ocarina of Time and its remake, grouped by game: ${split} and more. Each one lists the controller buttons of its melody in order; a plus sign joins buttons held together. Long songs show their opening notes here and the whole melody in the lesson.`,
     sections, songIds: idsOf(sections), indexable: zelda.length >= MIN_INDEXED_SONGS,
   };
 }
@@ -118,9 +126,9 @@ function universeHub(universe: string, songs: readonly SongPage[]): Hub {
   const sections = [{ heading: `${name} songs`, songs: songs.map(song => hubSong(song, false)).sort(byTitle) }];
   return {
     kind: 'universe', path: hubPath(universe), name: hubName(universe),
-    title: `${name} Songs: Ocarina of Time Button Tabs`,
-    h1: `${name} songs`,
-    description: `Play ${plural(songs.length, `${name} song`)} on the Zelda ocarina: button tabs and notes for the ocarina of Ocarina of Time. Listen, then practice one passage at a time. Free, in your browser.`,
+    title: firstFitting([`${name} Ocarina of Time Songs: Tabs & Notes`, `${name} Ocarina of Time Songs`, `${name} Ocarina Tabs`], TITLE_LIMIT) ?? `${name} Ocarina Tabs`,
+    h1: `${name} songs for Ocarina of Time`,
+    description: describe(`${plural(songs.length, `${name} song`)} as ocarina tabs and notes for Ocarina of Time and the remake`, songs.map(song => song.title)),
     intro: `${plural(songs.length, `${name} song`)} as button tabs for the ocarina of The Legend of Zelda: Ocarina of Time. Open one to listen to it and practice it one passage at a time.`,
     sections, songIds: idsOf(sections), indexable: songs.length >= MIN_INDEXED_SONGS,
   };
@@ -152,9 +160,9 @@ function newSongsHub(pages: readonly SongPage[]): Hub | null {
   if (!sections.length) return null;
   return {
     kind: 'new', path: NEW_PATH, name: 'New songs',
-    title: 'New Songs on the Zelda Ocarina: Latest Button Tabs',
-    h1: 'New songs on the ocarina',
-    description: `The latest ${plural(count, 'song')} added to Ocarina Hero as button tabs for the Zelda ocarina, newest first. Listen, then practice one passage at a time. Free, in your browser.`,
+    title: 'New Ocarina of Time Songs: Latest Ocarina Tabs & Notes',
+    h1: 'New songs for Ocarina of Time',
+    description: describe(`The latest ${plural(count, 'song')} added as ocarina tabs and notes for Ocarina of Time and the remake`, sections.flatMap(section => section.songs.map(song => song.title))),
     intro: 'The songs most recently added to Ocarina Hero, grouped by the day they arrived, the most played first. Open one to listen to it and practice it one passage at a time.',
     sections, songIds: idsOf(sections), indexable: count >= MIN_INDEXED_SONGS,
   };

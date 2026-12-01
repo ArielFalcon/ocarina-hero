@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
-import { qualifiedSongName, songDocumentTitle, TITLE_LIMIT } from '../src/ui/route';
+import { DESCRIPTION_LIMIT, qualifiedSongName, songDocumentTitle, TITLE_LIMIT } from '../src/ui/route';
 import { createSongbookEntries, songTitleQualifier } from '../src/ui/songbook';
 import { homeHead, jsonLd, PUBLISHER_PROFILES } from '../src/site/site';
 import { buildHubs, hubHead } from '../src/site/hubs';
 import { popularHead } from '../src/site/popular';
 import { ABOUT_PAGE, infoHead } from '../src/site/info-pages';
-import { DESCRIPTION_LIMIT, homeDirectoryHtml, llmsTxt, relatedSongs, robotsTxt, sitemapXml, songGroups, songHead, songPageLinks, songPageOf } from '../src/site/song-pages';
+import { homeDirectoryHtml, llmsTxt, relatedSongs, robotsTxt, sitemapXml, songGroups, songHead, songPageLinks, songPageOf } from '../src/site/song-pages';
 import { GAME_SONG_IDS } from '../src/ui/featured';
 
 const SITE = 'https://ocarinahero.app/';
@@ -213,4 +213,10 @@ test('a song description answers with the first buttons of its tab and fits a se
   const shown = description.slice(description.indexOf(': ') + 2, description.indexOf('…'));
   assert.ok(megalovania.tab.startsWith(shown), 'the buttons shown are the start of the tab, cut between notes');
   assert.ok(description.endsWith('… Listen and practice free.'));
+});
+
+test('the home title names the brand people search for and the catalogue in Ocarina of Time terms', () => {
+  const head = homeHead(SITE, 344);
+  assert.equal(head.title, 'Ocarina Hero: Ocarina of Time Tabs for Over 300 Songs');
+  assert.ok(head.description.length <= DESCRIPTION_LIMIT, String(head.description.length));
 });

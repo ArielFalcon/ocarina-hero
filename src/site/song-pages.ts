@@ -2,7 +2,7 @@ import type { DifficultyLevel } from '../core/difficulty';
 import type { DemoTrack } from '../core/demo';
 import { toTabText } from '../core/tab';
 import { createPassages, lessonDetails } from '../ui/lesson';
-import { popularPath, qualifiedSongName, songDocumentTitle, songPath } from '../ui/route';
+import { DESCRIPTION_LIMIT, popularPath, qualifiedSongName, songDocumentTitle, songPath } from '../ui/route';
 import { GENERIC_UNIVERSES } from '../core/suggestions';
 import { songSuggestions, suggestionLink } from '../ui/song-affinity';
 import { openingNotes, songMeta, songTitleQualifier, type SongbookEntry } from '../ui/songbook';
@@ -147,9 +147,6 @@ export function llmsTxt(siteUrl: string, groups: readonly SongGroup[], hubs: rea
 export function robotsTxt(siteUrl: string): string {
   return `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`;
 }
-
-/** Characters a search result shows of a page description. */
-export const DESCRIPTION_LIMIT = 155;
 
 /** How to play the song, answered with the first buttons of its tab, cut between notes to fit DESCRIPTION_LIMIT. */
 function songDescription(song: SongPage): string {

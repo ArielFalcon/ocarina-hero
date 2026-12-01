@@ -5,8 +5,8 @@ import { websiteNode, type PageHead } from './site';
 import { popularUrl, songUrl } from './song-pages';
 import { songRowHtml, type IconHtml } from './song-row';
 
-export const POPULAR_TITLE = 'Most Popular Zelda Ocarina Songs | Ocarina Hero';
-const DESCRIPTION = 'The Zelda ocarina songs players practice most on Ocarina Hero, ranked by plays. Open any song for its button tab, then listen and practice it. Free, in your browser.';
+export const POPULAR_TITLE = 'Most Popular Ocarina of Time Songs: Top Ocarina Tabs';
+const DESCRIPTION = 'The songs players practice most on the ocarina in Ocarina of Time and the remake, ranked by plays. Open any one for its tab and notes, then practice free.';
 
 /** How long the build waits for the ranking before it builds the page with an empty list. */
 export const SNAPSHOT_TIMEOUT_MS = 5000;

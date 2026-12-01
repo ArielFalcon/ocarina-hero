@@ -462,5 +462,80 @@
     5
    ]
   }
+ },
+ {
+  "id": "star-wars-main-title",
+  "title": "Main Title",
+  "category": "film-tv",
+  "hook": "The first statement of the Star Wars main theme, from the B-flat downbeat: B-flat4 and F5 held, then the E-flat D C triplet into the high B-flat twice, and the E-flat D E-flat turn onto the held C5 (B-flat, 103 BPM). Owner exception (2026-12-01): starts on the B-flat without the F4 pickup triplet, which would make the statement span 17 semitones",
+  "source": {
+   "file": "out/catalogue-2026-11-30/us-eu/star-wars-main-title/sources/star-wars-main-title-hooktheory-prepared.mid",
+   "page": "https://www.hooktheory.com/theorytab/view/john-williams/star-wars-main-theme#verse",
+   "url": "https://www.hooktheory.com/v1/songs/public/VMgJaMkVmqK?fields=ID,xmlData,song,jsonData",
+   "sha256": "a1acadf0c763246d08c62dcee843ec5064b331144bf1e8392d19b8139f6a40bb"
+  },
+  "trackIndex": 0,
+  "indices": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
+  ],
+  "phraseStarts": [
+   0
+  ],
+  "beatsPerBar": 4,
+  "evidence": {
+   "level": "independent-transcriptions-and-original-audio-audit",
+   "summary": "Hooktheory theorytab john-williams/star-wars-main-theme, section Verse (VMgJaMkVmqK, legacy JSON SHA-256 130d450c..., B-flat mixolydian, 6/8 with a 3-eighth beat at 103 BPM, 38 rows). Prepared derivative: each 6/8 eighth is written as a 4/4 triplet eighth (beat = eighth units / 3, tempo 103 quarter BPM, 4/4), which keeps every relative onset and duration; the Songsterr trumpet part notates the same statement in 4/4 with these triplets; selected rows 0-15, the first statement from the B-flat downbeat to the held C5; the F4 pickup triplet (intro rows 28-30) is left out by owner exception. Reference: Songsterr song 20562 revision 8228287 (John Williams, Star Wars Main Theme), track 0 trumpet, measures 3-6, top note of each chord, written to MIDI with us-eu/tools/songsterr2mid.cjs (SHA-256 9355ec58...): 14 of 16 selected notes match pitch for pitch in order at shift 0 (LCS alignment), onsets within 0.07 beats at the fitted 103 BPM; positions 4, 9 have no counterpart, and the reference adds 2 rows (A#4 A#4). Owner exception, verbatim (2026-12-01, relayed by the orchestrator): \"Decision (owner delegated to my recommendation): add Star Wars Main Title with your recommended option, starting on the B-flat without the pickup triplet, documented as an owner exception (range and lost pickup recorded in the evidence).\" Range record: the statement as heard begins with the F4 pickup triplet (Hooktheory intro-and-verse rows 28-30, verse rows 16-18 before the second statement; Songsterr trumpet measure 2), and F4 to B-flat5 spans 17 semitones, one more than the instrument; the selection without it spans B-flat4 to B-flat5, 12 semitones. The pickup triplet is the part lost. The statement ends on C5, the half cadence where the theme repeats. Disagreement: Songsterr writes B-flat4 as the third note of both E-flat D C triplets (positions 4 and 9); Hooktheory writes C5. Recording audit (Hooktheory sync video _D0ZQPqeJkk, 0-60 s, batch-c/tools/chroma-audit.py at 103 BPM): best fit offset 8.82 s, 13 of 16 notes have their pitch class among the two strongest chroma classes, and C ranks 3 and 1 at positions 4 and 9, so C5 is kept; the B-flat variant fits worse at its own best offset (12 of 16, with D-sharp and D ranked 10 to 12).",
+   "urls": [
+    "https://www.hooktheory.com/theorytab/view/john-williams/star-wars-main-theme#verse",
+    "https://www.songsterr.com/a/wsa/john-williams-star-wars-main-theme-tab-s20562",
+    "https://www.youtube.com/watch?v=_D0ZQPqeJkk"
+   ]
+  },
+  "corpus": {
+   "clip": null,
+   "alignmentValidated": false,
+   "originalRecordingAudited": true,
+   "notes": "No original clip retained: the audited upload (_D0ZQPqeJkk) is a fan upload of the full theme, not an identified original soundtrack release. Chroma audit only; not aligned."
+  },
+  "reference": {
+   "file": "out/catalogue-2026-11-30/us-eu/star-wars-main-title/sources/star-wars-main-title-reference.mid",
+   "trackIndex": 0,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "pitchShift": 0,
+   "absentIndices": [
+    4,
+    9
+   ]
+  }
  }
 ]

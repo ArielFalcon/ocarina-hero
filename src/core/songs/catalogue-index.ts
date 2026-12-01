@@ -3622,6 +3622,17 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     }
   },
   {
+    "id": "catalogue-star-wars-main-title",
+    "title": "Main Title",
+    "subtitle": "The first statement of the Star Wars main theme, from the B-flat downbeat: B-flat4 and F5 held, then the E-flat D C triplet into the high B-flat twice, and the E-flat D E-flat turn onto the held C5 (B-flat, 103 BPM). Owner exception (2026-12-01): starts on the B-flat without the F4 pickup triplet, which would make the statement span 17 semitones",
+    "tempoBpm": 103.0000480666891,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 4.46,
+      "level": "medium"
+    }
+  },
+  {
     "id": "catalogue-let-it-snow",
     "title": "Let It Snow! Let It Snow! Let It Snow!",
     "subtitle": "The complete A section of the Christmas standard, from the low pickup through the descending lines to the title refrain that lands on the tonic",

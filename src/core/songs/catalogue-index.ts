@@ -4136,5 +4136,17 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "level": "medium"
     },
     "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-axel-f",
+    "title": "Axel F",
+    "subtitle": "The complete Axel F synth riff as Harold Faltermeyer recorded it for Beverly Hills Cop (1984): the F minor riff with its F-C-F climb and its low dip, up to the rest that precedes the repeat",
+    "tempoBpm": 117.000117000117,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 7.21,
+      "level": "hard"
+    },
+    "added": "2026-12-01"
   }
 ];

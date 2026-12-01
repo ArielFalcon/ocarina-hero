@@ -1250,5 +1250,103 @@
    "matchOnset": true,
    "pitchShift": 0
   }
+ },
+ {
+  "id": "axel-f",
+  "title": "Axel F",
+  "category": "film-tv",
+  "hook": "The complete Axel F synth riff as Harold Faltermeyer recorded it for Beverly Hills Cop (1984): the F minor riff with its F-C-F climb and its low dip, up to the rest that precedes the repeat",
+  "source": {
+   "file": "out/catalogue-2026-12-01-missed/axel-f/sources/axel-f-hooktheory-prepared.mid",
+   "page": "https://www.hooktheory.com/theorytab/view/harold-faltermeyer/axel-f",
+   "url": "https://www.hooktheory.com/v1/songs/public/DgX_bZMR_mK?fields=ID,xmlData,song,jsonData",
+   "sha256": "a19e01ef0c7d21aac4023e30015847e05d973aa3d3709028c339a961431e0a98"
+  },
+  "trackIndex": 0,
+  "indices": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22
+  ],
+  "phraseStarts": [
+   0
+  ],
+  "beatsPerBar": 4,
+  "evidence": {
+   "level": "independent-transcriptions-and-original-audio-audit",
+   "summary": "Hooktheory theorytab harold-faltermeyer/axel-f, section Intro and Verse (hash DgX_bZMR_mK, song ID 101351593, F minor, 117 BPM, 4/4; raw JSON SHA-256 b1964cf1...): 54 non-rest rows written to a PPQ 9600 MIDI (SHA-256 c9b3df459afad785d3b851feda6131f9f9f0370099d60b402af788a135777137); selected rows 0-22, the complete opening riff of 23 notes from beat 0 to beat 14 (last note F4 held 1.5 beats), which ends at the 3.5-beat rest of the section; 6.667 s at 117 BPM. There is no pickup: the section, the Hooktheory rows and both bitmidi files start on the first F. The earlier pop-culture batch rejected the riff on range (rows 0-22 span C4-F5, 17 semitones, F5 witnessed independently by the Bernaerts concert-band preview trumpet 1). Owner exception (arrangement adaptation; the lead proposed \\\"Te recomiendo una excepción con una sola nota bajada de octava, como hiciste con The Force Theme\\\" and the owner answered \\\"Ok, lo acepto.\\\", 2026-12-01): exactly one note of the complete phrase may be moved by one octave so it fits the 16-semitone window, and nothing else may change. Count at the best transposition: the window C4-E5 (MIDI 60-76) leaves only row 16 (F5, MIDI 77) outside; the only other 16-semitone window that holds 22 of 23 notes, C#4-F5 (61-77), leaves only row 20 (C4, MIDI 60) outside; every other window leaves more. The count is therefore exactly one and the exception applies. Row 16 (F5, the top of the F-C-F climb at beat 9) was moved down to F4, because the exception names a note lowered by an octave; raising row 20 would not be a lowering. Prepared derivative axel-f-hooktheory-prepared.mid (SHA-256 a19e01ef0c7d21aac4023e30015847e05d973aa3d3709028c339a961431e0a98) differs from the raw MIDI in that one pitch only (row 16 77 to 65; the 54 onsets and durations are identical); the prepared span is 13 semitones (C4-C#5) and projects faithfully at shift 12. Effect: the climb F4-C5-F5 becomes F4-C5-F4 and rows 16 and 17 are two F4 attacks, so the leap up to the high tonic and the octave drop after it are not reproduced. The reference check compares the unmoved pitch through reference.sectionShifts (fromPosition 16 by -12, fromPosition 17 by +12, the mechanism of the Force Theme entry). Reference: bitmidi axel-f-mid (upload 8689, track 3, PPQ 192, SHA-256 39d8fe7853a9ccf3f612accf8bb8a2c826c581485a36d6ff7af1a865095f6819), rows 0-22: 23 of 23 pitches equal at shift 0 with the unmoved F5, relative onsets identical (maximum deviation 0.0000 beat); durations differ (the reference is staccato, 0.10-0.22 beat gates against the written note values; its last note is held 2.484 beats against 1.5). Further corroboration, not used by the builder: bitmidi axel-f-3-mid (upload 8688, track 1 synth brass, F# minor, PPQ 384, 121 BPM): 23 of 23 pitches equal at -1 semitone, maximum onset deviation 0.0104 beat, durations agree except rows 0, 7 and 9 (about 0.5 beat against one beat); bitmidi axel-f-2-mid (upload 8687, track 1, performed timing, F# minor): 23 of 23 pitches at -1, maximum onset deviation 0.0833 beat. Uploads 8688 and 8687 share the key and note layout, so they may be one family; 8689 differs in key and gating, but common ancestry with Hooktheory is unknown and no authorship independence is claimed. Original-recording audit (2026-12-01): Harold Faltermeyer, Axel F, 1984 recording (Universal Music Group art track cv54c87QYQQ, issued on the compilation 80s Pop #1s, released 2007); a Goertzel check over 61 candidate pitches (MIDI 36-96) in each note window at the fitted 116 BPM and 0.09 s offset finds all 23 Hooktheory pitches, including the unmoved F5 at row 16 and C4 at row 20, as the top-1 (21 rows) or top-2 (rows 7 and 15) peak; the riff is a synthesizer line over bass and drums, so this is a pitch-window audit, not onset validation, and the fold is an arrangement choice against the recording. Not claimed: physical game verification, onset alignment, source authorship independence.",
+   "urls": [
+    "https://www.hooktheory.com/theorytab/view/harold-faltermeyer/axel-f",
+    "https://bitmidi.com/axel-f-mid",
+    "https://bitmidi.com/axel-f-3-mid",
+    "https://www.youtube.com/watch?v=cv54c87QYQQ"
+   ]
+  },
+  "corpus": {
+   "clip": "corpus/original-clips/axel-f/clip.wav",
+   "alignmentValidated": false,
+   "originalRecordingAudited": true,
+   "notes": "Original clip 0-8 s of the 1984 Harold Faltermeyer recording \"Axel F\" (YouTube art track cv54c87QYQQ, Universal Music Group, 1984 recording as issued on the compilation \"80s Pop #1s\", released 2007; not the 12-inch extended mix nor the 2021 Instrumental Classics reissue). The clip holds one complete statement with its decay and ends before the repeat at about 8.25 s. All 23 Hooktheory pitches, including the unmoved F5 (row 16) and C4 (row 20), are the top-1 or top-2 Goertzel peak among 61 candidate pitches in their note windows (fit 116 BPM, offset 0.09 s); this is a pitch-window audit and onset alignment is not validated. Row 16 is played an octave lower than the recording by owner exception."
+  },
+  "reference": {
+   "file": "out/catalogue-2026-12-01-missed/axel-f/sources/bitmidi-8689.mid",
+   "trackIndex": 3,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "pitchShift": 0,
+   "sectionShifts": [
+    {
+     "fromPosition": 16,
+     "semitones": -12
+    },
+    {
+     "fromPosition": 17,
+     "semitones": 12
+    }
+   ]
+  }
  }
 ]

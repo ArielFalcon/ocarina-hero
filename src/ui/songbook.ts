@@ -304,6 +304,7 @@ group('Star Wars', ['Film'], 'empire', [
 ]);
 group('Pirates of the Caribbean', ['Film'], 'pirate', [['catalogue-pirate', 'He’s a Pirate', { aliases: ['Hans Zimmer', 'Klaus Badelt'] }]]);
 group('Wallace & Gromit', ['Film'], 'film', [['catalogue-wallace-gromit-main-theme', 'Main Theme', { version: 'A Grand Day Out', aliases: ['Julian Nott', 'Wallace and Gromit'] }]]);
+group('Beverly Hills Cop', ['Film'], 'film', [['catalogue-axel-f', 'Axel F', { aliases: ['Harold Faltermeyer', 'Crazy Frog', 'Le Flic de Beverly Hills'] }]]);
 group('Harry Potter', ['Film'], 'wizard', [['catalogue-hedwig', 'Hedwig’s Theme', { aliases: ['John Williams'] }]]);
 group('The Lord of the Rings', ['Film'], 'film', [
   ['catalogue-concerning-hobbits', 'Concerning Hobbits', { aliases: ['Howard Shore'] }],

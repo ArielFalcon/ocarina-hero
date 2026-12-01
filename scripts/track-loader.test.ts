@@ -90,3 +90,14 @@ test('only the latest request may apply its result when loads finish out of orde
   latest.cancel();
   assert.equal(cancelled(), false);
 });
+
+test('a request is pending from its start until it is cancelled, also when a newer one replaces it', () => {
+  const latest = latestRequest();
+  assert.equal(latest.pending, false);
+  latest.begin();
+  assert.equal(latest.pending, true);
+  latest.begin();
+  assert.equal(latest.pending, true, 'the newer request');
+  latest.cancel();
+  assert.equal(latest.pending, false);
+});

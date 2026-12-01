@@ -13,7 +13,7 @@ import { must } from './dom';
 import { isImporting, loadWorkshopTools, setWorkshopStatus } from './workshop';
 import { clearActive, controls, watchGamepads } from './pad';
 import { cancelBinding } from './keyboard';
-import { runDemo, updateLessonHeading } from './staff';
+import { renderTab, runDemo, updateLessonHeading } from './staff';
 import { saveProgress } from './practice';
 import { stopPlayback } from './playback';
 import { catalogue, miniPlayer, refreshPopular, songOpening, trackLoader } from './songbook';
@@ -121,7 +121,7 @@ function loadSong(entry: SongbookEntry, countOpen: boolean): void {
 
 function openFreePlay(): void {
   if (state.current) must<HTMLButtonElement>('#clear').click();
-  else { state.practiceMode = false; showView('lesson'); }
+  else { state.practiceMode = false; showView('lesson'); renderTab(); }
 }
 
 /** Show the view of the page address: on load, and when the history buttons move between this page's views. */

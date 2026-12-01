@@ -2,6 +2,7 @@
 import { songArticleHtml, songCardsHtml } from '../../site/song-article';
 import type { SongPage, SongPageLinks } from '../../site/song-pages';
 import { ADS, adSlotHtml } from '../../site/ads';
+import { serverPatchIcon } from '../../site/site';
 
 interface Props { song?: SongPage; links?: SongPageLinks }
 const { song, links } = Astro.props;
@@ -10,8 +11,8 @@ const Title = song ? 'h1' : 'h2';
 ---
 <section id="lesson-view" class="view lesson-view" data-scene-stage aria-labelledby="lesson-title" hidden={!song}>
   <div class="lesson-top"><button class="text-button back-link" type="button" data-view-link="catalog"><span data-thread-icon="back"></span><span class="back-label"> Songbook</span></button><span class="lesson-actions"><button id="share-song" class="text-button" type="button" aria-label="Share link to this song" hidden><span data-thread-icon="share"></span><span class="share-label">Share</span></button><button id="save-song" class="text-button" type="button" aria-pressed="false" hidden>Save song</button></span></div>
-  <div class="lesson-heading"><p id="lesson-universe" class="eyebrow stitched-label">{song?.universe ?? 'Your instrument'}</p><Title id="lesson-title" class="view-title embroidered">{song?.title ?? 'Free play'}</Title><p id="lesson-meta" class="subtitle stitched-label">{song?.details ?? 'Make a little music.'}</p><span class="scene-slot" data-scene-slot="heading" aria-hidden="true"></span></div>
-  <div id="song-modes" class="mode-switch" role="group" aria-label="Learning mode" hidden>
+  <div class="lesson-heading"><p id="lesson-universe" class="eyebrow stitched-label"><Fragment set:html={serverPatchIcon(song?.icon ?? 'music')} />{song?.universe ?? 'Your instrument'}</p><Title id="lesson-title" class="view-title embroidered">{song?.title ?? 'Free play'}</Title><p id="lesson-meta" class="subtitle stitched-label">{song?.details ?? 'Make a little music.'}</p><span class="scene-slot" data-scene-slot="heading" aria-hidden="true"></span></div>
+  <div id="song-modes" class="mode-switch" role="group" aria-label="Learning mode" hidden={!song}>
     <button id="listen-mode" class="action" type="button" aria-pressed="true"><span class="stitched-label">Listen</span></button>
     <button id="practice-mode" class="action" type="button" aria-pressed="false"><span class="stitched-label">Practice</span></button>
   </div>
@@ -23,8 +24,8 @@ const Title = song ? 'h1' : 'h2';
         <button id="next-passage" class="action passage-arrow" type="button" aria-label="Next passage"><span class="stitched-label">Next</span><span data-thread-icon="next"></span></button>
       </div>
       {song && <Fragment set:html={adSlotHtml('song-banner', ADS, 'lesson')} />}
-      <div id="tab" class="tab"></div>
-      <div id="song-progress" hidden><div class="progress-heading"><span id="progress-caption" class="stitched-label">Song progress</span><span id="progress-percent">0%</span></div><div class="progress-track"><progress id="progress" value="0" max="1" aria-label="Song position"></progress></div><p id="progress-label" class="meta"></p></div>
+      <div id="tab" class:list={['tab', { 'has-modifiers': song?.staffModifiers ?? true }]}></div>
+      <div id="song-progress" hidden={!song}><div class="progress-heading"><span id="progress-caption" class="stitched-label">Song progress</span><span id="progress-percent">0%</span></div><div class="progress-track"><progress id="progress" value="0" max="1" aria-label="Song position"></progress></div><p id="progress-label" class="meta">{song && `0 / ${song.noteCount} notes`}</p></div>
       <div class="practice-line"><div class="status-slot"><p id="practice-status" class="practice-status" role="status" aria-live="polite">Play any note.</p></div><p id="combo" class="combo-badge" data-tier="0" aria-hidden="true" hidden><span class="combo-count embroidered">×0</span><span class="combo-label">combo</span></p></div>
       <div id="song-complete" class="song-complete" hidden>
         <button id="practice-again" class="action" type="button"><span data-thread-icon="reset"></span><span class="stitched-label">Retry</span></button>
@@ -54,7 +55,7 @@ const Title = song ? 'h1' : 'h2';
     </div>
     <section class="controller-panel" aria-labelledby="controller-title">
       <h2 id="controller-title" class="stitched-label">Your controller</h2>
-      <div id="pad" class="pad"></div><div id="bend-pad" class="bends"></div>
+      <div id="pad" class="pad"></div><div id="bend-pad" class="bends" hidden={!(song?.staffModifiers ?? true)}></div>
       <p id="hint" class="hint" aria-live="off">Press a note to begin.</p>
       <p id="gamepad-status" class="hint desktop-only" role="status" aria-live="polite">Connect a controller and press any of its buttons to play with it.</p>
       <a class="text-button keyboard-link desktop-only" href="#settings" data-view-link="settings"><span data-thread-icon="keyboard"></span><span>Change keyboard keys</span></a>

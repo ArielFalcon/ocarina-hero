@@ -1,7 +1,7 @@
 import type { DifficultyLevel } from '../core/difficulty';
 import type { DemoTrack } from '../core/demo';
 import { toTabText } from '../core/tab';
-import { createPassages, lessonDetails } from '../ui/lesson';
+import { createPassages, lessonDetails, staffHasModifiers } from '../ui/lesson';
 import { DESCRIPTION_LIMIT, popularPath, qualifiedSongName, songDocumentTitle, songPath } from '../ui/route';
 import { GENERIC_UNIVERSES } from '../core/suggestions';
 import { songSuggestions, suggestionLink } from '../ui/song-affinity';
@@ -9,6 +9,7 @@ import { openingNotes, songMeta, songTitleQualifier, type SongbookEntry } from '
 import { hubUrl, plural, songHomeHub, ZELDA_UNIVERSE, type Hub, type HubLink } from './hubs';
 import { songGuide, type SongGuide } from './song-guide';
 import { websiteNode, type PageHead } from './site';
+import type { ThreadIcon } from '../ui/thread-icons';
 
 export interface SongPage {
   readonly id: string;
@@ -17,8 +18,9 @@ export interface SongPage {
   readonly meta: string;
   /** Tells the page title apart from songs that share its name. */
   readonly qualifier: string;
-  /** Shown above the lesson title. */
+  /** Shown above the lesson title, after `icon`. */
   readonly universe: string;
+  readonly icon: ThreadIcon;
   /** Version and size of the arrangement, as a first visit shows them under the lesson title. */
   readonly details: string;
   readonly version?: string;
@@ -29,6 +31,8 @@ export interface SongPage {
   readonly categories: SongbookEntry['categories'];
   readonly noteCount: number;
   readonly passageCount: number;
+  /** The arrangement the lesson opens with bends: its staff has room for bend marks and the pad shows its bend keys (`staffHasModifiers`). */
+  readonly staffModifiers: boolean;
   readonly difficulty: DifficultyLevel;
   /** Button tab of the arrangement the lesson opens with. */
   readonly tab: string;
@@ -48,8 +52,9 @@ export function songPageOf(song: SongbookEntry & { track: DemoTrack }): SongPage
     meta: songMeta(song),
     qualifier: songTitleQualifier(song),
     universe: song.universe,
+    icon: song.icon,
     details: lessonDetails(song.version, notes.length, passageCount).join(' · '),
-    version: song.version, artist: song.artist, collections: song.collections ?? [], categories: song.categories, noteCount: notes.length, passageCount, difficulty: song.difficulty.level,
+    version: song.version, artist: song.artist, collections: song.collections ?? [], categories: song.categories, noteCount: notes.length, passageCount, staffModifiers: staffHasModifiers(notes), difficulty: song.difficulty.level,
     tab: toTabText(notes, song.track.beatsPerBar, song.track.tempoBpm, { noteSeparator: ', ' }),
     guide: songGuide({ notes, tempoBpm: song.track.tempoBpm, passages }),
     ...song.added && { added: song.added },

@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
 import { DESCRIPTION_LIMIT, qualifiedSongName, songDocumentTitle, TITLE_LIMIT } from '../src/ui/route';
-import { createSongbookEntries, letterAnchors, sortSongbook, songTitleQualifier } from '../src/ui/songbook';
+import { createSongbookEntries, letterAnchors, openingNotes, sortSongbook, songTitleQualifier } from '../src/ui/songbook';
 import { songbookListHtml } from '../src/site/song-row';
+import { staffHasModifiers } from '../src/ui/lesson';
 import { homeHead, jsonLd, PUBLISHER_PROFILES } from '../src/site/site';
 import { buildHubs, hubHead } from '../src/site/hubs';
 import { popularHead } from '../src/site/popular';
@@ -28,6 +29,16 @@ test('the page of a bundled song carries the tab the lesson opens with', () => {
   const lullaby = songPageOf(createSongbookEntries(DEMOS).find(entry => entry.id === 'lullaby-trigger')!);
   assert.equal(lullaby.tab, 'L + Stick up, R + Stick up, L, L + Stick down, L, L + Stick up, R + Stick up, L, L + Stick up, R + Stick up, X, Y + D-pad up, R + Stick up, R, R + D-pad down, L');
   assert.equal(lullaby.details, 'Ocarina of Time · 16 notes · 4 passages');
+});
+
+test('a song page opens with the lesson its first script render settles on: the staff height of its arrangement and its universe icon', () => {
+  const entries = createSongbookEntries(DEMOS);
+  const pages = entries.map(songPageOf);
+  for (const [index, page] of pages.entries()) {
+    assert.equal(page.staffModifiers, staffHasModifiers(openingNotes(entries[index]!.track)), page.id);
+    assert.equal(page.icon, entries[index]!.icon, page.id);
+  }
+  assert.ok(pages.some(page => page.staffModifiers) && pages.some(page => !page.staffModifiers), 'the catalogue has both kinds');
 });
 
 test('the sitemap lists the home, the Popular page and every song', () => {

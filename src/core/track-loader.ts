@@ -60,12 +60,14 @@ export function sourcesByFile(files: Readonly<Record<string, SongSource>>): Reco
 
 /**
  * Guards asynchronous work started by a selection: only the most recent `begin()` stays current,
- * so a slow load of an earlier choice never replaces a newer one.
+ * so a slow load of an earlier choice never replaces a newer one. `pending` holds from a `begin()` until `cancel()`.
  */
-export function latestRequest(): { begin(): () => boolean; cancel(): void } {
+export function latestRequest(): { begin(): () => boolean; cancel(): void; readonly pending: boolean } {
   let latest = 0;
+  let pending = false;
   return {
-    begin: () => { const mine = ++latest; return () => mine === latest; },
-    cancel: () => { latest++; },
+    begin: () => { pending = true; const mine = ++latest; return () => mine === latest; },
+    cancel: () => { pending = false; latest++; },
+    get pending() { return pending; },
   };
 }

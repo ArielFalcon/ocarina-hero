@@ -14,7 +14,6 @@ import { startAds } from './ads';
 
 /** The app's entry: the features own their parts of the page; this wires them in order. */
 buildPad();
-renderTab();
 bindStaff();
 bindPad();
 bindKeyboard();
@@ -33,6 +32,8 @@ bindScenes();
 startAds();
 
 restoreView();
+// After the route: a song page keeps its own lesson markup while the song loads (`renderTab`).
+renderTab();
 // After the page has loaded and gone idle, so the first paint and the song lists never wait for the drop.
 const startLink = (): void => { if ('requestIdleCallback' in window) window.requestIdleCallback(syncLink); else setTimeout(syncLink, 200); };
 if (document.readyState === 'complete') startLink(); else window.addEventListener('load', startLink, { once: true });

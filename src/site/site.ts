@@ -1,6 +1,14 @@
+import { DEFAULT_PLATFORM, patchIconPath } from '../ui/platforms';
+import { patchIconHtml } from '../ui/thread-icons';
+
 /** Path of a public file under the deployment base (`BASE_PATH`), which ends with a slash. */
 export function assetUrl(path: string): string {
   return import.meta.env.BASE_URL + path;
+}
+
+/** A patch icon as the server draws it: the default console's; the app redraws it for the active one. */
+export function serverPatchIcon(name: string): string {
+  return patchIconHtml(name, assetUrl(patchIconPath(DEFAULT_PLATFORM, name)));
 }
 
 export const SITE_NAME = 'Ocarina Hero';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Note } from '../src/core/ir';
-import { advancePractice, comboTier, createPassages, FreePlayTake, noteThreadTiming, passageArrangement, playbackSelection, resetPassage, scoreCombo, staffCapacity, staffTransition } from '../src/ui/lesson';
+import { advancePractice, comboTier, createPassages, FreePlayTake, noteThreadTiming, passageArrangement, playbackSelection, resetPassage, scoreCombo, staffCapacity, staffHasModifiers, staffTransition } from '../src/ui/lesson';
 
 test('desktop staff capacity grows only when a complete slot fits; phones keep five notes', () => {
   assert.equal(staffCapacity(927, true), 11);
@@ -10,6 +10,13 @@ test('desktop staff capacity grows only when a complete slot fits; phones keep f
   assert.equal(staffCapacity(1400, false), 5);
   const sequence: Note[] = Array.from({ length: 14 }, (_, startBeat) => ({ pitch: 'D4', startBeat, durationBeats: 1 }));
   assert.deepEqual(createPassages(sequence, 120, [0, 13], staffCapacity(928, true)), [Array.from({ length: 12 }, (_, i) => i), [12], [13]]);
+});
+
+test('the staff makes room for bend marks when its arrangement bends, and always in free play, where a bend can come at any time', () => {
+  const plain: Note[] = [{ pitch: 'D4', startBeat: 0, durationBeats: 1 }, { pitch: 'F4', startBeat: 1, durationBeats: 1 }];
+  assert.equal(staffHasModifiers(plain), false);
+  assert.equal(staffHasModifiers([...plain, { pitch: 'E4', startBeat: 2, durationBeats: 1, bend: -1 }]), true);
+  assert.equal(staffHasModifiers(null), true, 'free play');
 });
 
 const notes: Note[] = [0, 1, 2, 3, 4, 5, 9, 10].map((startBeat, index) => ({

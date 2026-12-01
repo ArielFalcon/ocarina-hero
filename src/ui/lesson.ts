@@ -44,6 +44,11 @@ export function advancePractice(notes: readonly Note[], cursor: number, button: 
     : cursor;
 }
 
+/** The staff keeps room for bend marks and the pad shows its bend keys when the notes bend, and always in free play (`null`), where a bend can come at any time. */
+export function staffHasModifiers(notes: readonly Note[] | null): boolean {
+  return notes === null || notes.some(note => !!note.bend);
+}
+
 /** What a lesson states under its title, apart from the player's progress. */
 export function lessonDetails(version: string | undefined, noteCount: number, passageCount: number): string[] {
   return [version, `${noteCount} notes`, `${passageCount} ${passageCount === 1 ? 'passage' : 'passages'}`].filter((part): part is string => !!part);

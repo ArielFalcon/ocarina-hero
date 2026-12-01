@@ -3,7 +3,7 @@ import type { Arrangement } from '../../core/ir';
 import { pitchById } from '../../core/pitches';
 import type { Projection } from '../../core/project';
 import { prepareMelody } from '../../core/prepare';
-import { createPassages, FREE_PLAY_TEMPO_BPM, lessonDetails, staffCapacity, staffTransition } from '../lesson';
+import { createPassages, FREE_PLAY_TEMPO_BPM, lessonDetails, staffCapacity, staffHasModifiers, staffTransition } from '../lesson';
 import { swapStaff, timeNoteThread } from '../staff-motion';
 import { staffClef, staffTokenHtml } from '../staff';
 import { threadIcon } from '../thread-icons';
@@ -20,10 +20,16 @@ import { closeAudioEditor, isImporting } from './workshop';
 import { renderCombo } from './practice';
 import { syncScene } from './scenes';
 import { replay, stopPlayback } from './playback';
-import { catalogue } from './songbook';
+import { catalogue, songOpening } from './songbook';
 
 /** The tab line of the song article; absent on pages that open without a song until one is opened. */
 let tabText = document.querySelector<HTMLParagraphElement>('#tab-text');
+
+/**
+ * A song page arrives showing its song's lesson. While its notes load, the staff, the lesson line and the article keep
+ * that markup: free play's would show for a few frames and move the page.
+ */
+const awaitingSong = (): boolean => state.current === null && songOpening.pending;
 
 let capacity = 5;
 const desktop = window.matchMedia('(min-width: 800px)');
@@ -47,14 +53,15 @@ function currentTabText(): string {
 }
 
 export function renderTab(anchor?: number): void {
+  if (awaitingSong()) return;
   playButton.disabled = isImporting() || recorded.length === 0;
   state.passages = createPassages(recorded, state.current?.tempoBpm ?? FREE_PLAY_TEMPO_BPM, state.current?.phraseStarts, capacity, desktop.matches);
   if (anchor !== undefined) state.passageIndex = Math.max(0, state.passages.findIndex(indices => indices.includes(anchor)));
   if (tabText) tabText.textContent = currentTabText();
-  bends.hidden = state.current !== null && !recorded.some(note => !!note.bend);
   state.passageIndex = Math.max(0, Math.min(state.passageIndex, state.passages.length - 1));
-  // Keep the staff and its passage controls at a stable size: free play can add a bend at any time.
-  tab.classList.toggle('has-modifiers', state.current === null || recorded.some(note => !!note.bend));
+  const modifiers = staffHasModifiers(state.current ? recorded : null);
+  tab.classList.toggle('has-modifiers', modifiers);
+  bends.hidden = !modifiers;
   passageSelect.disabled = state.passages.length === 0;
   if (recorded.length === 0) {
     delete tab.dataset.notes;
@@ -189,6 +196,7 @@ export function updateProgress(): void {
 }
 
 export function renderLessonMeta(): void {
+  if (awaitingSong()) return;
   const songProgress = state.selectedEntry ? state.progress[state.selectedEntry.id] : undefined;
   must('#lesson-meta').textContent = state.current
     ? [...lessonDetails(state.selectedEntry?.version, recorded.length, state.passages.length), songProgress?.completed && 'Completed', songProgress && songProgress.bestCombo > 1 && `Best combo ×${songProgress.bestCombo}`].filter(Boolean).join(' · ')
@@ -213,6 +221,7 @@ let articleHtml = '';
 
 /** The text under the player (summary, tab, related songs): written by the same renderer the page is built with, only for a song of the songbook. */
 function renderSongArticle(): void {
+  if (awaitingSong()) return;
   const article = must('#song-article');
   article.hidden = !state.selectedEntry || !state.current;
   if (!state.selectedEntry || !state.current) return;

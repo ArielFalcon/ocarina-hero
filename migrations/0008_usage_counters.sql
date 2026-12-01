@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS suggestion_shown (
 ) WITHOUT ROWID;
 
 -- Suggestions clicked, and how far the page they opened went: each outcome column counts followed pages that reached
--- at least that outcome (opened < played < listened < practiced < completed). `day` is the day of the click.
+-- at least that outcome (opened < played < listened < practiced < completed); `opened` counts the clicks whose page
+-- loaded. `day` is the day of the click.
 CREATE TABLE IF NOT EXISTS suggestion_follows (
   day INTEGER NOT NULL,
   arm TEXT NOT NULL,
@@ -30,6 +31,7 @@ CREATE TABLE IF NOT EXISTS suggestion_follows (
   slot INTEGER NOT NULL,
   reason TEXT NOT NULL,
   clicked INTEGER NOT NULL,
+  opened INTEGER NOT NULL,
   played INTEGER NOT NULL,
   listened INTEGER NOT NULL,
   practiced INTEGER NOT NULL,

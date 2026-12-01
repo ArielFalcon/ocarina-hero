@@ -20,9 +20,6 @@ export const SUGGESTION_REASONS = ['franchise', 'artist', 'pair', 'category', 'c
 export type SuggestionReasonKind = typeof SUGGESTION_REASONS[number];
 /** Most slots a surface shows; it bounds what the server accepts. */
 export const MAX_SUGGESTION_SLOTS = 6;
-/** The outcome columns: each counts what reached at least that outcome, in the order of `VISIT_OUTCOMES`. */
-export const COUNTED_OUTCOMES = ['played', 'listened', 'practiced', 'completed'] as const satisfies readonly VisitOutcome[];
-type CountedOutcome = typeof COUNTED_OUTCOMES[number];
 
 /** Most rows of each counter one request may carry; they also bound the D1 rows a request writes. */
 export const MAX_BATCH_SHOWN = 4;
@@ -60,7 +57,8 @@ export interface PageHandoff {
 
 /** A surface seen on one page: the reason of each slot, in slot order. */
 export interface ShownCount { day: number; arm: ViewArm; surface: SuggestionSurface; reasons: SuggestionReasonKind[]; shown: number }
-export interface FollowCount extends FollowedSuggestion { clicked: number; played: number; listened: number; practiced: number; completed: number }
+/** A followed suggestion's clicks, and one column per outcome of `VISIT_OUTCOMES`: the followed pages that reached at least it. */
+export type FollowCount = FollowedSuggestion & { clicked: number } & Record<VisitOutcome, number>;
 export interface MoveCount { day: number; from: string; to: string; via: MoveVia; moves: number }
 export interface VisitCount { day: number; arm: ViewArm; visits: number; songViews: number; played: number; practiced: number; completed: number; followed: number; multiSong: number }
 export interface UsageReport { shown: ShownCount[]; follows: FollowCount[]; moves: MoveCount[]; visits: VisitCount[] }
@@ -138,7 +136,7 @@ export function createUsageLog({ now, arm }: { now(): number; arm(): ViewArm }):
   const follow = (suggestion: FollowedSuggestion): FollowCount => {
     const key = followKey(suggestion);
     let row = follows.get(key);
-    if (!row) follows.set(key, row = { ...suggestion, clicked: 0, played: 0, listened: 0, practiced: 0, completed: 0 });
+    if (!row) follows.set(key, row = { ...suggestion, clicked: 0, opened: 0, played: 0, listened: 0, practiced: 0, completed: 0 });
     return row;
   };
 
@@ -153,16 +151,15 @@ export function createUsageLog({ now, arm }: { now(): number; arm(): ViewArm }):
     arrived(handoff, song) {
       if (!song) return;
       if (handoff.from) moves.push({ day: Math.floor(now() / DAY_MS), from: handoff.from, to: song, via: handoff.via, moves: 1 });
-      if (handoff.via === 'suggestion' && handoff.suggestion?.to === song) followedBy = handoff.suggestion;
+      if (handoff.via !== 'suggestion' || handoff.suggestion?.to !== song) return;
+      followedBy = handoff.suggestion;
+      follow(followedBy).opened++;
     },
     reached(song, outcome) {
       const index = VISIT_OUTCOMES.indexOf(outcome);
       if (!followedBy || song !== followedBy.to || index <= reachedIndex) return;
       const row = follow(followedBy);
-      for (const counted of COUNTED_OUTCOMES) {
-        const at = VISIT_OUTCOMES.indexOf(counted);
-        if (at > reachedIndex && at <= index) row[counted as CountedOutcome]++;
-      }
+      for (const counted of VISIT_OUTCOMES.slice(reachedIndex + 1, index + 1)) row[counted]++;
       reachedIndex = index;
     },
     songViewed() { songViews++; },

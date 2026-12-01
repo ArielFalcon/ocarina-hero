@@ -22,7 +22,7 @@ function log(start = START) {
 }
 
 const PICK: FollowedSuggestion = { day: DAY, arm: 'ranked', from: 'megalovania', to: 'take-on-me', surface: 'up-next', slot: 2, reason: 'pair' };
-const follow = (overrides: Partial<UsageReport['follows'][number]> = {}) => ({ ...PICK, clicked: 0, played: 0, listened: 0, practiced: 0, completed: 0, ...overrides });
+const follow = (overrides: Partial<UsageReport['follows'][number]> = {}) => ({ ...PICK, clicked: 0, opened: 0, played: 0, listened: 0, practiced: 0, completed: 0, ...overrides });
 const handoff = (overrides: Partial<PageHandoff> = {}): PageHandoff => ({ to: 'song:take-on-me', from: 'megalovania', via: 'suggestion', at: START, suggestion: PICK, ...overrides });
 
 test('a suggestion surface counts once per page, once seen, with the slots it shows when the page first reports it', () => {
@@ -53,6 +53,8 @@ test('a click adds to its suggestion; clicks of one suggestion share one row', (
 test('a page opened by a suggestion adds the outcomes it reaches to that suggestion, each once, at least that far', () => {
   const { usage } = log();
   usage.arrived(handoff(), 'take-on-me');
+  assert.deepEqual(usage.take().follows, [follow({ opened: 1 })], 'the followed page opened, even if nothing is played on it');
+  usage.reached('take-on-me', 'opened');
   usage.reached('take-on-me', 'played');
   assert.deepEqual(usage.take().follows, [follow({ played: 1 })]);
   usage.reached('take-on-me', 'practiced');
@@ -156,10 +158,10 @@ test('counters add up across requests, in one D1 batch per request, keeping only
   const { db, sql, batches } = database();
   assert.equal((await post(db, { views: [view(1)], shown: [SHOWN], follows: [follow({ clicked: 1 })], moves: [MOVE] })).status, 204);
   assert.equal(batches(), 1, 'the views and every counter of a request are one D1 call');
-  assert.equal((await post(db, { views: [], shown: [SHOWN], follows: [follow({ played: 1, listened: 1 }), follow({ to: 'removed-song', clicked: 1 })], moves: [MOVE, { ...MOVE, from: 'removed-song' }] })).status, 204,
+  assert.equal((await post(db, { views: [], shown: [SHOWN], follows: [follow({ opened: 1, played: 1, listened: 1 }), follow({ to: 'removed-song', clicked: 1 })], moves: [MOVE, { ...MOVE, from: 'removed-song' }] })).status, 204,
     'a page with counters and no view time to report still sends them; songs a newer catalogue dropped are skipped, not refused');
   assert.deepEqual(all(sql, 'suggestion_shown'), [{ day: DAY, arm: 'ranked', surface: 'up-next', reasons: '["franchise","pair","popular"]', shown: 2 }]);
-  assert.deepEqual(all(sql, 'suggestion_follows'), [{ day: DAY, arm: 'ranked', from_song: 'megalovania', to_song: 'take-on-me', surface: 'up-next', slot: 2, reason: 'pair', clicked: 1, played: 1, listened: 1, practiced: 0, completed: 0 }]);
+  assert.deepEqual(all(sql, 'suggestion_follows'), [{ day: DAY, arm: 'ranked', from_song: 'megalovania', to_song: 'take-on-me', surface: 'up-next', slot: 2, reason: 'pair', clicked: 1, opened: 1, played: 1, listened: 1, practiced: 0, completed: 0 }]);
   assert.deepEqual(all(sql, 'song_moves'), [{ day: DAY, from_song: 'megalovania', to_song: 'take-on-me', via: 'suggestion', moves: 2 }]);
 });
 

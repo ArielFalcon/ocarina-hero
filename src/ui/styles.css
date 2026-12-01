@@ -487,8 +487,8 @@ progress::-moz-progress-bar { background: transparent; }
 .song-article h2 { font-size: 21px; margin: 0 0 8px; }
 .song-article :is(h2, .song-cards-more):not(:first-child) { margin-top: 20px; }
 .song-article p { margin: 0 0 8px; }
-/* The guide stays open above the folded tab: a readable measure, the facts as a two-column list, the tip set off by a seam. */
-.song-guide { max-width: 72ch; margin-bottom: 16px; line-height: 1.45; }
+/* The guide and the tab stay open: a readable measure, the facts as a two-column list, the tip set off by a seam. */
+.song-guide, .song-tab { max-width: 72ch; margin-bottom: 16px; line-height: 1.45; }
 .song-intro { color: var(--text); }
 .song-guide-text { color: var(--muted); }
 .song-guide-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 12px 0; }

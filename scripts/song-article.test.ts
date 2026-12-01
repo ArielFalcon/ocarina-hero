@@ -26,7 +26,7 @@ test('the article links the related songs and the songbook under the deployment 
   assert.ok(html.includes('<a class="song-card" href="/sub/song/zeldas-lullaby/" data-song-link="zeldas-lullaby" data-astro-prefetch><span class="song-card-title">Zelda’s &lt;Lullaby&gt;</span>'));
   assert.ok(html.includes('More The Legend of &lt;Zelda&gt; songs'));
   assert.ok(html.includes('<a href="/sub/" data-view-link="catalog">'));
-  assert.doesNotMatch(songArticleHtml(article, [], '/'), /<ul|More /);
+  assert.doesNotMatch(songArticleHtml(article, [], '/'), /<ul|More The Legend/);
 });
 
 test('a bundled song page feeds the article with its opening arrangement and never lists itself', () => {
@@ -40,10 +40,13 @@ test('a bundled song page feeds the article with its opening arrangement and nev
   assert.ok(!others.some(link => link.id === page.id) && others.every(link => html.includes(`href="/song/${link.id}/"`)));
 });
 
-test('the article folds under one closed disclosure, and related songs past the first cards fold under "Show N more"', () => {
+test('the tab stays open under a keyword heading; related songs fold under one closed disclosure, past the first cards under "Show N more"', () => {
   const links = Array.from({ length: RELATED_SHOWN + 2 }, (_, index) => ({ id: `song-${index}`, title: `Song ${index}`, meta: 'Zelda' }));
   const html = songArticleHtml(article, links, '/');
-  assert.match(html, /^<details class="song-about"><summary>/);
+  const [opened, disclosed] = html.split('<details class="song-about">');
+  assert.ok(opened!.startsWith('<section class="song-tab"><h2 class="stitched-label">Song of &quot;Storms&quot; &amp; Rain ocarina tab</h2>'));
+  assert.ok(opened!.includes('id="tab-text"') && !disclosed!.includes('id="tab-text"'));
+  assert.ok(!opened!.includes('data-song-link'), 'related songs are folded, not open');
   assert.doesNotMatch(html, /<details[^>]* open/);
   const [shown, folded] = html.split('<details class="song-cards-more"><summary>Show 2 more</summary>');
   assert.ok(folded !== undefined);
@@ -58,12 +61,12 @@ test('songs players may also like come first as cards, and the hint counts every
   const [before, after] = html.split('<h2 class="stitched-label">You may also like</h2>');
   assert.ok(after !== undefined && !before!.includes('data-song-link'));
   assert.ok(after.indexOf('data-song-link="tapion"') < after.indexOf('More The Legend of &lt;Zelda&gt; songs'));
-  assert.ok(html.includes('<span class="song-about-title">Button tab</span><span class="song-about-hint">and 2 related songs</span>'));
+  assert.ok(html.includes('<span class="song-about-title">More songs</span><span class="song-about-hint">2 related songs</span>'));
   assert.doesNotMatch(songArticleHtml(article, related, '/'), /You may also like/);
   assert.equal(songCardsHtml(alsoLike, '/sub/'), '<ul class="song-cards"><li><a class="song-card" href="/sub/song/tapion/" data-song-link="tapion" data-astro-prefetch><span class="song-card-title">Tapion’s Theme</span><span class="song-card-meta">Dragon Ball Z</span></a></li></ul>');
 });
 
-test('the guide and the curated intro stay open above the folded tab, escaped', () => {
+test('the guide and the curated intro stay open first, escaped', () => {
   const guide = songGuide({ notes: [{ pitch: 'A4', startBeat: 0, durationBeats: 1 }, { pitch: 'B4', bend: 1, startBeat: 1, durationBeats: 1 }], tempoBpm: 60, passages: [[0, 1]] });
   const html = songArticleHtml({ ...article, id: 'catalogue-megalovania', guide }, related, '/');
   const [open, folded] = html.split('<details class="song-about">');
@@ -73,4 +76,5 @@ test('the guide and the curated intro stay open above the folded tab, escaped', 
   assert.ok(!folded.includes('song-guide'));
   assert.match(songArticleHtml({ ...article, id: 'catalogue-megalovania' }, [], '/'), /^<section class="song-guide"><h2 class="stitched-label">About Song of &quot;Storms&quot; &amp; Rain<\/h2><p class="song-intro">/);
   assert.doesNotMatch(songArticleHtml({ ...article, id: 'no-intro' }, [], '/'), /song-guide/);
+  assert.ok(open!.indexOf('song-guide') < open!.indexOf('song-tab'), 'the guide comes before the tab');
 });

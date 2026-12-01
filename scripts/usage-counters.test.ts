@@ -8,7 +8,7 @@ import {
 import { DAY_MS, type ViewReport } from '../src/core/view-time';
 import { resetSongIds, type Database, type Statement } from '../src/server/popularity';
 import { USAGE_RETENTION_DAYS } from '../src/server/usage-counters';
-import { handlePost } from '../src/server/view-time';
+import { handlePost, MAX_BATCH_VIEWS } from '../src/server/view-time';
 import { createVisit, VISIT_STORAGE } from '../src/ui/session-history';
 
 const DAY = 20_000;
@@ -89,10 +89,10 @@ const view = (index: number): ViewReport => ({ view: `11111111-2222-4333-8444-${
 const empty: UsageReport = { shown: [], follows: [], moves: [], visits: [] };
 
 test('a page sends one request with all its counters, split only past the batch caps', () => {
-  assert.deepEqual(beaconBodies([], empty), [], 'nothing to send is no request');
-  assert.deepEqual(beaconBodies([view(1)], { ...empty, follows: [follow({ clicked: 1 })] }), [{ views: [view(1)], follows: [follow({ clicked: 1 })] }]);
+  assert.deepEqual(beaconBodies([], empty, MAX_BATCH_VIEWS), [], 'nothing to send is no request');
+  assert.deepEqual(beaconBodies([view(1)], { ...empty, follows: [follow({ clicked: 1 })] }, MAX_BATCH_VIEWS), [{ views: [view(1)], follows: [follow({ clicked: 1 })] }]);
   const shown = Array.from({ length: MAX_BATCH_SHOWN + 1 }, () => ({ day: DAY, arm: 'ranked' as const, surface: 'up-next' as const, reasons: ['pair' as const], shown: 1 }));
-  const bodies = beaconBodies([], { ...empty, shown, follows: [follow({ clicked: 1 })] });
+  const bodies = beaconBodies([], { ...empty, shown, follows: [follow({ clicked: 1 })] }, MAX_BATCH_VIEWS);
   assert.deepEqual(bodies.map(body => [body.views.length, body.shown?.length, body.follows?.length]), [[0, MAX_BATCH_SHOWN, 1], [0, 1, undefined]]);
   assert.ok(MAX_BATCH_FOLLOWS >= 2);
 });

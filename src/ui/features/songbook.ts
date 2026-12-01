@@ -63,7 +63,6 @@ function reloadPopular(): Promise<void> {
 }
 
 export const miniPlayer = new MiniPlayer(must('#mini-player'), engine, trackLoader, {
-  // The quick player belongs to the Songbook and Popular lists: opening its song is a move chosen there.
   open: entry => { navigatingTo(entry.id, 'songbook'); openSong(entry); },
   changed: (id, playing) => { catalogue.setNowPlaying(id, playing); songPlaying('preview', id, playing); },
 });

@@ -188,7 +188,7 @@ export function createUsageLog({ now, arm }: { now(): number; arm(): ViewArm }):
 }
 
 /** The requests that carry these views and counters: one, unless a list is longer than its cap; none when there is nothing. */
-export function beaconBodies(views: readonly ViewReport[], usage: UsageReport, maxViews = 20): BeaconBody[] {
+export function beaconBodies(views: readonly ViewReport[], usage: UsageReport, maxViews: number): BeaconBody[] {
   const caps = { shown: MAX_BATCH_SHOWN, follows: MAX_BATCH_FOLLOWS, moves: MAX_BATCH_MOVES, visits: MAX_BATCH_VISITS } as const;
   const keys = Object.keys(caps) as (keyof typeof caps)[];
   const count = Math.max(Math.ceil(views.length / maxViews), ...keys.map(key => Math.ceil(usage[key].length / caps[key])));

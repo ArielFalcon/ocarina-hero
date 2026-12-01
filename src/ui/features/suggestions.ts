@@ -73,7 +73,6 @@ export function offerNextStep(after: 'listen' | 'practice'): void {
   nextSongButton.hidden = !upcoming;
   nextPick = upcoming ? { surface: ranked ? 'next' : 'next-tier', slot: 1, reason: pick?.reason.kind ?? 'tier', song: upcoming.id } : null;
   if (nextPick) {
-    // The button shows in the end-of-song panel, in front of the player: shown is seen.
     suggestionsShowing(nextPick.surface, [nextPick.reason]);
     suggestionsSeen(nextPick.surface);
   }
@@ -132,7 +131,7 @@ function refreshUpNext(): void {
 
 for (const type of ['pointerover', 'touchstart', 'focusin'] as const) upNext.addEventListener(type, () => { upNextHeld = true; }, { passive: true });
 
-// The strip counts as seen once half of it is on screen; a hidden strip never intersects.
+/** The strip is seen once half of it is on screen. */
 if ('IntersectionObserver' in window) {
   new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) suggestionsSeen('up-next'); }, { threshold: 0.5 }).observe(upNext);
 } else suggestionsSeen('up-next');

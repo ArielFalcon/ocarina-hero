@@ -43,6 +43,7 @@ export const SCENES_BY_UNIVERSE: Readonly<Record<string, SceneLoader>> = {
   'The Legend of Zelda': () => import('./universes/zelda'),
   'The Lord of the Rings': () => import('./universes/lord-of-the-rings'),
   'The Simpsons': () => import('./universes/simpsons'),
+  'Titanic': () => import('./universes/titanic'),
   'Undertale': () => import('./universes/undertale'),
   'Wii': () => import('./universes/wii'),
 };

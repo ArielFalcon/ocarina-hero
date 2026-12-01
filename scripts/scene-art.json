@@ -294,5 +294,10 @@
   {"universe": "spider-man", "height": 216, "frames": ["pigeon"]},
   {"universe": "spider-man", "height": 88, "frames": ["taxi"]},
   {"universe": "spider-man", "height": 80, "frames": ["hydrant"]},
-  {"universe": "spider-man", "height": 72, "frames": ["pizza"]}
+  {"universe": "spider-man", "height": 72, "frames": ["pizza"]},
+  {"universe": "titanic", "height": 216, "frames": ["traveller-a", "traveller-b"]},
+  {"universe": "titanic", "height": 216, "frames": ["sailor"]},
+  {"universe": "titanic", "height": 96, "frames": ["liner"]},
+  {"universe": "titanic", "height": 72, "frames": ["lifebuoy"]},
+  {"universe": "titanic", "height": 72, "frames": ["heart"]}
 ]

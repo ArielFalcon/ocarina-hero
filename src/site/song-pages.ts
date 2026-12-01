@@ -2,7 +2,7 @@ import type { DifficultyLevel } from '../core/difficulty';
 import type { DemoTrack } from '../core/demo';
 import { toTabText } from '../core/tab';
 import { createPassages, lessonDetails } from '../ui/lesson';
-import { popularPath, songDocumentTitle, songPath } from '../ui/route';
+import { popularPath, qualifiedSongName, songDocumentTitle, songPath } from '../ui/route';
 import { GENERIC_UNIVERSES } from '../core/suggestions';
 import { songSuggestions, suggestionLink } from '../ui/song-affinity';
 import { openingNotes, songMeta, songTitleQualifier, type SongbookEntry } from '../ui/songbook';
@@ -148,10 +148,28 @@ export function robotsTxt(siteUrl: string): string {
   return `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`;
 }
 
+/** Characters a search result shows of a page description. */
+export const DESCRIPTION_LIMIT = 155;
+
+/** How to play the song, answered with the first buttons of its tab, cut between notes to fit DESCRIPTION_LIMIT. */
+function songDescription(song: SongPage): string {
+  const notes = song.tab.split(', ');
+  const close = ' Listen and practice free.';
+  const name = qualifiedSongName(song.title, song.qualifier);
+  for (const lead of [`How to play ${name} on the ocarina in Ocarina of Time and the remake: `, `${name} on the ocarina in Ocarina of Time: `]) {
+    if (lead.length + notes.join(', ').length + 1 + close.length <= DESCRIPTION_LIMIT) return `${lead}${notes.join(', ')}.${close}`;
+    for (let count = notes.length - 1; count > 0; count--) {
+      const text = `${lead}${notes.slice(0, count).join(', ')}…${close}`;
+      if (text.length <= DESCRIPTION_LIMIT) return text;
+    }
+  }
+  return `${name} on the ocarina in Ocarina of Time.${close}`;
+}
+
 /** What a song page tells search engines and link previews: title, description, canonical address and structured data; `modified` is the day (YYYY-MM-DD) its notes last changed, when known. */
 export function songHead(song: SongPage, siteUrl: string, modified?: string): PageHead {
   const title = songDocumentTitle(song.title, song.qualifier);
-  const description = `How to play ${song.title} (${song.meta}) on the Zelda ocarina: button tabs and notes for the ocarina of Ocarina of Time. Listen, then practice one passage at a time. Free, in your browser.`;
+  const description = songDescription(song);
   const url = songUrl(siteUrl, song.id);
   return {
     title, description, url, shareTitle: title,

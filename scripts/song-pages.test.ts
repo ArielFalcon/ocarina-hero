@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
-import { songDocumentTitle } from '../src/ui/route';
+import { qualifiedSongName, songDocumentTitle, TITLE_LIMIT } from '../src/ui/route';
 import { createSongbookEntries, songTitleQualifier } from '../src/ui/songbook';
 import { homeHead, jsonLd, PUBLISHER_PROFILES } from '../src/site/site';
 import { buildHubs, hubHead } from '../src/site/hubs';
 import { popularHead } from '../src/site/popular';
 import { ABOUT_PAGE, infoHead } from '../src/site/info-pages';
-import { homeDirectoryHtml, llmsTxt, relatedSongs, robotsTxt, sitemapXml, songGroups, songHead, songPageLinks, songPageOf } from '../src/site/song-pages';
+import { DESCRIPTION_LIMIT, homeDirectoryHtml, llmsTxt, relatedSongs, robotsTxt, sitemapXml, songGroups, songHead, songPageLinks, songPageOf } from '../src/site/song-pages';
 import { GAME_SONG_IDS } from '../src/ui/featured';
 
 const SITE = 'https://ocarinahero.app/';
@@ -17,11 +17,10 @@ const graphItem = (data: unknown, type: string) => (data as { '@graph': { '@type
 
 test('a song page carries its own title, description, canonical address and share preview', () => {
   const head = songHead(song, SITE);
-  assert.equal(head.title, 'Song of "Storms" & Rain (Ocarina of Time) | Ocarina of Time Button Tabs');
+  assert.equal(head.title, 'Song of "Storms" & Rain: Ocarina of Time Tabs & Notes');
   assert.equal(head.shareTitle, head.title);
   assert.equal(head.url, 'https://ocarinahero.app/song/song-of-storms/');
-  assert.ok(head.description.startsWith('How to play Song of "Storms" & Rain (Zelda · Ocarina of Time) on the Zelda ocarina'));
-  assert.ok(head.description.includes('tabs and notes'));
+  assert.equal(head.description, 'How to play Song of "Storms" & Rain on the ocarina in Ocarina of Time and the remake: L R X | L + D-pad up. Listen and practice free.');
 });
 
 test('the page of a bundled song carries the tab the lesson opens with', () => {
@@ -79,7 +78,7 @@ test('a dated version never nests brackets: a bare medium gives way to the unive
 
 test('an undated version stays the page title qualifier as written', () => {
   const songOfTime = createSongbookEntries(DEMOS).find(song => song.id === 'catalogue-oot-song-of-time')!;
-  assert.equal(songDocumentTitle(songOfTime.title, songTitleQualifier(songOfTime)), 'Song of Time (Ocarina of Time) | Ocarina of Time Button Tabs');
+  assert.equal(songDocumentTitle(songOfTime.title, songTitleQualifier(songOfTime)), 'Song of Time: Ocarina of Time Tabs & Notes');
 });
 
 test('every bundled song id is safe as a directory and URL segment', () => {
@@ -185,4 +184,33 @@ test('the home counts its songs in whole hundreds, so the copy never overstates 
   assert.match(homeHead(SITE, 400).description, /^Play over 300 songs /, 'exactly 400 is not over 400');
   assert.match(homeHead(SITE, 401).description, /^Play over 400 songs /);
   assert.ok(graphItem(homeHead(SITE, 344).structuredData, 'WebApplication').featureList.includes('Over 300 game, anime, film, pop and classic melodies'));
+});
+
+test('a song title reads as people search: the song, its qualifier, then the Ocarina of Time keywords, shortened to fit', () => {
+  assert.equal(songDocumentTitle('Megalovania', 'Undertale'), 'Megalovania (Undertale): Ocarina of Time Tabs & Notes');
+  assert.equal(songDocumentTitle('Song of Time', 'Ocarina of Time'), 'Song of Time: Ocarina of Time Tabs & Notes', 'a qualifier the keywords already say is left out');
+  assert.equal(songDocumentTitle('Never Gonna Give You Up', 'Rick Astley'), 'Never Gonna Give You Up (Rick Astley): Ocarina of Time Tabs');
+  assert.equal(songDocumentTitle('Rudolph the Red-Nosed Reindeer', 'Gene Autry'), 'Rudolph the Red-Nosed Reindeer (Gene Autry) Ocarina Tabs');
+  const long = songDocumentTitle('A Very Long Song Title That Cannot Fit At All', 'Some Long Qualifier');
+  assert.equal(long, 'A Very Long Song Title That Cannot Fit At All (Some Long Qualifier): Ocarina of Time Tabs', 'too long for every form keeps the full keywords');
+  const pages = createSongbookEntries(DEMOS).map(songPageOf);
+  const titles = pages.map(page => songHead(page, SITE).title);
+  assert.deepEqual(titles.filter(title => / \| |Ocarina Hero/.test(title)), [], 'no brand suffix');
+  const over = titles.filter(title => title.length > TITLE_LIMIT);
+  assert.ok(over.every(title => title.endsWith(': Ocarina of Time Tabs')), over.join('\n'));
+});
+
+test('a song description answers with the first buttons of its tab and fits a search result', () => {
+  const pages = createSongbookEntries(DEMOS).map(songPageOf);
+  for (const page of pages) {
+    const { description } = songHead(page, SITE);
+    assert.ok(description.length <= DESCRIPTION_LIMIT, `${page.id}: ${description.length}`);
+    const name = qualifiedSongName(page.title, page.qualifier);
+    assert.ok(description.startsWith(`How to play ${name} on the ocarina`) || description.startsWith(`${name} on the ocarina`), page.id);
+  }
+  const megalovania = pages.find(page => page.id === 'catalogue-megalovania')!;
+  const { description } = songHead(megalovania, SITE);
+  const shown = description.slice(description.indexOf(': ') + 2, description.indexOf('…'));
+  assert.ok(megalovania.tab.startsWith(shown), 'the buttons shown are the start of the tab, cut between notes');
+  assert.ok(description.endsWith('… Listen and practice free.'));
 });

@@ -49,7 +49,21 @@ export function shareUrl(pageUrl: string, base: string, songId: string): string 
   return new URL(songPath(base, songId), pageUrl).href;
 }
 
-/** Document title of a song lesson, shared by the app and its prerendered page; `qualifier` tells apart songs that share a title. */
+/** A song's name as titles and descriptions say it: with its qualifier, unless the qualifier only repeats "Ocarina of Time". */
+export function qualifiedSongName(title: string, qualifier: string): string {
+  return 'Ocarina of Time'.toLowerCase().includes(qualifier.toLowerCase()) ? title : `${title} (${qualifier})`;
+}
+
+/** Characters a search result shows of a page title. */
+export const TITLE_LIMIT = 60;
+
+/**
+ * Document title of a song lesson, shared by the app and its prerendered page. It reads as people search for a song (its name,
+ * then "Ocarina of Time", "tabs", "notes") and drops words until it fits TITLE_LIMIT; `qualifier` tells apart songs that share
+ * a title and is left out when the keywords already say it.
+ */
 export function songDocumentTitle(title: string, qualifier: string): string {
-  return `${title} (${qualifier}) | Ocarina of Time Button Tabs`;
+  const named = qualifiedSongName(title, qualifier);
+  const forms = [`${named}: Ocarina of Time Tabs & Notes`, `${named}: Ocarina of Time Tabs`, `${named} Ocarina Tabs`];
+  return forms.find(form => form.length <= TITLE_LIMIT) ?? forms[1]!;
 }

@@ -253,6 +253,7 @@ group('Naruto', ['Anime'], 'konohaLeaf', [
 group('Neon Genesis Evangelion', ['Anime'], 'unit', [['catalogue-evangelion', 'A Cruel Angel’s Thesis', { aliases: ['Evangelion'] }]]);
 group('Elfen Lied', ['Anime'], 'lily', [['catalogue-lilium', 'Lilium']]);
 group('Death Note', ['Anime'], 'notebook', [['catalogue-l-theme', 'L’s Theme']]);
+group('Fairy Tail', ['Anime'], 'anime', [['catalogue-fairy-tail-main-theme', 'Main Theme', { aliases: ['FAIRY TAIL メインテーマ', 'Yasuharu Takanashi'] }]]);
 group('Sailor Moon', ['Anime'], 'moon', [['catalogue-moonlight', 'Moonlight Densetsu']]);
 group('Dragon Ball Z', ['Anime'], 'dragonball', [['catalogue-tapion', 'Tapion’s Theme']]);
 group('Attack on Titan', ['Anime'], 'wingsOfFreedom', [['catalogue-shinzou', 'Shinzou wo Sasageyo!']]);
@@ -302,6 +303,7 @@ group('Star Wars', ['Film'], 'empire', [
   ['catalogue-duel-of-the-fates-brass', 'Duel of the Fates', { version: 'The Phantom Menace', aliases: ['John Williams', 'Episode I', 'Star Wars Episode I: The Phantom Menace'] }],
 ]);
 group('Pirates of the Caribbean', ['Film'], 'pirate', [['catalogue-pirate', 'He’s a Pirate', { aliases: ['Hans Zimmer', 'Klaus Badelt'] }]]);
+group('Wallace & Gromit', ['Film'], 'film', [['catalogue-wallace-gromit-main-theme', 'Main Theme', { version: 'A Grand Day Out', aliases: ['Julian Nott', 'Wallace and Gromit'] }]]);
 group('Harry Potter', ['Film'], 'wizard', [['catalogue-hedwig', 'Hedwig’s Theme', { aliases: ['John Williams'] }]]);
 group('The Lord of the Rings', ['Film'], 'film', [
   ['catalogue-concerning-hobbits', 'Concerning Hobbits', { aliases: ['Howard Shore'] }],
@@ -475,6 +477,15 @@ group('Pop', ['Pop'], 'microphone', [
   ['catalogue-end-of-beginning', 'End of Beginning', { artist: 'Djo', aliases: ['Joe Keery'] }],
   ['catalogue-wildflower', 'Wildflower', { artist: 'Billie Eilish' }],
   ['catalogue-boston-chorus', 'Boston', { artist: 'Stella Lefty', aliases: ['Long Way Home', 'Is This Heaven?', 'Stick Season', 'Noah Kahan'] }],
+  ['catalogue-thunderstruck-riff', 'Thunderstruck', { artist: 'AC/DC', aliases: ['The Razors Edge', 'Angus Young', 'ACDC'] }],
+  ['catalogue-smoke-on-the-water-riff', 'Smoke on the Water', { artist: 'Deep Purple', aliases: ['Machine Head', 'Ritchie Blackmore'] }],
+  ['catalogue-u-cant-touch-this-bass-riff', 'U Can’t Touch This', { artist: 'MC Hammer', aliases: ['Can’t Touch This', 'Hammer Time', 'Super Freak', 'Rick James'] }],
+  ['catalogue-welcome-to-the-black-parade-piano-intro', 'Welcome to the Black Parade', { artist: 'My Chemical Romance', aliases: ['The Black Parade', 'MCR'] }],
+  ['catalogue-wonderwall-chorus', 'Wonderwall', { artist: 'Oasis', aliases: ['(What’s the Story) Morning Glory?', 'Noel Gallagher'] }],
+  ['catalogue-no-surprises-intro', 'No Surprises', { artist: 'Radiohead', aliases: ['OK Computer', 'Thom Yorke'] }],
+  ['catalogue-avril-14th-piano', 'Avril 14th', { artist: 'Aphex Twin', aliases: ['Drukqs', 'Richard D. James'] }],
+  ['catalogue-lamour-toujours-chorus', 'L’Amour Toujours', { artist: 'Gigi D’Agostino', aliases: ['I’ll Fly With You'] }],
+  ['catalogue-mask-off-flute', 'Mask Off', { artist: 'Future', aliases: ['Prison Song', 'Tommy Butler', 'Metro Boomin'] }],
   ['catalogue-see-you-again', 'See You Again', { artist: 'Wiz Khalifa & Charlie Puth', aliases: ['Furious 7', 'Fast & Furious', 'Paul Walker tribute'] }],
   ['catalogue-im-good-blue', 'I’m Good (Blue)', { artist: 'David Guetta & Bebe Rexha', aliases: ['Im Good', 'Blue (Da Ba Dee)', 'Eiffel 65'] }],
   ['catalogue-senorita', 'Señorita', { artist: 'Shawn Mendes & Camila Cabello' }],
@@ -547,6 +558,8 @@ group('Classics', ['Classics'], 'lyre', [
   ['catalogue-carol-of-the-bells', 'Carol of the Bells', { collections: ['christmas'], artist: 'Mykola Leontovych', aliases: ['Shchedryk', 'Peter J. Wilhousky', 'Christmas carol', 'Christmas'], icon: 'star' }],
   ['catalogue-sugar-plum-fairy', 'Dance of the Sugar Plum Fairy', { collections: ['christmas'], artist: 'Pyotr Ilyich Tchaikovsky', version: 'The Nutcracker, Op. 71', aliases: ['Tchaikovsky', 'Sugar Plum Fairy', 'Nutcracker', 'Danse de la Fée Dragée', 'Dance of the Candy Fairy', 'Christmas'], icon: 'star' }],
   ['catalogue-rudolph-the-red-nosed-reindeer', 'Rudolph the Red-Nosed Reindeer', { collections: ['christmas'], artist: 'Gene Autry', aliases: ['Johnny Marks', 'Rudolph', 'Christmas'], icon: 'star' }],
+  ['catalogue-toreador-song-refrain', 'Toreador Song', { version: 'Carmen', artist: 'Georges Bizet', aliases: ['Votre toast, je peux vous le rendre', 'Toreador March', 'Escamillo', 'Five Nights at Freddy’s', 'FNAF'] }],
+  ['catalogue-hot-cross-buns', 'Hot Cross Buns', { artist: 'Traditional', aliases: ['One a Penny, Two a Penny', 'Nursery rhyme'] }],
 ]);
 
 /** Notes of the arrangement a lesson opens with: bends on, ornaments kept. */

@@ -3980,5 +3980,161 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "level": "easy"
     },
     "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-fairy-tail-main-theme",
+    "title": "Fairy Tail Main Theme",
+    "subtitle": "The Fairy Tail main theme riff as one complete 16-beat statement: D E D C A G A C D C | D E D C A G A C F E | D E D C A G A C D C | F E D E D C A C D C F E (D minor, 110 BPM, 42 notes), the line that the piano and the tab repeat unchanged",
+    "tempoBpm": 110.00011000011,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 8.65,
+      "level": "expert"
+    },
+    "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-toreador-song-refrain",
+    "title": "Toreador Song",
+    "subtitle": "Refrain of the Toreador Song (Escamillo's aria from Bizet's Carmen, the Toreador March tune): C D C A A Bb A G A Bb A | Bb G C A F D G C | G D C Bb Bb A G A Bb A | E A A G# B and the held E, 35 notes, two 8-bar halves up to the held note",
+    "tempoBpm": 128,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 5.18,
+      "level": "medium"
+    },
+    "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-thunderstruck-riff",
+    "title": "Thunderstruck",
+    "subtitle": "Opening guitar riff of Thunderstruck: the low B3 pedal alternating with a rising upper note in sixteenths, two bars on D#4 and F#4 (B major arpeggio) and two bars on E4 and G4, one complete four-bar cycle with its B3 pickup, as the guitar plays it alone at the start of the song (B, about 133 BPM)",
+    "tempoBpm": 129.00174152351056,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 18.03,
+      "level": "expert"
+    },
+    "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-smoke-on-the-water-riff",
+    "title": "Smoke on the Water",
+    "subtitle": "Main riff of Smoke on the Water: G A# C, G A# C# C, G A# C A# G (G minor, three statements, the last ending on a held G) as the guitar plays it alone at the start of the song, the upper line of the parallel-fourth dyads",
+    "tempoBpm": 114.00125401379415,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 3.34,
+      "level": "easy"
+    },
+    "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-u-cant-touch-this-bass-riff",
+    "title": "U Can't Touch This",
+    "subtitle": "Bass riff of U Can't Touch This (the Super Freak bass line): D3 C3 B2 A2, a rest, then E2 G2 B2 A2, one two-bar statement in eighths (A minor, 133 BPM), the bass voice without the horn stabs",
+    "tempoBpm": 133.00024161710562,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 3.19,
+      "level": "easy"
+    },
+    "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-welcome-to-the-black-parade-piano-intro",
+    "title": "Welcome to the Black Parade",
+    "subtitle": "Opening piano melody of Welcome to the Black Parade (G major, about 75 BPM): G5 F#5 B5 E5 D5 G5 C5 B4 E5 A4 D5, eleven single notes over four bars, as the piano plays them alone before the band enters",
+    "tempoBpm": 75,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 1.82,
+      "level": "easy"
+    },
+    "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-wonderwall-chorus",
+    "title": "Wonderwall",
+    "subtitle": "The complete chorus of Wonderwall: the pickup into Because maybe, the repeated F-sharp and A line of you're gonna be the one that saves me, then And after all you're my wonderwall to the closing held A (F-sharp minor, 87 BPM)",
+    "tempoBpm": 87.00002175000543,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 3.62,
+      "level": "medium"
+    },
+    "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-no-surprises-intro",
+    "title": "No Surprises",
+    "subtitle": "The glockenspiel intro of No Surprises: the A C F C eighth-note figure three times, then the B-flat C-sharp F G turn, the whole two-bar cycle played twice (four bars, F major, about 74 BPM)",
+    "tempoBpm": 72.00002880001152,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 4.1,
+      "level": "medium"
+    },
+    "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-avril-14th-piano",
+    "title": "Avril 14th",
+    "subtitle": "The piano melody of Avril 14th: C F A-flat, A-flat, F, F then the D-flat turn E-flat C-sharp C A-flat, played twice, the complete 16-beat melody of the opening (F minor, 80 BPM)",
+    "tempoBpm": 80,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 3.79,
+      "level": "medium"
+    },
+    "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-lamour-toujours-chorus",
+    "title": "L'Amour Toujours",
+    "subtitle": "The synth chorus hook of L'Amour Toujours (I'll Fly With You): F-sharp repeated up to the D, the C-sharp line, then the repeated B and A line, the whole eight-bar chorus melody (D major, 138.5 BPM)",
+    "tempoBpm": 138.50031855073266,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 3.94,
+      "level": "medium"
+    },
+    "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-mask-off-flute",
+    "title": "Mask Off",
+    "subtitle": "The flute riff of Mask Off: D F G A F G, A G F E D E D C A D, played twice (D minor, 150 BPM)",
+    "tempoBpm": 150,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 6.23,
+      "level": "hard"
+    },
+    "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-hot-cross-buns",
+    "title": "Hot Cross Buns",
+    "subtitle": "The complete tune as taught to beginners: the two E-D-C calls, the eight-eighth-note 'one a penny, two a penny' line and the closing E-D-C (score bars 1-4)",
+    "tempoBpm": 130.00013000013,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 4.41,
+      "level": "medium"
+    },
+    "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-wallace-gromit-main-theme",
+    "title": "Wallace & Gromit Main Theme",
+    "subtitle": "The theme's complete eight-bar period: antecedent C A# A | C A# A C G | D C D E D C A# | A (held), consequent C A# A | C A# A C G | D C D E D E F, 31 notes of the trombone melody line of the bitmidi sequence (bars 1-8, beats 0-28.25)",
+    "tempoBpm": 109.99990833340972,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 3.56,
+      "level": "medium"
+    },
+    "added": "2026-12-01"
   }
 ];

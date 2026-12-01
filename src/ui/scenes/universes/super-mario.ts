@@ -5,7 +5,7 @@ import { star } from './shared';
 const cast: Scene['cast'] = {
   lead: [{ frames: ['super-mario/badger'], who: 'badger' }],
   companion: [{ frames: ['super-mario/toadstool'], who: 'toadstool' }, { frames: ['super-mario/turtle'], who: 'turtle' }],
-  ambient: [{ frames: ['super-mario/coin'], height: 32 }],
+  ambient: [{ frames: ['super-mario/coin'], height: 32 }, { frames: ['super-mario/pipe'], height: 40 }, { frames: ['super-mario/brick'], height: 32 }, { frames: ['super-mario/gold-block'], height: 32 }, { frames: ['super-mario/mushroom'], height: 36 }],
   effect: [star],
 };
 

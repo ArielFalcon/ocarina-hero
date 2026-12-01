@@ -6,7 +6,7 @@ export const scene: Scene = {
     lead: [{ frames: ['hollow-knight/ladybug-a', 'hollow-knight/ladybug-b'], who: 'ladybug' }],
     companion: [{ frames: ['hollow-knight/snail'], who: 'snail' }, { frames: ['hollow-knight/moth'], who: 'moth' }],
     runner: [{ frames: ['hollow-knight/pill-bug'], who: 'pill-bug', height: 44 }],
-    ambient: [{ frames: ['hollow-knight/lantern'], height: 40 }, { frames: ['hollow-knight/mushroom'], height: 32 }],
+    ambient: [{ frames: ['hollow-knight/lantern'], height: 40 }, { frames: ['hollow-knight/mushroom'], height: 32 }, { frames: ['hollow-knight/bench'], height: 32 }],
     effect: [{ frames: ['hollow-knight/spark'], height: 40 }],
   },
   placements: STANDARD_PLACEMENTS,

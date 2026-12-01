@@ -3598,5 +3598,16 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 5.61,
       "level": "hard"
     }
+  },
+  {
+    "id": "catalogue-wonderful-christmastime-refrain",
+    "title": "Wonderful Christmastime",
+    "subtitle": "The first verse and title refrain of Wonderful Christmastime: four short rising calls F#3 B3 C#4 D#4, then the title refrain twice, D#4 C#4 E4 with a quick turn, falling through D#4 to the repeated low B3 (B major, 95 BPM)",
+    "tempoBpm": 95.00014250021376,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 4.31,
+      "level": "medium"
+    }
   }
 ];

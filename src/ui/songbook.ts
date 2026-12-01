@@ -501,6 +501,7 @@ group('Pop', ['Pop'], 'microphone', [
   ['catalogue-last-christmas', 'Last Christmas', { collections: ['christmas'], artist: 'Wham!', aliases: ['George Michael', 'Christmas'], icon: 'star' }],
   ['catalogue-feliz-navidad', 'Feliz Navidad', { collections: ['christmas'], artist: 'José Feliciano', aliases: ['Jose Feliciano', 'Christmas', 'Navidad'], icon: 'star' }],
   ['catalogue-jingle-bell-rock', 'Jingle Bell Rock', { collections: ['christmas'], artist: 'Bobby Helms', aliases: ['Joseph Carleton Beal', 'James Ross Boothe', 'Christmas'], icon: 'star' }],
+  ['catalogue-wonderful-christmastime-refrain', 'Wonderful Christmastime', { collections: ['christmas'], artist: 'Paul McCartney', aliases: ['Wonderful Christmas Time', 'Wings', 'Christmas'], icon: 'star' }],
 ]);
 
 // Classics

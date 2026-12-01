@@ -4,7 +4,7 @@
  * `AD_REQUEST_LIMITS`. Supporters and play views get none. Every function is a no-op unless the build has ads on
  * (`__ADS__`), so with ads off the minifier drops this module's ad code from the bundles.
  */
-import { ADS, AD_REQUEST_MARGINS, adRequestBudget, adsLoaderUrl, adSlotHtml, adWithinReach, type AdPlacement } from '../site/ads';
+import { ADS, AD_REQUEST_MARGINS, adRequestBudget, adRequestObserverInit, adsLoaderUrl, adSlotHtml, adWithinReach, type AdPlacement } from '../site/ads';
 import { isSupporter, readSupporter, SUPPORTER_STORAGE } from './supporter';
 import { readStored } from './storage';
 import { must } from './features/dom';
@@ -60,12 +60,12 @@ export function feedAdHtml(index: number): string | null {
 export function startAds(): void {
   if (!__ADS__) return;
   if (supporter()) { document.documentElement.dataset.ads = 'off'; return; }
-  // The scroller is the root: with the viewport as root its clipping hides every unit below its visible part, so a
-  // margin would reach nothing. Hidden slots (another view, a phone or wide layout's twin) never intersect, so they are
-  // never requested. An empty in-feed slot has no height and hides its frame, so its place in the list is what nears.
+  // Hidden slots (another view, a phone or wide layout's twin) never intersect, so they are never requested. An empty
+  // in-feed slot has no height and hides its frame, so its place in the list is what nears.
   const scroller = must('#main-content');
   const observers = new Map<number, IntersectionObserver>();
-  const observerFor = (margin: number): IntersectionObserver => {
+  const observerFor = (placement: AdPlacement): IntersectionObserver => {
+    const margin = AD_REQUEST_MARGINS[placement];
     const known = observers.get(margin);
     if (known) return known;
     const observer = new IntersectionObserver(entries => {
@@ -77,13 +77,13 @@ export function startAds(): void {
         if (shown && adWithinReach(entry.target.getBoundingClientRect(), scroller.getBoundingClientRect(), margin)) request(entry.target.matches('ins') ? entry.target as HTMLElement : entry.target.querySelector<HTMLElement>('ins')!);
         else observer.observe(entry.target);
       }
-    }, { root: scroller, rootMargin: `${margin}px 0px` });
+    }, adRequestObserverInit(scroller, placement));
     observers.set(margin, observer);
     return observer;
   };
   const watch = (root: ParentNode) => {
     for (const unit of root.querySelectorAll<HTMLElement>('ins.adsbygoogle:not([data-ad-requested])')) {
-      observerFor(AD_REQUEST_MARGINS[unit.dataset.adPlacement as AdPlacement]).observe(unit.closest('.feed-ad') ?? unit);
+      observerFor(unit.dataset.adPlacement as AdPlacement).observe(unit.closest('.feed-ad') ?? unit);
     }
   };
   watch(document);

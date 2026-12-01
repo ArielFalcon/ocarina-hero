@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AD_PLACEMENTS, AD_REQUEST_MARGINS, adRequestBudget, adSlotHtml, type AdsConfig, adWithinReach, feedAdPositions, supporterAdsGate } from '../src/site/ads';
+import { AD_PLACEMENTS, AD_REQUEST_MARGINS, adRequestBudget, adRequestObserverInit, adSlotHtml, type AdsConfig, adWithinReach, feedAdPositions, supporterAdsGate } from '../src/site/ads';
 import { isSupporter, readSupporter, SUPPORTER_STORAGE } from '../src/ui/supporter';
 
 const SLOTS = { 'song-banner': '1111111111', 'song-rect': '2222222222', 'list-top': '3333333333', feed: '4444444444' };
@@ -48,6 +48,16 @@ test('a unit is requested within its placement margin of the visible scroller: t
   assert.equal(adWithinReach({ top: -200, bottom: -186 }, phone, AD_REQUEST_MARGINS.feed), true, 'the margin also reaches above the screen');
   assert.equal(adWithinReach({ top: -250, bottom: -187 }, phone, AD_REQUEST_MARGINS.feed), false);
   for (const placement of ['song-banner', 'list-top'] as const) assert.equal(AD_REQUEST_MARGINS[placement], AD_REQUEST_MARGINS.feed, placement);
+});
+
+test('the request observers are rooted on the scroller, with the margin of each placement', () => {
+  const scroller = { id: 'main-content' };
+  for (const placement of AD_PLACEMENTS) {
+    const init = adRequestObserverInit(scroller, placement);
+    assert.equal(init.root, scroller, placement);
+    assert.equal(init.rootMargin, `${AD_REQUEST_MARGINS[placement]}px 0px`, placement);
+  }
+  assert.equal(adRequestObserverInit(scroller, 'song-rect').rootMargin, '-50px 0px');
 });
 
 test('in-feed slots open letter groups at least twelve songs apart along the whole list, never before the twelfth song', () => {

@@ -113,9 +113,17 @@ export function feedAdPositions(letters: readonly (string | undefined)[]): numbe
 }
 
 /**
+ * The IntersectionObserver settings that request a placement's units. The root is the scroller (`#main-content`): with
+ * the viewport as root, the scroller's clipping hides every unit below its visible part and no margin reaches them.
+ */
+export function adRequestObserverInit<Root>(scroller: Root, placement: AdPlacement): { root: Root; rootMargin: string } {
+  return { root: scroller, rootMargin: `${AD_REQUEST_MARGINS[placement]}px 0px` };
+}
+
+/**
  * Whether a unit, or an empty in-feed place, is within `margin` pixels of the visible span of the scroller, vertically.
- * The page checks it again when an intersection report arrives: a report describes an earlier frame, and while a song
- * page loads its lesson grows under the song rect, which a first frame showed on screen.
+ * The page checks it again when an intersection report arrives: a report describes an earlier frame, and on a phone a
+ * song page still moves the song rect down while its pad is built.
  */
 export function adWithinReach(box: { readonly top: number; readonly bottom: number }, view: { readonly top: number; readonly bottom: number }, margin: number): boolean {
   return box.bottom >= view.top - margin && box.top <= view.bottom + margin;

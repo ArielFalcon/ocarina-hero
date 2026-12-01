@@ -1,6 +1,7 @@
 -- Usage counters to tune the next-song suggestions (src/core/usage-counters.ts, src/server/usage-counters.ts).
--- Additive only. Apply before deploying the code that sends them: the view-time endpoint writes these tables and the
--- new view_time column in one batch. Every table is keyed by its natural key, starting with the day, so each upsert
+-- Additive only. Production D1 has no d1_migrations table (0001 to 0007 were run as SQL): apply this file alone, never
+-- `wrangler d1 migrations apply --remote`, which would replay 0001 onwards. Apply before deploying the code that
+-- sends them: the view-time endpoint writes these tables and the new view_time column in one batch. Every table is keyed by its natural key, starting with the day, so each upsert
 -- writes one row, no secondary index is kept and the retention prune reads the primary key in order.
 -- Nothing here names a visitor, a session or a device: rows are totals per day, experiment arm and catalogue song ids.
 

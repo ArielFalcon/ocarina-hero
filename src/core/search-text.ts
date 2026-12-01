@@ -38,7 +38,6 @@ export function withinOneEdit(a: string, b: string): boolean {
 /**
  * The form a query and a song's text are matched in: normalized, apostrophes dropped so "he's" and
  * "He’s" both read "hes", every other mark a space so "(kirby)" or "tiger." keep their word.
- * The stored missed-search key stays `normalizeSearch`, so earlier rows remain comparable.
  */
 export function searchForm(value: string): string {
   return normalizeSearch(normalizeSearch(value).replace(/['’‘`´]/g, '').replace(/[^\p{L}\p{N} ]/gu, ' '));
@@ -49,15 +48,14 @@ const GENERIC_WORDS = ['song', 'songs', 'theme', 'themes', 'tema', 'music', 'ost
 const isGeneric = (word: string) => GENERIC_WORDS.some((generic) => word === generic || (word.length >= 4 && withinOneEdit(word, generic)));
 
 /**
- * Word lists to try in order: the query as typed, then without its generic words when any remain,
- * so "song of time" still narrows while "tapion song" can reach "Tapion’s Theme".
+ * Word lists to try in order: the query as typed, then, when a searchable word remains, without its
+ * generic words, so "tapion song" can reach "Tapion’s Theme".
  */
 export function searchAttempts(query: string): string[][] {
   const words = searchForm(query).split(' ').filter(Boolean);
   const specific = words.filter((word) => !isGeneric(word));
-  // What remains must still say something: "e teme" must not fall back to every title with an "e".
-  const meaningful = specific.some((word) => word.length >= MISSED_SEARCH_MIN_LENGTH);
-  return meaningful && specific.length < words.length ? [words, specific] : [words];
+  const searchableRemains = specific.some((word) => word.length >= MISSED_SEARCH_MIN_LENGTH);
+  return searchableRemains && specific.length < words.length ? [words, specific] : [words];
 }
 
 /** Shortest search word that may be spelled loosely: shorter ones would match unrelated titles. */

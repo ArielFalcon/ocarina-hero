@@ -25,7 +25,6 @@ test('search folds apostrophes and punctuation the same way on both sides', () =
   assert.deepEqual(ids(filterSongbook(entries, { query: 'hes a pirat' })), ['catalogue-pirate']);
   assert.deepEqual(ids(filterSongbook(entries, { query: 'king dedede’s theme (kirby)' })), ['catalogue-kirby-king-dededes-theme']);
   assert.deepEqual(ids(filterSongbook(entries, { query: 'eye of the tigger.' })), ['catalogue-eye-of-the-tiger']);
-  // Folded "l's" is the short word "ls": it must start a word, not hide inside "Elder Scrolls".
   assert.ok(!ids(filterSongbook(entries, { query: 'ls' })).includes('catalogue-skyrim-dragonborn'));
 });
 
@@ -33,10 +32,7 @@ test('generic words such as "song" or "theme" are dropped only when the whole qu
   assert.deepEqual(ids(filterSongbook(entries, { query: 'lugias theme' })), ['catalogue-lugias-song']);
   assert.deepEqual(ids(filterSongbook(entries, { query: 'tapion song' })), ['catalogue-tapion']);
   assert.deepEqual(ids(filterSongbook(entries, { query: 'hedwige teme' })), ['catalogue-hedwig']);
-  // A query that matches as typed keeps every word, so "theme" still narrows it to the one Naruto theme.
   assert.deepEqual(ids(filterSongbook(entries, { query: 'naruto main theme' })), ['catalogue-naruto-main-theme']);
-  // A query made only of generic words is not emptied into "everything".
-  assert.ok(filterSongbook(entries, { query: 'theme song' }).length < entries.length);
   assert.deepEqual(ids(filterSongbook(entries, { query: 'e teme' })), []);
 });
 

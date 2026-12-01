@@ -650,8 +650,7 @@ export function filterSongbook(entries: readonly SongbookEntry[], options: {
   if (!attempts[0]!.length) return candidates;
   const texts = new Map(candidates.map((entry) => [entry, searchForm([entry.title, entry.track.title, entry.universe, entry.artist ?? '',
     entry.version ?? '', ...entry.categories, ...entry.aliases].join(' '))]));
-  // Each looser pass (generic words dropped, then typos forgiven) runs only when the stricter ones found
-  // nothing, so it never reorders or pads a normal result.
+  // A looser pass runs only when every stricter one found nothing.
   for (const typos of [false, true]) {
     for (const words of attempts) {
       const found = candidates.filter((entry) => matchesSearch(texts.get(entry)!, words, typos));

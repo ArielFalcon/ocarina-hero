@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { DemoTrack } from '../src/core/demo';
 import { DEMOS } from './catalogue-loader';
-import { withinOneEdit } from '../src/core/search-text';
+import { searchForm, withinOneEdit } from '../src/core/search-text';
 import { createSongbookEntries, filterSongbook, letterAnchors, listPatch, listUniverses, songMeta } from '../src/ui/songbook';
 
 const entries = createSongbookEntries(DEMOS);
@@ -17,6 +17,48 @@ test('search ignores spaces between title words and forgives one wrong letter on
   assert.deepEqual(ids(filterSongbook(entries, { query: 'gerudo valley' })), ['catalogue-gerudo-valley']);
   // A loose word cannot rescue a query whose other word matches nothing.
   assert.deepEqual(ids(filterSongbook(entries, { query: 'zelsa xyzzy' })), []);
+});
+
+test('search folds apostrophes and punctuation the same way on both sides', () => {
+  assert.deepEqual(ids(filterSongbook(entries, { query: "l's theme" })), ['catalogue-l-theme']);
+  assert.deepEqual(ids(filterSongbook(entries, { query: "he's a pirate" })), ['catalogue-pirate']);
+  assert.deepEqual(ids(filterSongbook(entries, { query: 'hes a pirat' })), ['catalogue-pirate']);
+  assert.deepEqual(ids(filterSongbook(entries, { query: 'king dedede’s theme (kirby)' })), ['catalogue-kirby-king-dededes-theme']);
+  assert.deepEqual(ids(filterSongbook(entries, { query: 'eye of the tigger.' })), ['catalogue-eye-of-the-tiger']);
+  // Folded "l's" is the short word "ls": it must start a word, not hide inside "Elder Scrolls".
+  assert.ok(!ids(filterSongbook(entries, { query: 'ls' })).includes('catalogue-skyrim-dragonborn'));
+});
+
+test('generic words such as "song" or "theme" are dropped only when the whole query found nothing', () => {
+  assert.deepEqual(ids(filterSongbook(entries, { query: 'lugias theme' })), ['catalogue-lugias-song']);
+  assert.deepEqual(ids(filterSongbook(entries, { query: 'tapion song' })), ['catalogue-tapion']);
+  assert.deepEqual(ids(filterSongbook(entries, { query: 'hedwige teme' })), ['catalogue-hedwig']);
+  // A query that matches as typed keeps every word, so "theme" still narrows it to the one Naruto theme.
+  assert.deepEqual(ids(filterSongbook(entries, { query: 'naruto main theme' })), ['catalogue-naruto-main-theme']);
+  // A query made only of generic words is not emptied into "everything".
+  assert.ok(filterSongbook(entries, { query: 'theme song' }).length < entries.length);
+  assert.deepEqual(ids(filterSongbook(entries, { query: 'e teme' })), []);
+});
+
+test('categories and universe aliases are searchable', () => {
+  const anime = filterSongbook(entries, { query: 'anime' });
+  assert.equal(anime.length, filterSongbook(entries, { category: 'Anime' }).length);
+  assert.deepEqual(ids(filterSongbook(entries, { query: 'ffvii' })), ids(filterSongbook(entries, { universe: 'Final Fantasy VII' })));
+  assert.deepEqual(ids(filterSongbook(entries, { query: 'jjk' })), ['catalogue-aizo']);
+});
+
+test('alternate names players search by find the song', () => {
+  for (const [query, id] of [['sans', 'catalogue-megalovania'], ['under tale sans', 'catalogue-megalovania'], ['rick roll', 'catalogue-never-gonna'],
+    ['berseuse de zelda', 'lullaby-trigger'], ['8 melodies', 'catalogue-earthbound-eight-melodies'], ['binks brew', 'catalogue-one-piece-binks-sake']] as const) {
+    assert.deepEqual(ids(filterSongbook(entries, { query })), [id], query);
+  }
+});
+
+test('no alias repeats the title or another alias once punctuation is folded', () => {
+  for (const entry of entries) {
+    const forms = [entry.title, ...entry.aliases].map(searchForm);
+    assert.equal(new Set(forms).size, forms.length, `${entry.id}: ${entry.aliases.join(' | ')}`);
+  }
 });
 
 test('withinOneEdit accepts one replaced, missing, extra or swapped letter and nothing further', () => {

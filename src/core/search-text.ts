@@ -35,20 +35,48 @@ export function withinOneEdit(a: string, b: string): boolean {
     || (rest[0] === other[1] && rest[1] === other[0] && rest.slice(2) === other.slice(2)); // swapped neighbours
 }
 
+/**
+ * The form a query and a song's text are matched in: normalized, apostrophes dropped so "he's" and
+ * "He’s" both read "hes", every other mark a space so "(kirby)" or "tiger." keep their word.
+ * The stored missed-search key stays `normalizeSearch`, so earlier rows remain comparable.
+ */
+export function searchForm(value: string): string {
+  return normalizeSearch(normalizeSearch(value).replace(/['’‘`´]/g, '').replace(/[^\p{L}\p{N} ]/gu, ' '));
+}
+
+/** Words that only say "a piece of music"; players add them ("lugia theme") where titles do not. */
+const GENERIC_WORDS = ['song', 'songs', 'theme', 'themes', 'tema', 'music', 'ost', 'soundtrack'];
+const isGeneric = (word: string) => GENERIC_WORDS.some((generic) => word === generic || (word.length >= 4 && withinOneEdit(word, generic)));
+
+/**
+ * Word lists to try in order: the query as typed, then without its generic words when any remain,
+ * so "song of time" still narrows while "tapion song" can reach "Tapion’s Theme".
+ */
+export function searchAttempts(query: string): string[][] {
+  const words = searchForm(query).split(' ').filter(Boolean);
+  const specific = words.filter((word) => !isGeneric(word));
+  // What remains must still say something: "e teme" must not fall back to every title with an "e".
+  const meaningful = specific.some((word) => word.length >= MISSED_SEARCH_MIN_LENGTH);
+  return meaningful && specific.length < words.length ? [words, specific] : [words];
+}
+
 /** Shortest search word that may be spelled loosely: shorter ones would match unrelated titles. */
 export const LOOSE_WORD_MIN_LENGTH = 5;
 
+/** Shortest search word that may match inside a word; shorter ones must start one ("ls" is not in "scrolls"). */
+export const INNER_WORD_MIN_LENGTH = 4;
+
 /**
- * Whether every search word is in `searchable` (already normalized): as plain text, or, for long
+ * Whether every search word is in `searchable` (already in search form): as plain text, or, for long
  * enough words, ignoring the spaces between title words ("dragonball" finds "Dragon Ball Z").
  * With `typos`, a long word may also be one letter off a whole word ("zelsa" finds "Zelda").
  */
 export function matchesSearch(searchable: string, words: readonly string[], typos = false): boolean {
   const compact = searchable.replace(/ /g, '');
-  const tokens = typos ? searchable.split(' ') : [];
+  const tokens = searchable.split(' ');
   return words.every((word) => {
-    if (searchable.includes(word)) return true;
+    if (word.length >= INNER_WORD_MIN_LENGTH ? searchable.includes(word) : tokens.some((token) => token.startsWith(word))) return true;
     if (word.length < LOOSE_WORD_MIN_LENGTH) return false;
-    return compact.includes(word) || tokens.some((token) => withinOneEdit(word, token));
+    return compact.includes(word) || (typos && tokens.some((token) => withinOneEdit(word, token)));
   });
 }

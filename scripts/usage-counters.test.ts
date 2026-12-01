@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import {
-  beaconBodies, createUsageLog, MAX_BATCH_FOLLOWS, MAX_BATCH_SHOWN, type FollowedSuggestion, type PageHandoff, type UsageReport,
+  beaconBodies, createUsageLog, MAX_BATCH_FOLLOWS, MAX_BATCH_MOVES, MAX_BATCH_SHOWN, MAX_BATCH_VISITS, SUGGESTION_SURFACES, type FollowedSuggestion, type PageHandoff, type UsageReport,
 } from '../src/core/usage-counters';
 import { DAY_MS, type ViewReport } from '../src/core/view-time';
 import { resetSongIds, type Database, type Statement } from '../src/server/popularity';
@@ -101,16 +101,27 @@ const migration = (file: string) => readFileSync(new URL(`../migrations/${file}`
 const SCHEMA = ['0004_view_time.sql', '0005_view_time_day_key.sql', '0006_view_arm.sql', '0007_view_depth.sql', '0008_usage_counters.sql'].map(migration);
 const COUNTER_TABLES = ['suggestion_shown', 'suggestion_follows', 'song_moves', 'visit_summary'];
 
-/** D1 over node:sqlite with its batch call, so the SQL itself is under test; `batches` counts the D1 calls. */
+/** D1 binds at most this many values per statement (https://developers.cloudflare.com/d1/platform/limits/). */
+const D1_BOUND_PARAMETERS = 100;
+
+/**
+ * D1 over node:sqlite with its batch call and its bound-parameter limit, so the SQL itself is under test;
+ * `batches` counts the D1 calls and `widest` the most values one statement bound.
+ */
 function database() {
   const sql = new DatabaseSync(':memory:');
   for (const step of SCHEMA) sql.exec(step);
   let batches = 0;
+  let widest = 0;
   const db: Database & { batch(statements: Statement[]): Promise<unknown> } = {
     prepare(text) {
       const statement = (values: unknown[]): Statement => ({
         bind: (...next: unknown[]) => statement(next),
-        run: async () => ({ meta: { changes: Number(sql.prepare(text).run(...values as never[]).changes) } }),
+        run: async () => {
+          widest = Math.max(widest, values.length);
+          if (values.length > D1_BOUND_PARAMETERS) throw new Error('too many SQL variables');
+          return { meta: { changes: Number(sql.prepare(text).run(...values as never[]).changes) } };
+        },
         all: async <T>() => ({ results: sql.prepare(text).all(...values as never[]) as T[] }),
       });
       return statement([]);
@@ -122,7 +133,7 @@ function database() {
       return [];
     },
   };
-  return { db, sql, batches: () => batches };
+  return { db, sql, batches: () => batches, widest: () => widest };
 }
 
 const all = (sql: DatabaseSync, table: string) => (sql.prepare(`SELECT * FROM ${table} ORDER BY 1, 2, 3, 4`).all() as Record<string, unknown>[]).map(row => ({ ...row }));
@@ -138,6 +149,7 @@ function post(db: Database, body: unknown, now = START) {
 
 const SHOWN = { day: DAY, arm: 'ranked', surface: 'up-next', reasons: ['franchise', 'pair', 'popular'], shown: 1 } as const;
 const MOVE = { day: DAY, from: 'megalovania', to: 'take-on-me', via: 'suggestion', moves: 1 } as const;
+const VISIT = { day: DAY, arm: 'control', visits: 1, songViews: 2, played: 1, practiced: 1, completed: 0, followed: 1, multiSong: 1 } as const;
 
 test('counters add up across requests, in one D1 batch per request, keeping only catalogue songs', async () => {
   const { db, sql, batches } = database();
@@ -148,6 +160,23 @@ test('counters add up across requests, in one D1 batch per request, keeping only
   assert.deepEqual(all(sql, 'suggestion_shown'), [{ day: DAY, arm: 'ranked', surface: 'up-next', reasons: '["franchise","pair","popular"]', shown: 2 }]);
   assert.deepEqual(all(sql, 'suggestion_follows'), [{ day: DAY, arm: 'ranked', from_song: 'megalovania', to_song: 'take-on-me', surface: 'up-next', slot: 2, reason: 'pair', clicked: 1, played: 1, listened: 1, practiced: 0, completed: 0 }]);
   assert.deepEqual(all(sql, 'song_moves'), [{ day: DAY, from_song: 'megalovania', to_song: 'take-on-me', via: 'suggestion', moves: 2 }]);
+});
+
+test('the largest request the client sends is stored whole, every statement within D1\'s bound-parameter limit', async () => {
+  const { db, sql, batches, widest } = database();
+  const views = Array.from({ length: MAX_BATCH_VIEWS }, (_, index) => ({ ...view(index), song: 'take-on-me', arm: 'ranked', depth: 10 }));
+  const pairs = [['megalovania', 'take-on-me'], ['take-on-me', 'in-the-end'], ['in-the-end', 'megalovania'], ['megalovania', 'in-the-end']] as const;
+  const body = {
+    views,
+    shown: SUGGESTION_SURFACES.map(surface => ({ ...SHOWN, surface })).concat([{ ...SHOWN, arm: 'control' }]).slice(0, MAX_BATCH_SHOWN),
+    follows: pairs.slice(0, MAX_BATCH_FOLLOWS).map(([from, to]) => follow({ from, to, clicked: 1 })),
+    moves: pairs.slice(0, MAX_BATCH_MOVES).map(([from, to]) => ({ ...MOVE, from, to })),
+    visits: (['control', 'ranked'] as const).slice(0, MAX_BATCH_VISITS).map(arm => ({ ...VISIT, arm })),
+  };
+  assert.equal((await post(db, body)).status, 204);
+  assert.equal(batches(), 1);
+  assert.ok(widest() <= D1_BOUND_PARAMETERS, `a statement bound ${widest()} values`);
+  assert.deepEqual(['view_time', ...COUNTER_TABLES].map(table => all(sql, table).length), [MAX_BATCH_VIEWS, MAX_BATCH_SHOWN, MAX_BATCH_FOLLOWS, MAX_BATCH_MOVES, MAX_BATCH_VISITS]);
 });
 
 test('a batch with any invalid counter writes nothing, its views included', async () => {
@@ -225,7 +254,6 @@ test('a page reports its song views and suggestions followed with the visit tota
   assert.deepEqual(usage.take().visits, [], 'what was taken is not sent again');
 });
 
-const VISIT = { day: DAY, arm: 'control', visits: 1, songViews: 2, played: 1, practiced: 1, completed: 0, followed: 1, multiSong: 1 } as const;
 
 test('visit totals add up per day and arm; an invalid one writes nothing', async () => {
   const { db, sql } = database();

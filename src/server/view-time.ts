@@ -5,6 +5,7 @@
  */
 import { oneOf, type UsageReport } from '../core/usage-counters';
 import { DAY_MS, MAX_VIEW_DEPTH, MAX_VIEW_SECONDS, VIEW_ARMS, VIEW_DEVICES, VIEW_ENTRIES, VIEW_KINDS, type ViewReport } from '../core/view-time';
+import { insertRows, runBatch } from './d1';
 import { knownSongs, type Database, type PopularityContext, type Statement } from './popularity';
 import { empty, readSameOriginJson } from './request';
 import { parseUsage, usageSongs, usageStatements } from './usage-counters';
@@ -53,20 +54,11 @@ export function parseBeacon(body: unknown, today: number): { views: ViewReport[]
  * One upsert for the batch: a known view keeps what it was and only its time and depth can grow (a report without depth keeps it).
  * A song the catalogue does not have (a tab open on an older build) is stored as none, so only catalogue ids are kept.
  */
-export function viewStatement(db: Database, reports: readonly ViewReport[], songIds: ReadonlySet<string>): Statement {
-  const rows = reports.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?)').join(', ');
-  return db.prepare(`INSERT INTO view_time (view, day, kind, device, entry, seconds, arm, depth, song) VALUES ${rows}
-    ON CONFLICT DO UPDATE SET seconds = MAX(seconds, excluded.seconds), depth = MAX(COALESCE(depth, excluded.depth), COALESCE(excluded.depth, depth))`)
-    .bind(...reports.flatMap(report => [report.view, report.day, report.kind, report.device, report.entry, report.seconds, report.arm ?? null, report.depth ?? null,
-      report.song !== undefined && songIds.has(report.song) ? report.song : null]));
-}
-
-/** D1 runs a batch as one call and one transaction; the Node test double runs the statements in order. */
-type BatchDatabase = Database & { batch?(statements: Statement[]): Promise<unknown> };
-
-async function runBatch(db: BatchDatabase, statements: Statement[]): Promise<void> {
-  if (db.batch) { await db.batch(statements); return; }
-  for (const statement of statements) await statement.run();
+export function viewStatements(db: Database, reports: readonly ViewReport[], songIds: ReadonlySet<string>): Statement[] {
+  return insertRows(db, 'view_time', ['view', 'day', 'kind', 'device', 'entry', 'seconds', 'arm', 'depth', 'song'],
+    reports.map(report => [report.view, report.day, report.kind, report.device, report.entry, report.seconds, report.arm ?? null, report.depth ?? null,
+      report.song !== undefined && songIds.has(report.song) ? report.song : null]),
+    'ON CONFLICT DO UPDATE SET seconds = MAX(seconds, excluded.seconds), depth = MAX(COALESCE(depth, excluded.depth), COALESCE(excluded.depth, depth))');
 }
 
 export async function handlePost(context: PopularityContext, now = Date.now()): Promise<Response> {
@@ -83,7 +75,7 @@ export async function handlePost(context: PopularityContext, now = Date.now()): 
     if (!env.ASSETS) return empty(503);
     try { songIds = await knownSongs(env); } catch { return empty(503); }
   }
-  const viewWrites = views.length ? [viewStatement(env.DB, views, songIds), env.DB.prepare('DELETE FROM view_time WHERE day < ?').bind(today - VIEW_RETENTION_DAYS + 1)] : [];
+  const viewWrites = views.length ? [...viewStatements(env.DB, views, songIds), env.DB.prepare('DELETE FROM view_time WHERE day < ?').bind(today - VIEW_RETENTION_DAYS + 1)] : [];
   try {
     await runBatch(env.DB, [...viewWrites, ...usageStatements(env.DB, usage, songIds, today)]);
   } catch {

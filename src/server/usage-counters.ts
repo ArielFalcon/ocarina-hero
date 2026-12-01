@@ -31,6 +31,7 @@ import {
   SUGGESTION_REASONS, SUGGESTION_SURFACES, type FollowCount, type MoveCount, type ShownCount, type UsageReport, type VisitCount,
 } from '../core/usage-counters';
 import { VIEW_ARMS } from '../core/view-time';
+import { insertRows } from './d1';
 import type { Database, Statement } from './popularity';
 
 /** Days of counters kept; older rows are deleted as new ones arrive. */
@@ -92,12 +93,9 @@ export function usageSongs(usage: UsageReport): string[] {
   return [...usage.follows, ...usage.moves].flatMap(row => [row.from, row.to]);
 }
 
-/** One upsert into `table` that adds each count column to its row. */
-function upsert(db: Database, table: string, keys: readonly string[], counts: readonly string[], rows: readonly unknown[][]): Statement {
-  const columns = [...keys, ...counts];
-  const values = rows.map(() => `(${columns.map(() => '?').join(', ')})`).join(', ');
-  return db.prepare(`INSERT INTO ${table} (${columns.join(', ')}) VALUES ${values}
-    ON CONFLICT DO UPDATE SET ${counts.map(column => `${column} = ${column} + excluded.${column}`).join(', ')}`).bind(...rows.flat());
+/** Upserts into `table` that add each count column to its row. */
+function upsert(db: Database, table: string, keys: readonly string[], counts: readonly string[], rows: readonly unknown[][]): Statement[] {
+  return insertRows(db, table, [...keys, ...counts], rows, `ON CONFLICT DO UPDATE SET ${counts.map(column => `${column} = ${column} + excluded.${column}`).join(', ')}`);
 }
 
 /**
@@ -108,7 +106,7 @@ export function usageStatements(db: Database, usage: UsageReport, songIds: Reado
   const known = (row: { from: string; to: string }) => songIds.has(row.from) && songIds.has(row.to);
   const follows = usage.follows.filter(known);
   const moves = usage.moves.filter(known);
-  const written: [string, Statement][] = [];
+  const written: [string, Statement[]][] = [];
   if (usage.shown.length) written.push(['suggestion_shown', upsert(db, 'suggestion_shown', ['day', 'arm', 'surface', 'reasons'], ['shown'],
     usage.shown.map(row => [row.day, row.arm, row.surface, JSON.stringify(row.reasons), row.shown]))]);
   if (follows.length) written.push(['suggestion_follows', upsert(db, 'suggestion_follows', ['day', 'arm', 'from_song', 'to_song', 'surface', 'slot', 'reason'], ['clicked', ...COUNTED_OUTCOMES],
@@ -118,5 +116,5 @@ export function usageStatements(db: Database, usage: UsageReport, songIds: Reado
   if (usage.visits.length) written.push(['visit_summary', upsert(db, 'visit_summary', ['day', 'arm'], VISIT_COUNTS.map(([, column]) => column),
     usage.visits.map(row => [row.day, row.arm, ...VISIT_COUNTS.map(([field]) => row[field])]))]);
   const oldest = today - USAGE_RETENTION_DAYS + 1;
-  return [...written.map(([, statement]) => statement), ...written.map(([table]) => db.prepare(`DELETE FROM ${table} WHERE day < ?`).bind(oldest))];
+  return [...written.flatMap(([, statements]) => statements), ...written.map(([table]) => db.prepare(`DELETE FROM ${table} WHERE day < ?`).bind(oldest))];
 }

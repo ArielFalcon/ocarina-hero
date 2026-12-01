@@ -8,6 +8,7 @@ import type { SceneLoader } from './scene';
  * in a shared module that the scene modules import.
  */
 export const SCENES_BY_UNIVERSE: Readonly<Record<string, SceneLoader>> = {
+  'Aladdin': () => import('./universes/aladdin'),
   'Animal Crossing': () => import('./universes/animal-crossing'),
   'Doom': () => import('./universes/doom'),
   'Dragon Ball Z': () => import('./universes/dragon-ball-z'),
@@ -16,15 +17,20 @@ export const SCENES_BY_UNIVERSE: Readonly<Record<string, SceneLoader>> = {
   'James Bond': () => import('./universes/james-bond'),
   'Jujutsu Kaisen': () => import('./universes/jujutsu-kaisen'),
   'Jurassic Park': () => import('./universes/jurassic-park'),
+  'Minecraft': () => import('./universes/minecraft'),
   'Mission: Impossible': () => import('./universes/mission-impossible'),
   'Naruto': () => import('./universes/naruto'),
   'Neon Genesis Evangelion': () => import('./universes/evangelion'),
   'One Piece': () => import('./universes/one-piece'),
   'Pirates of the Caribbean': () => import('./universes/pirates'),
   'Pokémon': () => import('./universes/pokemon'),
+  'Sonic': () => import('./universes/sonic'),
   'Star Wars': () => import('./universes/star-wars'),
+  'Studio Ghibli': () => import('./universes/studio-ghibli'),
+  'Super Mario': () => import('./universes/super-mario'),
   'Tetris': () => import('./universes/tetris'),
   'The Legend of Zelda': () => import('./universes/zelda'),
+  'The Lord of the Rings': () => import('./universes/lord-of-the-rings'),
   'The Simpsons': () => import('./universes/simpsons'),
   'Undertale': () => import('./universes/undertale'),
   'Wii': () => import('./universes/wii'),

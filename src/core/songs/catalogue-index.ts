@@ -858,7 +858,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.5,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-hall-of-the-mountain-king",
@@ -869,7 +870,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 8.26,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-fur-elise",
@@ -880,7 +882,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 7.4,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-eine-kleine-nachtmusik",
@@ -891,7 +894,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.37,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-cant-help-falling-in-love",
@@ -902,7 +906,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.05,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-hey-jude-opening",
@@ -913,7 +918,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.11,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-good-bad-ugly-main-theme",
@@ -924,7 +930,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.28,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-godfather-love-theme",
@@ -935,7 +942,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.13,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-el-chavo-del-ocho-theme",
@@ -946,7 +954,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.45,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-meet-the-flintstones",
@@ -957,7 +966,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.35,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-zelda-secret-discovered",
@@ -968,7 +978,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.19,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-earthbound-eight-melodies",
@@ -979,7 +990,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.91,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-castlevania-ii-bloody-tears",
@@ -990,7 +1002,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.71,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-lambada",
@@ -1001,7 +1014,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.35,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-mononoke-hime-song",
@@ -1012,7 +1026,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.16,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-path-of-the-wind-totoro",
@@ -1023,7 +1038,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.18,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-detective-conan-main-theme",
@@ -1034,7 +1050,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.85,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-nausicaa-legend-of-the-wind",
@@ -1045,7 +1062,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.59,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-bare-necessities",
@@ -1056,7 +1074,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.7,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-its-a-small-world",
@@ -1067,7 +1086,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.93,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-animaniacs-theme",
@@ -1078,7 +1098,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.93,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-winnie-the-pooh-theme",
@@ -1089,7 +1110,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.03,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-vivaldi-spring-ritornello",
@@ -1100,7 +1122,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 7.14,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-mozart-rondo-alla-turca",
@@ -1111,7 +1134,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 10.59,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-bach-minuet-in-g",
@@ -1122,7 +1146,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 7.32,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-greensleeves-verse",
@@ -1133,7 +1158,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.97,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-brahms-lullaby",
@@ -1144,7 +1170,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.7,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-swan-lake-theme",
@@ -1155,7 +1182,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.14,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-we-wish-you-a-merry-christmas",
@@ -1166,7 +1194,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.98,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-joy-to-the-world",
@@ -1177,7 +1206,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.07,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-deck-the-halls",
@@ -1188,7 +1218,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.11,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-pachelbel-canon",
@@ -1199,7 +1230,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-auld-lang-syne",
@@ -1210,7 +1242,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.3,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-ww-title-theme",
@@ -1221,7 +1254,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 8.69,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-mm-clock-town-day1",
@@ -1232,7 +1266,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.13,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-alttp-kakariko-village",
@@ -1243,7 +1278,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 1.98,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-oot-bolero-of-fire",
@@ -1254,7 +1290,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.9,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-oot-minuet-of-forest",
@@ -1265,7 +1302,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.06,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-smw-overworld",
@@ -1276,7 +1314,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.78,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-kirby-butter-building",
@@ -1287,7 +1326,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.83,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-pokemon-rby-bicycle",
@@ -1298,7 +1338,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.3,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-pokemon-rby-celadon-city",
@@ -1309,7 +1350,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 7.54,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-layton-theme",
@@ -1320,7 +1362,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.24,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-sonic2-emerald-hill",
@@ -1331,7 +1374,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.15,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-morrowind-nerevar-rising",
@@ -1342,7 +1386,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.45,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-oblivion-reign-of-the-septims",
@@ -1353,7 +1398,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.26,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-duel-of-the-fates-brass",
@@ -1364,7 +1410,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.15,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-naruto-hokage-funeral",
@@ -1375,7 +1422,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.32,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-naruto-raising-fighting-spirit",
@@ -1386,7 +1434,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.15,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-hobbit-misty-mountains",
@@ -1397,7 +1446,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.35,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-chopin-nocturne-op9-no2-opening",
@@ -1408,7 +1458,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.2,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-tide-is-high-chorus",
@@ -1419,7 +1470,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.79,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-next-episode-riff",
@@ -1430,7 +1482,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.69,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-hips-dont-lie-horn-riff",
@@ -1441,7 +1494,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.75,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-oot-song-of-time",
@@ -1452,7 +1506,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.19,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-mm-elegy-of-emptiness",
@@ -1463,7 +1518,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 1.41,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-ss-ballad-of-the-goddess",
@@ -1474,7 +1530,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.48,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-fire-emblem-theme",
@@ -1485,7 +1542,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.21,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-undertale-hopes-and-dreams",
@@ -1496,7 +1554,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 7.69,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-chrono-trigger-main-theme",
@@ -1507,7 +1566,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.95,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-sm64-select-a-file",
@@ -1518,7 +1578,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.65,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-forrest-gump-feather-theme",
@@ -1529,7 +1590,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.46,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-stranger-things-arpeggio",
@@ -1540,7 +1602,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 9.99,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-eleanor-rigby-verse",
@@ -1551,7 +1614,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.81,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-yesterday-first-line",
@@ -1562,7 +1626,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.52,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-obladi-chorus",
@@ -1573,7 +1638,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.72,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-come-as-you-are-riff",
@@ -1584,7 +1650,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.23,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-beat-it-bass-riff",
@@ -1595,7 +1662,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.88,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-yellow-submarine-verse",
@@ -1606,7 +1674,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.71,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-dont-look-back-in-anger-chorus",
@@ -1617,7 +1686,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.41,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-shape-of-you-marimba",
@@ -1628,7 +1698,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.62,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-we-are-the-champions-chorus",
@@ -1639,7 +1710,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.03,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-air-on-the-g-string",
@@ -1650,7 +1722,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.15,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-fix-you-chorus",
@@ -1661,7 +1734,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.25,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-oot-eponas-song",
@@ -1672,7 +1746,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 1.79,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-oot-sarias-song",
@@ -1683,7 +1758,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.99,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-oot-song-of-storms",
@@ -1694,7 +1770,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.4,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-oot-serenade-of-water",
@@ -1705,7 +1782,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.7,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-oot-nocturne-of-shadow",
@@ -1716,7 +1794,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.57,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-sonic1-marble-zone",
@@ -1727,7 +1806,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.86,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-sonic1-scrap-brain-zone",
@@ -1738,7 +1818,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.48,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-earthbound-onett",
@@ -1749,7 +1830,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.51,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-oot-kokiri-forest",
@@ -1760,7 +1842,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 7.66,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-bubble-bobble-main-stage-theme",
@@ -1771,7 +1854,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 7.99,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-sf2-kens-theme",
@@ -1782,7 +1866,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.66,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-fzero-mute-city",
@@ -1793,7 +1878,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.47,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-mm2-wood-man-stage",
@@ -1804,7 +1890,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.91,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-kid-icarus-underworld",
@@ -1815,7 +1902,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.38,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-kh-traverse-town",
@@ -1826,7 +1914,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.42,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-doom-at-dooms-gate",
@@ -1837,7 +1926,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 11.26,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-smash-melee-menu",
@@ -1848,7 +1938,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.96,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-moon-river",
@@ -1859,7 +1950,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.51,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-my-favorite-things",
@@ -1870,7 +1962,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.24,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-belle-beauty-and-the-beast",
@@ -1881,7 +1974,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.41,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-prince-ali",
@@ -1892,7 +1986,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.3,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-just-around-the-riverbend",
@@ -1903,7 +1998,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.02,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-saja-boys-soda-pop-chorus",
@@ -1914,7 +2010,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.78,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-cotton-eye-joe-fiddle",
@@ -1925,7 +2022,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 14.72,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-the-sign-synth-hook",
@@ -1936,7 +2034,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.41,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-what-is-love-chorus",
@@ -1947,7 +2046,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.04,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-let-it-be-verse",
@@ -1958,7 +2058,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.57,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-bohemian-rhapsody-mama",
@@ -1969,7 +2070,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.28,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-time-after-time-chorus",
@@ -1980,7 +2082,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.99,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-lean-on-me-opening",
@@ -1991,7 +2094,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.69,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-have-you-ever-seen-the-rain-verse",
@@ -2002,7 +2106,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.85,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-enter-sandman-riff",
@@ -2013,7 +2118,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.57,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-aqua-barbie-girl-verse",
@@ -2024,7 +2130,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.71,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-ewf-september-chorus",
@@ -2035,7 +2142,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.5,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-pokemon-rby-trainer-battle",
@@ -2046,7 +2154,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.02,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-pokemon-rby-mt-moon",
@@ -2057,7 +2166,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.26,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-ff7-main-theme",
@@ -2068,7 +2178,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.6,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-ff7-fighting",
@@ -2079,7 +2190,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 8.84,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-smario-64-bob-omb-battlefield",
@@ -2090,7 +2202,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.68,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-chrono-cross-scars-of-time",
@@ -2101,7 +2214,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.46,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-zelda-alttp-hyrule-castle",
@@ -2112,7 +2226,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.23,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-mega-man-3-spark-man",
@@ -2123,7 +2238,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 8.09,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-mega-man-3-snake-man",
@@ -2134,7 +2250,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.39,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-castlevania-3-beginning",
@@ -2145,7 +2262,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 8.5,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-animal-crossing-8-am",
@@ -2156,7 +2274,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.25,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-excitebike-title-theme",
@@ -2167,7 +2286,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 8.28,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-donkey-kong-country-main-theme",
@@ -2178,7 +2298,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.36,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-nokia-tune-grande-valse",
@@ -2189,7 +2310,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.19,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-do-i-wanna-know-riff",
@@ -2200,7 +2322,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.66,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-jeopardy-think",
@@ -2211,7 +2334,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.09,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-sf2-ryus-theme",
@@ -2222,7 +2346,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.73,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-kirby-king-dededes-theme",
@@ -2233,7 +2358,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 7.96,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-cave-story-main-theme",
@@ -2244,7 +2370,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 9.34,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-digimon-butter-fly",
@@ -2255,7 +2382,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.72,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-bebop-tank",
@@ -2266,7 +2394,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.19,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-naruto-go",
@@ -2277,7 +2406,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.83,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-do-you-hear-the-people-sing",
@@ -2288,7 +2418,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.09,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-ymca-verse",
@@ -2299,7 +2430,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.92,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-cant-buy-me-love-chorus",
@@ -2310,7 +2442,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.35,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-eight-days-a-week-verse",
@@ -2321,7 +2454,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.62,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-michelle-verse",
@@ -2332,7 +2466,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.68,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-still-havent-found-chorus",
@@ -2343,7 +2478,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.43,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-sunday-bloody-sunday-intro",
@@ -2354,7 +2490,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.87,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-yesterday-once-more-chorus",
@@ -2365,7 +2502,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.16,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-another-day-in-paradise-intro",
@@ -2376,7 +2514,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.34,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-daydream-believer-chorus",
@@ -2387,7 +2526,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.73,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-here-there-and-everywhere-verse",
@@ -2398,7 +2538,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.58,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-fool-on-the-hill-chorus",
@@ -2409,7 +2550,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.42,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-knowing-me-verse",
@@ -2420,7 +2562,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.58,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-black-or-white-verse",
@@ -2431,7 +2574,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.49,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-one-piece-we-are",
@@ -2442,7 +2586,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.97,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-one-piece-binks-sake",
@@ -2453,7 +2598,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.31,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-13"
   },
   {
     "id": "catalogue-zelda-song-of-healing",
@@ -2464,7 +2610,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.77,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-pokemon-poke-flute",
@@ -2475,7 +2622,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.42,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-pokemon-healing-jingle",
@@ -2486,7 +2634,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 1.88,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-pokemon-center-hgss-lead",
@@ -2497,7 +2646,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.83,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-pokemon-jigglypuff-song",
@@ -2508,7 +2658,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.84,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-pokemon-petalburg-city-rse",
@@ -2519,7 +2670,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.2,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-pokemon-dewford-town-rse",
@@ -2530,7 +2682,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.87,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-sonic-casino-night-zone",
@@ -2541,7 +2694,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.63,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-sonic-spring-yard-zone",
@@ -2552,7 +2706,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.62,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-hollow-knight-queens-gardens",
@@ -2563,7 +2718,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.16,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-hollow-knight-greenpath",
@@ -2574,7 +2730,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 1.9,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-deltarune-dark-sanctuary",
@@ -2585,7 +2742,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.15,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-pvz-zombies-on-your-lawn",
@@ -2596,7 +2754,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.51,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-stardew-valley-overture",
@@ -2607,7 +2766,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.46,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-clair-obscur-lumiere",
@@ -2618,7 +2778,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.89,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-clair-obscur-alicia",
@@ -2629,7 +2790,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.05,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-clair-obscur-une-vie-a-taimer",
@@ -2640,7 +2802,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.03,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-fma-brothers",
@@ -2651,7 +2814,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.6,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-spider-man-1967-theme",
@@ -2662,7 +2826,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.85,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-jojo-giorno-theme",
@@ -2673,7 +2838,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.98,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-caramelldansen",
@@ -2684,7 +2850,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.9,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-hate-that-i-made-you-love-me",
@@ -2695,7 +2862,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.84,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-dracula",
@@ -2706,7 +2874,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.16,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-manchild",
@@ -2717,7 +2886,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.78,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-end-of-beginning",
@@ -2728,7 +2898,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.86,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-wildflower",
@@ -2739,7 +2910,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.51,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-rockin-around-the-christmas-tree",
@@ -2750,7 +2922,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.51,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-daisy-bell",
@@ -2761,7 +2934,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.55,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-cliff-richard-congratulations",
@@ -2772,7 +2946,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.76,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-christina-perri-a-thousand-years",
@@ -2783,7 +2958,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.07,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-bts-butter-chorus",
@@ -2794,7 +2970,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.69,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-gorillaz-feel-good-inc-bass-riff",
@@ -2805,7 +2982,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.01,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-yiruma-river-flows-in-you-theme",
@@ -2816,7 +2994,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.16,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-stop-the-wedding",
@@ -2827,7 +3006,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.96,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-oh-yeah",
@@ -2838,7 +3018,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.66,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-love-me-not",
@@ -2849,7 +3030,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.66,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-five-hundred-miles",
@@ -2860,7 +3042,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.92,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-mr-know-it-all",
@@ -2871,7 +3054,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.78,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-carry-that-weight",
@@ -2882,7 +3066,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-15"
   },
   {
     "id": "catalogue-pokemon-rby-vermilion-city",
@@ -2893,7 +3078,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.15,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-pokemon-rse-route-101",
@@ -2904,7 +3090,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.13,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-pokemon-rby-gym-leader-battle",
@@ -2915,7 +3102,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 11.79,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-naruto-main-theme",
@@ -2926,7 +3114,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.94,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-naruto-man-of-the-world",
@@ -2937,7 +3126,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 1.42,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-bloody-mary",
@@ -2948,7 +3138,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.95,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-the-one-that-got-away",
@@ -2959,7 +3150,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.96,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-swim",
@@ -2970,7 +3162,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.94,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-good-luck-babe",
@@ -2981,7 +3174,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.89,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-steves-lava-chicken",
@@ -2992,7 +3186,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 7.7,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-choosin-texas",
@@ -3003,7 +3198,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.56,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-aperture",
@@ -3014,7 +3210,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.68,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-lose-control",
@@ -3025,7 +3222,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.66,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-smashing-pumpkins-1979",
@@ -3036,7 +3234,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.56,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-mr-brightside",
@@ -3047,7 +3246,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.97,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-creep",
@@ -3058,7 +3258,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.07,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-we-are-charlie-kirk",
@@ -3069,7 +3270,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.5,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-naruto-afternoon-of-konoha",
@@ -3080,7 +3282,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.52,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-naruto-samidare",
@@ -3091,7 +3294,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 1.97,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-naruto-loneliness",
@@ -3102,7 +3306,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 1.66,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-pokemon-gsc-new-bark-town",
@@ -3113,7 +3318,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.99,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-pokemon-rby-cerulean-city",
@@ -3124,7 +3330,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 8.18,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-pokemon-dp-lake",
@@ -3135,7 +3342,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.36,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-hollow-knight-bonebottom",
@@ -3146,7 +3354,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.41,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-skyrim-dragonborn",
@@ -3157,7 +3366,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 7.16,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-game-of-thrones-main-title",
@@ -3168,7 +3378,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 7.24,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-mario-movie-peaches",
@@ -3179,7 +3390,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.4,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-smells-like-teen-spirit",
@@ -3190,7 +3402,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.33,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-naruto-silhouette",
@@ -3201,7 +3414,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.55,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-naruto-kanashimi-wo-yasashisa-ni",
@@ -3212,7 +3426,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.83,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-birds-of-a-feather",
@@ -3223,7 +3438,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.78,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-16"
   },
   {
     "id": "catalogue-all-i-want-for-christmas-is-you",
@@ -3234,7 +3450,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.31,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-22"
   },
   {
     "id": "catalogue-jingle-bells",
@@ -3245,7 +3462,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.77,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-22"
   },
   {
     "id": "catalogue-last-christmas",
@@ -3256,7 +3474,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.4,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-22"
   },
   {
     "id": "catalogue-feliz-navidad",
@@ -3267,7 +3486,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.67,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-22"
   },
   {
     "id": "catalogue-jingle-bell-rock",
@@ -3278,7 +3498,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.57,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-22"
   },
   {
     "id": "catalogue-carol-of-the-bells",
@@ -3289,7 +3510,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 7.38,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-22"
   },
   {
     "id": "catalogue-rudolph-the-red-nosed-reindeer",
@@ -3300,7 +3522,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.61,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-22"
   },
   {
     "id": "catalogue-nanny-nanny-boo-boo",
@@ -3311,7 +3534,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.94,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-22"
   },
   {
     "id": "catalogue-gta-san-andreas-theme",
@@ -3322,7 +3546,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.57,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-gta-iv-soviet-connection",
@@ -3333,7 +3558,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 9.02,
       "level": "expert"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-gta-vi-flower-in-a-hurricane",
@@ -3344,7 +3570,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.83,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-sugar-plum-fairy",
@@ -3355,7 +3582,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.77,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-avengers-main-theme",
@@ -3366,7 +3594,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 1.76,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-gta-vi-love-is-a-long-road",
@@ -3377,7 +3606,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.67,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-a-whole-new-world",
@@ -3388,7 +3618,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.53,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-let-it-go",
@@ -3399,7 +3630,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.37,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-how-far-ill-go",
@@ -3410,7 +3642,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.02,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-my-heart-will-go-on",
@@ -3421,7 +3654,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.49,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-part-of-your-world",
@@ -3432,7 +3666,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.11,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-in-dreams",
@@ -3443,7 +3678,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.92,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-ill-make-a-man-out-of-you",
@@ -3454,7 +3690,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.85,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-bella-ciao",
@@ -3465,7 +3702,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.39,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-see-you-again",
@@ -3476,7 +3714,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.03,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-im-good-blue",
@@ -3487,7 +3726,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.5,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-senorita",
@@ -3498,7 +3738,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.77,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-i-see-the-light",
@@ -3509,7 +3750,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.24,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-star-wars-force-theme",
@@ -3520,7 +3762,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 3.35,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-apt",
@@ -3531,7 +3774,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.71,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-go-go-power-rangers",
@@ -3542,7 +3786,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.23,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-smash-ultimate-lifelight",
@@ -3553,7 +3798,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.93,
       "level": "medium"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-star-fox-64-corneria",
@@ -3564,7 +3810,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.87,
       "level": "hard"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-lugias-song",
@@ -3575,7 +3822,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.63,
       "level": "easy"
-    }
+    },
+    "added": "2026-11-30"
   },
   {
     "id": "catalogue-billie-jean-bass-riff",
@@ -3586,7 +3834,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 7.34,
       "level": "hard"
-    }
+    },
+    "added": "2026-12-01"
   },
   {
     "id": "catalogue-linus-and-lucy-ostinato",
@@ -3597,7 +3846,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.61,
       "level": "hard"
-    }
+    },
+    "added": "2026-12-01"
   },
   {
     "id": "catalogue-wonderful-christmastime-refrain",
@@ -3608,7 +3858,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.31,
       "level": "medium"
-    }
+    },
+    "added": "2026-12-01"
   },
   {
     "id": "catalogue-boston-chorus",
@@ -3619,7 +3870,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.08,
       "level": "hard"
-    }
+    },
+    "added": "2026-12-01"
   },
   {
     "id": "catalogue-star-wars-main-title",
@@ -3630,7 +3882,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 4.46,
       "level": "medium"
-    }
+    },
+    "added": "2026-12-01"
   },
   {
     "id": "catalogue-let-it-snow",
@@ -3641,7 +3894,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.17,
       "level": "medium"
-    }
+    },
+    "added": "2026-12-01"
   },
   {
     "id": "catalogue-its-the-most-wonderful-time-of-the-year",
@@ -3652,7 +3906,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.4,
       "level": "medium"
-    }
+    },
+    "added": "2026-12-01"
   },
   {
     "id": "catalogue-santa-tell-me",
@@ -3663,7 +3918,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 5.41,
       "level": "medium"
-    }
+    },
+    "added": "2026-12-01"
   },
   {
     "id": "catalogue-snowman",
@@ -3674,7 +3930,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.48,
       "level": "hard"
-    }
+    },
+    "added": "2026-12-01"
   },
   {
     "id": "catalogue-underneath-the-tree",
@@ -3685,7 +3942,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 6.12,
       "level": "hard"
-    }
+    },
+    "added": "2026-12-01"
   },
   {
     "id": "catalogue-sleigh-ride",
@@ -3696,7 +3954,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 7.24,
       "level": "hard"
-    }
+    },
+    "added": "2026-12-01"
   },
   {
     "id": "catalogue-happy-xmas-war-is-over",
@@ -3707,7 +3966,8 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 2.21,
       "level": "easy"
-    }
+    },
+    "added": "2026-12-01"
   },
   {
     "id": "catalogue-hallelujah",
@@ -3718,6 +3978,7 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     "difficulty": {
       "score": 1.83,
       "level": "easy"
-    }
+    },
+    "added": "2026-12-01"
   }
 ];

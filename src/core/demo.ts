@@ -66,6 +66,8 @@ export interface TrackSummary {
   readonly tempoBpm: number;
   readonly beatsPerBar?: number;
   readonly difficulty: Difficulty;
+  /** Day (YYYY-MM-DD) the song joined the catalogue; absent for the songs it launched with. */
+  readonly added?: string;
 }
 
 /** Demos defined in code; the curated catalogue lives in per-song files. */

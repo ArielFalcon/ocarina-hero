@@ -73,6 +73,29 @@ export const CATALOGUE_MANIFESTS = [
   'catalogue-2026-12-01-christmas-manifest.json',
 ] as const;
 
+/** The manifests the catalogue launched with; they carry no day, so their songs are never shown as new. */
+export const LAUNCH_MANIFESTS = [
+  'catalogue-manifest.json',
+  'catalogue-next-manifest.json',
+  'catalogue-2026-manifest.json',
+  'catalogue-pop-culture-manifest.json',
+] as const;
+
+/** Day a manifest's songs joined the catalogue, from its name (`catalogue-YYYY-MM-DD[letter][-label]-manifest.json`); null for a launch manifest. */
+export function manifestDay(file: string): string | null {
+  return /^catalogue-(\d{4}-\d{2}-\d{2})[a-z]?(?:-[a-z0-9-]+)?-manifest\.json$/.exec(file)?.[1] ?? null;
+}
+
+/** Selection id → day it joined the catalogue, for every selection of a dated manifest. */
+export function catalogueAddedDays(files: readonly string[] = CATALOGUE_MANIFESTS, folder = 'scripts'): Map<string, string> {
+  const days = new Map<string, string>();
+  for (const file of files) {
+    const day = manifestDay(file);
+    if (day) for (const selection of readCatalogueManifests([file], folder)) days.set(selection.id, day);
+  }
+  return days;
+}
+
 /** Selections whose complete phrase cannot fit the instrument range; the build must reject exactly these. */
 export const EXPECTED_RANGE_REJECTIONS = ['mario', 'pokemon-center', 'green-greens', 'smb-stage-clear'] as const;
 

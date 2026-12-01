@@ -3609,5 +3609,60 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 4.31,
       "level": "medium"
     }
+  },
+  {
+    "id": "catalogue-let-it-snow",
+    "title": "Let It Snow! Let It Snow! Let It Snow!",
+    "subtitle": "The complete A section of the Christmas standard, from the low pickup through the descending lines to the title refrain that lands on the tonic",
+    "tempoBpm": 142.0000710000355,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 5.17,
+      "level": "medium"
+    }
+  },
+  {
+    "id": "catalogue-its-the-most-wonderful-time-of-the-year",
+    "title": "It's the Most Wonderful Time of the Year",
+    "subtitle": "The opening of the Andy Williams waltz: the title line, then the two answering lines that climb to the held high tonic",
+    "tempoBpm": 204.00044880098736,
+    "beatsPerBar": 3,
+    "difficulty": {
+      "score": 5.4,
+      "level": "medium"
+    }
+  },
+  {
+    "id": "catalogue-santa-tell-me",
+    "title": "Santa Tell Me",
+    "subtitle": "The complete chorus of the Ariana Grande song: the rising title call answered by the falling line, twice, ending on the tonic",
+    "tempoBpm": 96,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 5.41,
+      "level": "medium"
+    }
+  },
+  {
+    "id": "catalogue-snowman",
+    "title": "Snowman",
+    "subtitle": "The chorus of the Sia song: the two rising arpeggio lines and the falling answers, ending on the held high notes that close the chorus",
+    "tempoBpm": 210.00021000021,
+    "beatsPerBar": 6,
+    "difficulty": {
+      "score": 6.48,
+      "level": "hard"
+    }
+  },
+  {
+    "id": "catalogue-underneath-the-tree",
+    "title": "Underneath the Tree",
+    "subtitle": "The complete chorus of the Kelly Clarkson song: the title call and its falling answer, twice, ending on the tonic",
+    "tempoBpm": 160,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 6.12,
+      "level": "hard"
+    }
   }
 ];

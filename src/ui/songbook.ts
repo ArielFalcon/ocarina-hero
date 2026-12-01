@@ -502,6 +502,11 @@ group('Pop', ['Pop'], 'microphone', [
   ['catalogue-feliz-navidad', 'Feliz Navidad', { collections: ['christmas'], artist: 'José Feliciano', aliases: ['Jose Feliciano', 'Christmas', 'Navidad'], icon: 'star' }],
   ['catalogue-jingle-bell-rock', 'Jingle Bell Rock', { collections: ['christmas'], artist: 'Bobby Helms', aliases: ['Joseph Carleton Beal', 'James Ross Boothe', 'Christmas'], icon: 'star' }],
   ['catalogue-wonderful-christmastime-refrain', 'Wonderful Christmastime', { collections: ['christmas'], artist: 'Paul McCartney', aliases: ['Wonderful Christmas Time', 'Wings', 'Christmas'], icon: 'star' }],
+  ['catalogue-let-it-snow', 'Let It Snow! Let It Snow! Let It Snow!', { collections: ['christmas'], artist: 'Dean Martin', aliases: ['Let It Snow', 'Frank Sinatra', 'Sammy Cahn', 'Jule Styne', 'Christmas'], icon: 'star' }],
+  ['catalogue-its-the-most-wonderful-time-of-the-year', 'It’s the Most Wonderful Time of the Year', { collections: ['christmas'], artist: 'Andy Williams', aliases: ['It\'s the Most Wonderful Time of the Year', 'Most Wonderful Time of the Year', 'Edward Pola', 'George Wyle', 'Christmas'], icon: 'star' }],
+  ['catalogue-santa-tell-me', 'Santa Tell Me', { collections: ['christmas'], artist: 'Ariana Grande', aliases: ['Christmas'], icon: 'star' }],
+  ['catalogue-snowman', 'Snowman', { collections: ['christmas'], artist: 'Sia', aliases: ['Everyday Is Christmas', 'Christmas'], icon: 'star' }],
+  ['catalogue-underneath-the-tree', 'Underneath the Tree', { collections: ['christmas'], artist: 'Kelly Clarkson', aliases: ['Wrapped in Red', 'Christmas'], icon: 'star' }],
 ]);
 
 // Classics

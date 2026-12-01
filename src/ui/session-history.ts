@@ -1,4 +1,5 @@
 import { VISIT_OUTCOMES, type VisitOutcome, type VisitSong } from '../core/suggestions';
+import { readHandoff, type PageHandoff } from '../core/usage-counters';
 import type { ViewArm } from '../core/view-time';
 import type { Progress } from './progress';
 import { readStored, sessionStore, writeStored, type StorageLike } from './storage';
@@ -59,18 +60,18 @@ export function currentVisit(): Visit {
   return tabVisit;
 }
 
-/** The view a followed suggestion leads to, waiting in session storage for the song page the click loads. */
-const FOLLOWED_SUGGESTION_STORAGE = 'ocarina.followed-suggestion.v1';
+/** The click that left the previous page of the tab (see `arrivalEntry` in `src/core/view-time.ts`). */
+export const PAGE_HANDOFF_STORAGE = 'ocarina.page-handoff.v1';
 
-/** The player followed a suggestion to the view `key`; the next page of the tab reads it once. */
-export function followSuggestion(key: string, storage: StorageLike | undefined = sessionStore()): void {
-  writeStored(FOLLOWED_SUGGESTION_STORAGE, key, storage ?? null);
+/** The player leaves this page for another page of the site; the next page of the tab reads it once. */
+export function handOff(handoff: PageHandoff, storage: StorageLike | undefined = sessionStore()): void {
+  writeStored(PAGE_HANDOFF_STORAGE, handoff, storage ?? null);
 }
 
-/** The suggestion followed from the previous page, removed as it is read so only one page is tagged by it. */
-export function takeFollowedSuggestion(storage: StorageLike | undefined = sessionStore()): string | null {
+/** The click that left the previous page, removed as it is read so only one page is tagged by it. */
+export function takeHandoff(storage: StorageLike | undefined = sessionStore()): PageHandoff | null {
   const store = storage ?? null;
-  const { value } = readStored(FOLLOWED_SUGGESTION_STORAGE, stored => typeof stored === 'string' ? stored : null, store);
-  if (value !== null) writeStored(FOLLOWED_SUGGESTION_STORAGE, null, store);
-  return value;
+  const { value, readable } = readStored(PAGE_HANDOFF_STORAGE, stored => stored, store);
+  if (readable && value !== null) writeStored(PAGE_HANDOFF_STORAGE, null, store);
+  return readHandoff(value);
 }

@@ -2,18 +2,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { createViewTimer, DAY_MS, MAX_VIEW_DEPTH, MAX_VIEW_SECONDS, measuredView, type ViewArm, type ViewReport } from '../src/core/view-time';
+import { arrivalEntry, createViewTimer, DAY_MS, HANDOFF_MAX_AGE_MS, MAX_VIEW_DEPTH, MAX_VIEW_SECONDS, measuredView, type ViewArm, type ViewEntry, type ViewReport } from '../src/core/view-time';
 import { handlePost, MAX_BATCH_VIEWS, VIEW_RETENTION_DAYS } from '../src/server/view-time';
-import type { Database } from '../src/server/popularity';
-import { followSuggestion, takeFollowedSuggestion } from '../src/ui/session-history';
+import { resetSongIds, type Database, type PopularityEnv } from '../src/server/popularity';
+import { handOff, PAGE_HANDOFF_STORAGE, takeHandoff } from '../src/ui/session-history';
 
 const DAY = 20_000;
 const START = DAY * DAY_MS + 1_000;
 
-function timer(start = START, arm?: ViewArm) {
+function timer(start = START, arm?: ViewArm, arrival?: (key: string) => ViewEntry) {
   let clock = start;
   let ids = 0;
-  const views = createViewTimer({ now: () => clock, device: () => 'mobile', id: () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`, arm: () => arm });
+  const views = createViewTimer({ now: () => clock, device: () => 'mobile', id: () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`, arm: () => arm, arrival });
   return { views, advance: (ms: number) => { clock += ms; } };
 }
 
@@ -53,51 +53,60 @@ test('entering another view closes the previous one; later views count as in-app
   assert.deepEqual(seconds(views.take()), [['song', 'spa', 15]], 'closed views leave once; the open one keeps reporting');
 });
 
-test('a song opened from a suggestion is tagged as such, with the visit arm, and only that navigation', () => {
-  const { views, advance } = timer(START, 'ranked');
-  views.enter('song', 'song:megalovania', true);
+test('the page\'s first view takes the entry its arrival names; every later view is an in-page navigation', () => {
+  const arrivals: string[] = [];
+  const { views, advance } = timer(START, 'ranked', key => { arrivals.push(key); return key === 'song:take-on-me' ? 'suggestion' : 'internal'; });
+  views.enter('song', 'song:take-on-me', true, 'take-on-me');
   advance(5_000);
-  views.suggested('song:take-on-me');
   views.enter('songbook', 'catalog', true);
   advance(5_000);
-  views.enter('song', 'song:take-on-me', true);
-  advance(5_000);
-  views.suggested('song:in-the-end');
-  views.enter('song', 'song:in-the-end', true);
-  advance(5_000);
-  views.enter('song', 'song:megalovania', true);
+  views.enter('song', 'song:take-on-me', true, 'take-on-me');
   advance(5_000);
   const reports = views.take();
-  assert.deepEqual(reports.map(report => report.entry), ['load', 'spa', 'spa', 'suggestion', 'spa'],
-    'a suggestion counts only for the song it named, and any other navigation drops it');
+  assert.deepEqual(reports.map(report => report.entry), ['suggestion', 'spa', 'spa']);
+  assert.deepEqual(arrivals, ['song:take-on-me'], 'the arrival is asked once, for the first view');
   assert.ok(reports.every(report => report.arm === 'ranked'));
-  const plain = timer();
-  plain.views.enter('song', 'song:megalovania', true);
-  plain.advance(2_000);
-  assert.ok(!('arm' in plain.views.take()[0]!), 'a visit without an arm reports none');
+  const other = timer(START, undefined, () => 'internal');
+  other.views.enter('songbook', 'catalog', true);
+  other.advance(2_000);
+  const [first] = other.views.take();
+  assert.equal(first!.entry, 'internal');
+  assert.ok(!('arm' in first!), 'a visit without an arm reports none');
 });
 
-test('a suggestion followed on the previous page tags the view this page opens on, only when it is that song', () => {
-  const followed = timer();
-  followed.views.suggested('song:take-on-me');
-  followed.views.enter('song', 'song:take-on-me', true);
-  followed.advance(5_000);
-  const elsewhere = timer();
-  elsewhere.views.suggested('song:take-on-me');
-  elsewhere.views.enter('song', 'song:in-the-end', true);
-  elsewhere.advance(5_000);
-  assert.deepEqual([...followed.views.take(), ...elsewhere.views.take()].map(report => report.entry), ['suggestion', 'load']);
+test('a song view names its song; other views name none', () => {
+  const { views, advance } = timer();
+  views.enter('song', 'song:megalovania', true, 'megalovania');
+  advance(2_000);
+  views.enter('songbook', 'catalog', true);
+  advance(2_000);
+  assert.deepEqual(views.take().map(report => [report.kind, report.song]), [['song', 'megalovania'], ['songbook', undefined]]);
 });
 
-test('the suggestion a click followed is handed to the next page of the tab once, and lost when storage is blocked', () => {
+const HANDOFF = { to: 'song:take-on-me', from: 'megalovania', via: 'suggestion', at: START } as const;
+
+test('a page reached from inside the site is internal, or a suggestion when the click that left the previous page says so', () => {
+  const at = (overrides: Partial<Parameters<typeof arrivalEntry>[1]> = {}) => arrivalEntry('song:take-on-me', { arrival: 'navigate', handoff: null, referrerInternal: false, now: START + 2_000, ...overrides });
+  assert.equal(at(), 'load', 'an external landing');
+  assert.equal(at({ handoff: HANDOFF }), 'suggestion');
+  assert.equal(at({ handoff: { ...HANDOFF, via: 'songbook' } }), 'internal');
+  assert.equal(at({ handoff: { ...HANDOFF, to: 'song:in-the-end' }, referrerInternal: false }), 'load', 'a handoff names one destination only');
+  assert.equal(at({ handoff: { ...HANDOFF, at: START - HANDOFF_MAX_AGE_MS } }), 'load', 'a click that never navigated goes stale');
+  assert.equal(at({ referrerInternal: true }), 'internal', 'a same-origin referrer counts without a handoff (pages without the app, blocked storage)');
+  for (const arrival of ['reload', 'back_forward'] as const) assert.equal(at({ arrival, referrerInternal: true }), 'load', `${arrival} keeps its referrer but is no move`);
+});
+
+test('the click that leaves a page is handed to the next page of the tab once, and lost when storage is blocked', () => {
   const values = new Map<string, string>();
   const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
-  followSuggestion('song:take-on-me', storage);
-  assert.equal(takeFollowedSuggestion(storage), 'song:take-on-me');
-  assert.equal(takeFollowedSuggestion(storage), null, 'a later page of the tab is not tagged again');
+  handOff(HANDOFF, storage);
+  assert.deepEqual(takeHandoff(storage), HANDOFF);
+  assert.equal(takeHandoff(storage), null, 'a later page of the tab is not tagged again');
+  values.set(PAGE_HANDOFF_STORAGE, JSON.stringify({ ...HANDOFF, via: 'teleport' }));
+  assert.equal(takeHandoff(storage), null, 'an unknown handoff is dropped');
   const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
-  followSuggestion('song:take-on-me', blocked);
-  assert.equal(takeFollowedSuggestion(blocked), null);
+  handOff(HANDOFF, blocked);
+  assert.equal(takeHandoff(blocked), null);
 });
 
 test('a view reports the deepest scroll it reached, rounded and capped; scrolling deeper alone is news to report', () => {
@@ -144,9 +153,10 @@ const CREATED = migration('0004_view_time.sql');
 const DAY_KEYED = migration('0005_view_time_day_key.sql');
 const WITH_ARM = migration('0006_view_arm.sql');
 const WITH_DEPTH = migration('0007_view_depth.sql');
+const USAGE = migration('0008_usage_counters.sql');
 
 /** Storage as production has it; `schema` picks an earlier one, which deploys may still meet. */
-function database(schema = [CREATED, DAY_KEYED, WITH_ARM, WITH_DEPTH]) {
+function database(schema = [CREATED, DAY_KEYED, WITH_ARM, WITH_DEPTH, USAGE]) {
   const sql = new DatabaseSync(':memory:');
   for (const step of schema) sql.exec(step);
   const db: Database = {
@@ -164,24 +174,50 @@ function database(schema = [CREATED, DAY_KEYED, WITH_ARM, WITH_DEPTH]) {
 
 const rows = (sql: DatabaseSync, columns = 'view, day, kind, device, entry, seconds') => (sql.prepare(`SELECT ${columns} FROM view_time ORDER BY view`).all() as Record<string, unknown>[]).map(row => ({ ...row }));
 
-function post(db: Database | undefined, body: unknown, now = START, origin: string | null = 'https://ocarinahero.app') {
+/** The catalogue the build publishes, as `/song-ids.json`. */
+const CATALOGUE = ['megalovania', 'take-on-me', 'in-the-end'];
+const assets = { fetch: async () => Response.json(CATALOGUE) };
+
+function post(db: Database | undefined, body: unknown, now = START, origin: string | null = 'https://ocarinahero.app', env: Omit<PopularityEnv, 'DB'> = { ASSETS: assets }) {
+  resetSongIds();
   const headers = new Headers({ 'Content-Type': 'application/json' });
   if (origin) headers.set('Origin', origin);
   const request = new Request('https://ocarinahero.app/api/view-time', { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) });
-  return handlePost({ request, env: { DB: db }, waitUntil: () => {} }, now);
+  return handlePost({ request, env: { DB: db, ...env }, waitUntil: () => {} }, now);
 }
 
 const report = (overrides: Partial<ViewReport> = {}): ViewReport => ({
   view: '11111111-2222-4333-8444-555555555555', day: DAY, kind: 'song', device: 'mobile', entry: 'load', seconds: 40, ...overrides,
 });
 
-for (const [label, schema] of [['day-keyed table', undefined], ['table before the day key, while a deploy waits for the migration', [CREATED, WITH_ARM, WITH_DEPTH]]] as const) test(`a view is stored once with its longest reported time, whatever order the reports arrive in (${label})`, async () => {
+for (const [label, schema] of [['day-keyed table', undefined], ['table before the day key, while a deploy waits for the migration', [CREATED, WITH_ARM, WITH_DEPTH, USAGE]]] as const) test(`a view is stored once with its longest reported time, whatever order the reports arrive in (${label})`, async () => {
   const { db, sql } = database(schema);
   assert.equal((await post(db, { views: [report({ seconds: 40 })] })).status, 204);
   assert.equal((await post(db, { views: [report({ seconds: 130 })] })).status, 204);
   assert.equal((await post(db, { views: [report({ seconds: 70, kind: 'other' })] })).status, 204);
   assert.deepEqual(rows(sql), [{ view: report().view, day: DAY, kind: 'song', device: 'mobile', entry: 'load', seconds: 130 }],
     'a late, shorter report neither shrinks the time nor rewrites what the view was');
+});
+
+test('a report from a tab older than the song measure is stored exactly as before, without the catalogue', async () => {
+  const { db, sql } = database();
+  assert.equal((await post(db, { views: [report({ arm: 'ranked', depth: 300 })] }, START, 'https://ocarinahero.app', {})).status, 204);
+  assert.deepEqual(rows(sql, 'view, day, kind, device, entry, seconds, arm, depth, song'), [
+    { view: report().view, day: DAY, kind: 'song', device: 'mobile', entry: 'load', seconds: 40, arm: 'ranked', depth: 300, song: null },
+  ]);
+});
+
+test('a song view stores its catalogue song and an internal entry; a song the catalogue lost is stored as none', async () => {
+  const { db, sql } = database();
+  const lost = report({ view: 'aaaaaaaa-2222-4333-8444-555555555555', song: 'removed-song' });
+  assert.equal((await post(db, { views: [report({ song: 'take-on-me', entry: 'internal' }), lost] })).status, 204);
+  assert.equal((await post(db, { views: [report({ song: 'megalovania', seconds: 90 })] })).status, 204);
+  assert.deepEqual(rows(sql, 'view, entry, song, seconds'), [
+    { view: report().view, entry: 'internal', song: 'take-on-me', seconds: 90 },
+    { view: lost.view, entry: 'load', song: null, seconds: 40 },
+  ], 'a known view keeps the song it was first stored with');
+  for (const invalid of [report({ kind: 'songbook', song: 'take-on-me' }), report({ song: 42 as never })]) assert.equal((await post(db, { views: [invalid] })).status, 400);
+  assert.equal((await post(db, { views: [report({ song: 'take-on-me' })] }, START, 'https://ocarinahero.app', {})).status, 503, 'a named song needs the catalogue');
 });
 
 test('the arm and the suggestion entry are stored; a report without an arm, from an older tab, still is', async () => {

@@ -89,8 +89,8 @@ export async function songPlays(db: Database, ids: readonly string[]): Promise<P
 
 let songIds: Promise<Set<string>> | null = null;
 
-/** The catalogue ids the build publishes; loaded once per isolate and retried after a failure. */
-async function knownSongs(env: PopularityEnv): Promise<Set<string>> {
+/** The catalogue ids the build publishes; loaded once per isolate and retried after a failure. The view-time endpoint shares it. */
+export async function knownSongs(env: PopularityEnv): Promise<Set<string>> {
   songIds ??= (async () => {
     const response = await env.ASSETS!.fetch('https://assets.local/song-ids.json');
     if (!response.ok) throw new Error(`song-ids.json: ${response.status}`);

@@ -4,14 +4,20 @@
  * A view is one route of the app: the first one arrives with the page load (every song is its own page), later ones
  * by in-page navigation between the hash views. Each view gets a random id that names nothing but that view; no visitor or session data is kept.
  * A view also reports how deep its content was scrolled, to see how far down a placement would still be seen.
+ * A song view names its catalogue song, so time and suggestions can be read per song.
  */
+import type { PageHandoff } from './usage-counters';
 
 export const VIEW_KINDS = ['song', 'songbook', 'popular', 'other'] as const;
 export type ViewKind = typeof VIEW_KINDS[number];
 export const VIEW_DEVICES = ['mobile', 'desktop'] as const;
 export type ViewDevice = typeof VIEW_DEVICES[number];
-/** How the view was reached: with the page load, by in-page navigation (hash views), or by following a song suggestion. */
-export const VIEW_ENTRIES = ['load', 'spa', 'suggestion'] as const;
+/**
+ * How the view was reached: `load` is a page load from outside the site (a search result, a shared link, a typed address,
+ * a reload or the history buttons); `internal` a page load from a link or button of another page of the site; `suggestion`
+ * such a load from a song suggestion; `spa` an in-page navigation between the hash views. See `arrivalEntry`.
+ */
+export const VIEW_ENTRIES = ['load', 'spa', 'suggestion', 'internal'] as const;
 export type ViewEntry = typeof VIEW_ENTRIES[number];
 /** The suggestion experiment arm of the visit: `control` keeps the old next-song behavior, `ranked` shows ranked suggestions. */
 export const VIEW_ARMS = ['control', 'ranked'] as const;
@@ -36,6 +42,8 @@ export interface ViewReport {
   arm?: ViewArm;
   /** Deepest scroll of the view so far, in whole CSS pixels from its top; absent from tabs older than the measure. */
   depth?: number;
+  /** The catalogue song of a song view; absent from other views and from tabs older than the measure. */
+  song?: string;
 }
 
 interface OpenView {
@@ -62,18 +70,40 @@ export interface ViewTimerOptions {
   id(): string;
   /** The visit's experiment arm, when it has one. */
   arm?(): ViewArm | undefined;
+  /** How the page was reached, asked once for the first view the page shows (its key); `load` when absent. */
+  arrival?(key: string): ViewEntry;
+}
+
+/** A click that left a page names its destination for this long; a later page is not its destination. */
+export const HANDOFF_MAX_AGE_MS = 5 * 60_000;
+
+export interface ArrivalFacts {
+  /** The Navigation Timing type of the page load. */
+  arrival: 'navigate' | 'reload' | 'back_forward' | 'prerender';
+  /** What the click that left the previous page of the tab wrote for this page, if anything. */
+  handoff: PageHandoff | null;
+  /** The page's referrer is a page of this site. */
+  referrerInternal: boolean;
+  now: number;
+}
+
+/**
+ * How the page's first view (`key`) was reached. The root is the click that leaves a page: it hands its destination,
+ * how it was chosen and the song it left to the next page of the tab, in session storage (`src/ui/session-history.ts`),
+ * and that page reads it once. A same-origin referrer also counts as internal, for links from pages that do not run the
+ * app (the hubs, the info pages) and for tabs where session storage is blocked. A reload or the history buttons bring
+ * back a page already reached, so they stay `load` whatever their referrer.
+ */
+export function arrivalEntry(key: string, { arrival, handoff, referrerInternal, now }: ArrivalFacts): ViewEntry {
+  if (handoff && handoff.to === key && now - handoff.at < HANDOFF_MAX_AGE_MS && handoff.at <= now) return handoff.via === 'suggestion' ? 'suggestion' : 'internal';
+  return arrival === 'navigate' && referrerInternal ? 'internal' : 'load';
 }
 
 export interface ViewTimer {
-  /** The route now on screen; entering the view already open (same key) continues it. */
-  enter(kind: ViewKind, key: string, visible: boolean): void;
+  /** The route now on screen, with its song for a song view; entering the view already open (same key) continues it. */
+  enter(kind: ViewKind, key: string, visible: boolean, song?: string): void;
   /** The view's content is scrolled `offset` pixels down; only its deepest point is kept. */
   scrolled(offset: number): void;
-  /**
-   * The player followed a suggestion to this view; only the next entry, and only into this view, counts as reached by it.
-   * Before the page's first view it is the suggestion the previous page's click followed: that view is tagged, not `load`.
-   */
-  suggested(key: string): void;
   setVisible(visible: boolean): void;
   /** Reports for closed views and for the open view's time gained since its last report; closed views leave here. */
   take(): ViewReport[];
@@ -81,10 +111,10 @@ export interface ViewTimer {
   closedCount(): number;
 }
 
-export function createViewTimer({ now, device, id, arm = () => undefined }: ViewTimerOptions): ViewTimer {
+export function createViewTimer({ now, device, id, arm = () => undefined, arrival = () => 'load' }: ViewTimerOptions): ViewTimer {
   let current: OpenView | null = null;
   let closed: OpenView[] = [];
-  let suggestedKey: string | null = null;
+  let firstShown = false;
 
   const pause = (view: OpenView, at: number): void => {
     if (view.visibleSince === null) return;
@@ -101,15 +131,15 @@ export function createViewTimer({ now, device, id, arm = () => undefined }: View
   };
 
   return {
-    enter(kind, key, visible) {
+    enter(kind, key, visible, song) {
       if (current?.key === key) return;
       const at = now();
-      const entry: ViewEntry = suggestedKey === key ? 'suggestion' : !current ? 'load' : 'spa';
-      suggestedKey = null;
+      const entry: ViewEntry = firstShown ? 'spa' : arrival(key);
+      firstShown = true;
       if (current) { pause(current, at); closed.push(current); }
       const visitArm = arm();
       current = {
-        report: { view: id(), day: Math.floor(at / DAY_MS), kind, device: device(), entry, ...visitArm && { arm: visitArm } },
+        report: { view: id(), day: Math.floor(at / DAY_MS), kind, device: device(), entry, ...visitArm && { arm: visitArm }, ...song && { song } },
         key,
         visibleMs: 0,
         visibleSince: visible ? at : null,
@@ -121,7 +151,6 @@ export function createViewTimer({ now, device, id, arm = () => undefined }: View
     scrolled(offset) {
       if (current) current.depth = Math.max(current.depth, Math.min(MAX_VIEW_DEPTH, Math.round(offset)));
     },
-    suggested(key) { suggestedKey = key; },
     setVisible(visible) {
       if (!current) return;
       const at = now();

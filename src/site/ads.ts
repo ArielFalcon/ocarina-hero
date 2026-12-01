@@ -77,7 +77,9 @@ export function adsLoaderUrl(config: AdsConfig): string {
 
 /**
  * One ad slot: a quiet labelled frame that reserves its size, with the ad unit the page requests when it nears the
- * screen. `variant` tells apart two elements of one placement (the song banner of the header and of the lesson).
+ * screen. The unit becomes an `adsbygoogle` element only when it is requested (src/ui/ads.ts): each AdSense push fills
+ * the first unprocessed `ins.adsbygoogle` of the page, hidden ones included, so no other unit may carry the class.
+ * `variant` tells apart two elements of one placement (the song banner of the header and of the lesson).
  * Empty while ads are off or the placement has no ad unit.
  */
 export function adSlotHtml(placement: AdPlacement, config: AdsConfig = ADS, variant = ''): string {
@@ -90,7 +92,7 @@ export function adSlotHtml(placement: AdPlacement, config: AdsConfig = ADS, vari
   })].join(';');
   return `<aside class="ad-slot ad-slot--${placement}${variant ? ` ad-slot--${variant}` : ''}" aria-label="Advertisement" style="${size}">`
     + '<span class="ad-label" aria-hidden="true">Advertisement</span>'
-    + `<ins class="adsbygoogle ad-unit" data-ad-client="${config.client}" data-ad-slot="${slot}" data-ad-placement="${placement}"></ins></aside>`;
+    + `<ins class="ad-unit" data-ad-client="${config.client}" data-ad-slot="${slot}" data-ad-placement="${placement}"></ins></aside>`;
 }
 
 /**

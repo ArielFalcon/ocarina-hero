@@ -33,6 +33,8 @@ function request(unit: HTMLElement): void {
   if (placement === 'feed') requestedFeed.set(Number(unit.closest<HTMLElement>('[data-feed-ad]')?.dataset.feedAd), unit);
   unit.dataset.adRequested = 'true';
   if (budget.spent(placement)) hideUnrequestable(placement);
+  // Each push fills the first unprocessed ins.adsbygoogle of the page, so only a requested unit carries the class.
+  unit.classList.add('adsbygoogle');
   if (!loaderAdded) {
     loaderAdded = true;
     const script = document.createElement('script');
@@ -80,7 +82,7 @@ export function startAds(): void {
     return observer;
   };
   const watch = (root: ParentNode) => {
-    for (const unit of root.querySelectorAll<HTMLElement>('ins.adsbygoogle:not([data-ad-requested])')) {
+    for (const unit of root.querySelectorAll<HTMLElement>('ins.ad-unit:not([data-ad-requested])')) {
       observerFor(unit.dataset.adPlacement as AdPlacement).observe(unit.closest('.feed-ad') ?? unit);
     }
   };

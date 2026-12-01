@@ -25,7 +25,10 @@ test('with the flag on every placement is a labelled manual ad unit that reserve
     const html = adSlotHtml(placement, ON);
     assert.ok(html.includes(`style="${expected[placement]}"`), placement);
     assert.ok(html.includes('aria-label="Advertisement"') && html.includes('>Advertisement</span>'), placement);
-    assert.ok(html.includes(`<ins class="adsbygoogle ad-unit" data-ad-client="${ON.client}" data-ad-slot="${SLOTS[placement]}"`), placement);
+    assert.ok(html.includes(`<ins class="ad-unit" data-ad-client="${ON.client}" data-ad-slot="${SLOTS[placement]}"`), placement);
+    // AdSense fills the first unprocessed ins.adsbygoogle in the page on each push, hidden ones included, so a unit
+    // carries the class only from its own request: a push can never land on a hidden twin or an unreached slot.
+    assert.ok(!html.includes('adsbygoogle'), `${placement} is not an AdSense unit until it is requested`);
     assert.ok(!/data-ad-format|data-full-width-responsive/.test(html), 'fixed sizes, never an auto-sized unit that could shift the page');
   }
 });

@@ -1,4 +1,5 @@
 import type { Suggestion, VisitOutcome } from '../../core/suggestions';
+import type { SuggestionReasonKind, SuggestionSurface } from '../../core/usage-counters';
 import { songCardsHtml } from '../../site/song-article';
 import { UP_NEXT_COUNT } from '../../site/song-pages';
 import { nextSong } from '../featured';
@@ -6,6 +7,7 @@ import { loadPopular, type PopularEntry } from '../popularity';
 import { completedIds } from '../progress';
 import { currentVisit } from '../session-history';
 import { songSuggestions, suggestionLink } from '../song-affinity';
+import { outcomeReached, suggestionFollowed, suggestionsSeen, suggestionsShowing } from '../view-time';
 import type { SongbookEntry } from '../songbook';
 import { APP_BASE, nextSongButton, songComplete, state } from './state';
 import { must } from './dom';
@@ -46,8 +48,16 @@ export function lessonSuggestions(count = 3): Suggestion<SongbookEntry>[] {
 
 /** How far the player went with the lesson's song in this visit. */
 export function recordOutcome(outcome: VisitOutcome): void {
-  if (state.selectedEntry) currentVisit().record(state.selectedEntry.id, outcome);
+  if (!state.selectedEntry) return;
+  currentVisit().record(state.selectedEntry.id, outcome);
+  outcomeReached(state.selectedEntry.id, outcome);
 }
+
+interface ShownPick { surface: SuggestionSurface; slot: number; reason: SuggestionReasonKind }
+/** The song the Next button offers, and where and why. */
+let nextPick: ShownPick & { song: string } | null = null;
+/** The Up next cards as they show now, by song. */
+let upNextPicks = new Map<string, ShownPick>();
 
 /**
  * At the end of the song: another run and the song to play next, the ranked visit's first suggestion.
@@ -58,8 +68,15 @@ export function offerNextStep(after: 'listen' | 'practice'): void {
   const entry = state.selectedEntry;
   const ranked = rankedVisit();
   if (!entry || (!ranked && after === 'listen')) return;
-  const upcoming = ranked ? lessonSuggestions(1)[0]?.song : nextSong(catalogue.entries, entry.id, completedIds(state.progress));
+  const pick = ranked ? lessonSuggestions(1)[0] : undefined;
+  const upcoming = ranked ? pick?.song : nextSong(catalogue.entries, entry.id, completedIds(state.progress));
   nextSongButton.hidden = !upcoming;
+  nextPick = upcoming ? { surface: ranked ? 'next' : 'next-tier', slot: 1, reason: pick?.reason.kind ?? 'tier', song: upcoming.id } : null;
+  if (nextPick) {
+    // The button shows in the end-of-song panel, in front of the player: shown is seen.
+    suggestionsShowing(nextPick.surface, [nextPick.reason]);
+    suggestionsSeen(nextPick.surface);
+  }
   if (upcoming) {
     nextSongButton.querySelector('.stitched-label')!.textContent = ranked ? `Next: ${upcoming.title}` : upcoming.title;
     nextSongButton.setAttribute('aria-label', `Next song: ${upcoming.title}`);
@@ -79,11 +96,23 @@ let upNextHeld = false;
 let upNextHtml = '';
 
 function fillUpNext(): void {
-  const links = lessonSuggestions(UP_NEXT_COUNT).map(pick => suggestionLink(pick, catalogue.entries));
-  const html = songCardsHtml(links, APP_BASE);
+  const picks = lessonSuggestions(UP_NEXT_COUNT);
+  const html = songCardsHtml(picks.map(pick => suggestionLink(pick, catalogue.entries)), APP_BASE);
   if (html === upNextHtml) return;
   upNextHtml = html;
   upNextCards.innerHTML = html;
+  upNextPicks = new Map(picks.map((pick, index) => [pick.song.id, { surface: 'up-next', slot: index + 1, reason: pick.reason.kind }]));
+  suggestionsShowing('up-next', picks.map(pick => pick.reason.kind));
+}
+
+/** The player follows an Up next card to its song's page. */
+export function upNextFollowed(songId: string): void {
+  suggestionFollowed(songId, upNextPicks.get(songId));
+}
+
+/** The player follows the Next button to its song's page. */
+export function nextFollowed(songId: string): void {
+  suggestionFollowed(songId, nextPick?.song === songId ? nextPick : undefined);
 }
 
 /** The Up next strip of a ranked visit's song lesson, ranked again whenever another song opens. */
@@ -102,3 +131,8 @@ function refreshUpNext(): void {
 }
 
 for (const type of ['pointerover', 'touchstart', 'focusin'] as const) upNext.addEventListener(type, () => { upNextHeld = true; }, { passive: true });
+
+// The strip counts as seen once half of it is on screen; a hidden strip never intersects.
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) suggestionsSeen('up-next'); }, { threshold: 0.5 }).observe(upNext);
+} else suggestionsSeen('up-next');

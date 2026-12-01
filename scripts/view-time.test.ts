@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { arrivalEntry, createViewTimer, DAY_MS, HANDOFF_MAX_AGE_MS, MAX_VIEW_DEPTH, MAX_VIEW_SECONDS, measuredView, type ViewArm, type ViewEntry, type ViewReport } from '../src/core/view-time';
+import { arrivalEntry, createViewTimer, songOfView, DAY_MS, HANDOFF_MAX_AGE_MS, MAX_VIEW_DEPTH, MAX_VIEW_SECONDS, measuredView, type ViewArm, type ViewEntry, type ViewReport } from '../src/core/view-time';
 import { handlePost, MAX_BATCH_VIEWS, VIEW_RETENTION_DAYS } from '../src/server/view-time';
 import { resetSongIds, type Database, type PopularityEnv } from '../src/server/popularity';
 import { handOff, PAGE_HANDOFF_STORAGE, takeHandoff } from '../src/ui/session-history';
@@ -141,6 +141,8 @@ test('a view entered while the page is hidden starts counting when it becomes vi
 
 test('a lesson is measured as its song, and free play, the workshop and settings as other views', () => {
   assert.deepEqual(measuredView('lesson', 'megalovania'), { kind: 'song', key: 'song:megalovania' });
+  assert.equal(songOfView(measuredView('lesson', 'megalovania').key), 'megalovania');
+  assert.equal(songOfView(measuredView('lesson', null).key), null);
   assert.deepEqual(measuredView('lesson', null), { kind: 'other', key: 'free' });
   assert.deepEqual(measuredView('catalog', 'megalovania'), { kind: 'songbook', key: 'catalog' }, 'a song kept selected behind the Songbook does not count');
   assert.deepEqual(measuredView('popular', null), { kind: 'popular', key: 'popular' });

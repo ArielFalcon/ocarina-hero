@@ -64,6 +64,11 @@ export function measuredView(view: 'catalog' | 'popular' | 'lesson' | 'workshop'
   return { kind: 'other', key: view };
 }
 
+/** The song of a view key from `measuredView`, or null for another view. */
+export function songOfView(key: string): string | null {
+  return key.startsWith('song:') ? key.slice('song:'.length) : null;
+}
+
 export interface ViewTimerOptions {
   now(): number;
   device(): ViewDevice;
@@ -95,8 +100,14 @@ export interface ArrivalFacts {
  * back a page already reached, so they stay `load` whatever their referrer.
  */
 export function arrivalEntry(key: string, { arrival, handoff, referrerInternal, now }: ArrivalFacts): ViewEntry {
-  if (handoff && handoff.to === key && now - handoff.at < HANDOFF_MAX_AGE_MS && handoff.at <= now) return handoff.via === 'suggestion' ? 'suggestion' : 'internal';
+  const matched = handoffFor(key, handoff, now);
+  if (matched) return matched.via === 'suggestion' ? 'suggestion' : 'internal';
   return arrival === 'navigate' && referrerInternal ? 'internal' : 'load';
+}
+
+/** The handoff when it names the view `key` and is recent: then it tells how this page was reached. */
+export function handoffFor(key: string, handoff: PageHandoff | null, now: number): PageHandoff | null {
+  return handoff && handoff.to === key && handoff.at <= now && now - handoff.at < HANDOFF_MAX_AGE_MS ? handoff : null;
 }
 
 export interface ViewTimer {

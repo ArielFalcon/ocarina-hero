@@ -1,5 +1,6 @@
-import { arrivalEntry, createViewTimer, measuredView, type ViewReport } from '../core/view-time';
-import type { MoveVia } from '../core/usage-counters';
+import type { VisitOutcome } from '../core/suggestions';
+import { beaconBodies, createUsageLog, type FollowedSuggestion, type MoveVia, type SuggestionReasonKind, type SuggestionSurface } from '../core/usage-counters';
+import { arrivalEntry, createViewTimer, DAY_MS, handoffFor, measuredView, songOfView } from '../core/view-time';
 import { MAX_BATCH_VIEWS } from '../server/view-time';
 import { documentArrival } from './arrival';
 import { parseLocation } from './route';
@@ -19,34 +20,34 @@ const referrerInternal = (() => {
   try { return !!document.referrer && new URL(document.referrer).origin === location.origin; } catch { return false; }
 })();
 
+const usage = createUsageLog({ now: () => Date.now(), arm: () => currentVisit().arm });
 const timer = createViewTimer({
   now: () => Date.now(),
   device: () => wide.matches ? 'desktop' : 'mobile',
   id: () => crypto.randomUUID(),
   arm: () => currentVisit().arm,
-  arrival: key => arrivalEntry(key, { arrival: documentArrival(), handoff, referrerInternal, now: Date.now() }),
+  arrival: key => {
+    const now = Date.now();
+    const matched = handoffFor(key, handoff, now);
+    if (matched) usage.arrived(matched, songOfView(key));
+    return arrivalEntry(key, { arrival: documentArrival(), handoff, referrerInternal, now });
+  },
 });
 
 /** The song this page shows or last showed; the song a player leaves when a link takes them to another page. */
 let pageSong: string | null = null;
 
-/** Fire and forget, like plays. */
-function send(reports: ViewReport[]): void {
-  for (let start = 0; start < reports.length; start += MAX_BATCH_VIEWS) {
-    const views = reports.slice(start, start + MAX_BATCH_VIEWS);
-    fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ views }), keepalive: true }).catch(() => {});
+/** The views and counters that grew since the last report, in one request (more only past a batch cap); fire and forget, like plays. */
+function flush(): void {
+  for (const body of beaconBodies(timer.take(), usage.take(), MAX_BATCH_VIEWS)) {
+    fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(() => {});
   }
 }
 
-function flush(): void {
-  const reports = timer.take();
-  if (reports.length > 0) send(reports);
-}
-
-/** The player leaves for the page of `songId` (or another app view key), chosen `via`; the next page reads it once. */
-export function navigatingTo(songId: string, via: MoveVia): void {
+/** The player leaves for the page of `songId`, chosen `via`; the next page reads it once. */
+export function navigatingTo(songId: string, via: MoveVia, suggestion?: FollowedSuggestion): void {
   if (!enabled) return;
-  handOff({ to: measuredView('lesson', songId).key, from: pageSong, via, at: Date.now() });
+  handOff({ to: measuredView('lesson', songId).key, from: pageSong, via, at: Date.now(), ...suggestion && { suggestion } });
 }
 
 /**
@@ -88,7 +89,28 @@ export function viewEntered(view: AppView, songId: string | null): void {
   if (timer.closedCount() >= MAX_BATCH_VIEWS) flush();
 }
 
-/** The player chose a suggested song, which loads as its own page; that page reports its view as reached by a suggestion. */
-export function suggestionFollowed(songId: string): void {
-  navigatingTo(songId, 'suggestion');
+/** A suggestion surface now shows these slots (one reason each); an empty list is nothing shown. */
+export function suggestionsShowing(surface: SuggestionSurface, reasons: readonly SuggestionReasonKind[]): void {
+  if (enabled) usage.showing(surface, reasons);
+}
+
+/** The player has a suggestion surface on screen. */
+export function suggestionsSeen(surface: SuggestionSurface): void {
+  if (enabled) usage.seen(surface);
+}
+
+/**
+ * The player chose a suggested song, which loads as its own page: the click counts for the suggestion, and that page
+ * reports its view as reached by it and adds its outcomes to it. Without the slot that showed it, the page is still tagged.
+ */
+export function suggestionFollowed(songId: string, shown?: { surface: SuggestionSurface; slot: number; reason: SuggestionReasonKind }): void {
+  if (!enabled) return;
+  const suggestion = shown && pageSong ? { ...shown, day: Math.floor(Date.now() / DAY_MS), arm: currentVisit().arm, from: pageSong, to: songId } : undefined;
+  if (suggestion) usage.clicked(suggestion);
+  navigatingTo(songId, 'suggestion', suggestion);
+}
+
+/** The player went as far as `outcome` with the lesson's song. */
+export function outcomeReached(songId: string, outcome: VisitOutcome): void {
+  if (enabled) usage.reached(songId, outcome);
 }

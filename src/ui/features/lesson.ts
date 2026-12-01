@@ -9,7 +9,7 @@ import { resetCombo, selectPassage } from './practice';
 import { playback, replay, stopPlayback } from './playback';
 import { catalogue } from './songbook';
 import { openSong, showView } from './navigation';
-import { suggestionFollowed } from '../view-time';
+import { nextFollowed, upNextFollowed } from './suggestions';
 import { sceneOnRestart } from './scenes';
 
 let shareResetTimer: number | undefined;
@@ -26,7 +26,7 @@ function switchLessonMode(practice: boolean): void {
 function followSuggestionLink(event: MouseEvent): void {
   const songId = (event.target as Element).closest<HTMLElement>('[data-song-link]')?.dataset.songLink;
   if (!songId || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  suggestionFollowed(songId);
+  upNextFollowed(songId);
 }
 
 export function bindLesson(): void {
@@ -99,7 +99,7 @@ export function bindLesson(): void {
   nextSongButton.addEventListener('click', () => {
     const entry = catalogue.entries.find(item => item.id === nextSongButton.dataset.song);
     if (!entry) return;
-    suggestionFollowed(entry.id);
+    nextFollowed(entry.id);
     openSong(entry);
   });
 

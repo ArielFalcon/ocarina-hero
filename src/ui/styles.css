@@ -1150,7 +1150,12 @@ html[data-ads='off'] .ad-slot { display: none !important; }
    songs (AdSense allows sticky ads on desktop only); from 800px there is none. */
 .ad-slot--list-top { margin: 14px calc(50% - 50cqw) 4px; border-inline: 0; border-radius: 0; }
 @media (min-width: 800px) { .ad-slot--list-top { display: none; } }
-.feed-ad { grid-column: 1 / -1; margin: 12px 0; }
+/* An in-feed place takes no space until its slot is requested: the places a page load never reaches, past its four
+   requests, leave no gap. Its zero-height box is what src/ui/ads.ts watches near the screen. */
+/* Padding, not margin: the kept Songbook place subtracts each place's box, so the box must hold all its room. */
+.feed-ad { grid-column: 1 / -1; padding: 12px 0; }
+.feed-ad:not(:has(.ad-unit[data-ad-requested])) { padding: 0; }
+.feed-ad:not(:has(.ad-unit[data-ad-requested])) > .ad-slot { display: none; }
 /* Below 340px the Songbook column beside the letter rail is narrower than any in-feed size: no in-feed ad there. */
 @media (max-width: 339px) { .feed-ad { display: none; } }
 @media (forced-colors: active) { .ad-slot { border-color: CanvasText; } }

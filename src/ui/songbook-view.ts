@@ -540,7 +540,7 @@ export class SongbookView {
     this.watchRows();
   }
 
-  /** The full, unfiltered list carries in-feed ads between its letter groups; a search or filter shows none. */
+  /** The full, unfiltered list carries in-feed ad slots between its letter groups, along its whole length; a search or filter shows none. */
   private withFeedAds(rows: string[], letters: readonly (string | undefined)[]): string[] {
     const positions = feedAdPositions(letters);
     for (let index = positions.length - 1; index >= 0; index--) {

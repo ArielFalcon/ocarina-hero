@@ -46,7 +46,7 @@ export const AD_SIZES: Readonly<Record<AdPlacement, { readonly phone: AdSize; re
 
 /**
  * Ad requests one page load may make per placement: one unit each (the twins of a placement, such as the Songbook
- * and Popular list-top units, share it) and four in-feed ads.
+ * and Popular list-top units, share it) and four in-feed ads, wherever in the list the visitor scrolls.
  */
 export const AD_REQUEST_LIMITS: Readonly<Record<AdPlacement, number>> = { 'song-banner': 1, 'song-rect': 1, 'list-top': 1, feed: 4 };
 /** Songs between two in-feed slots, and before the first one, so none shows on the first screen. */
@@ -79,15 +79,16 @@ export function adSlotHtml(placement: AdPlacement, config: AdsConfig = ADS, vari
 }
 
 /**
- * Rows of the Songbook list before which an in-feed slot goes: at the first letter group that starts at least
- * `FEED_AD_SPACING` songs after the list's start or the previous slot, at most `AD_REQUEST_LIMITS.feed` of them.
+ * Rows of the Songbook list before which an in-feed slot goes, along the whole list: at the first letter group that
+ * starts at least `FEED_AD_SPACING` songs after the list's start or the previous slot. A page load fills only the
+ * slots it reaches, up to its `AD_REQUEST_LIMITS.feed`, so a visit that lands mid-list still has slots near it.
  * `letters` holds, per song row, the letter it starts a group of, if any.
  */
 export function feedAdPositions(letters: readonly (string | undefined)[]): number[] {
   const positions: number[] = [];
   let since = 0;
   letters.forEach((letter, index) => {
-    if (positions.length < AD_REQUEST_LIMITS.feed && letter !== undefined && since >= FEED_AD_SPACING) {
+    if (letter !== undefined && since >= FEED_AD_SPACING) {
       positions.push(index);
       since = 0;
     }

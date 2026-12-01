@@ -31,10 +31,10 @@ test('with the flag on every placement is a labelled manual ad unit that reserve
   }
 });
 
-test('in-feed slots open letter groups at least twelve songs apart, never before the twelfth song, four at most', () => {
+test('in-feed slots open letter groups at least twelve songs apart along the whole list, never before the twelfth song', () => {
   // A letter group starts every five songs: rows 0, 5, 10, 15, ...
   const letters = Array.from({ length: 200 }, (_, index) => index % 5 === 0 ? 'x' : undefined);
-  assert.deepEqual(feedAdPositions(letters), [15, 30, 45, 60]);
+  assert.deepEqual(feedAdPositions(letters), [15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195], 'a page load that lands deep in the list still has slots near it');
   assert.deepEqual(feedAdPositions(letters.slice(0, 15)), [], 'a short list gets none');
   const long = Array.from({ length: 40 }, (_, index) => index === 3 || index === 12 || index === 30 ? 'x' : undefined);
   assert.deepEqual(feedAdPositions(long), [12, 30], 'exactly twelve songs before a group is enough');

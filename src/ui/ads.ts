@@ -4,7 +4,8 @@
  * function is a no-op unless the build has ads on (`__ADS__`), so with ads off the minifier drops this module's ad code
  * from the bundles.
  */
-import { ADS, AD_REQUEST_LIMITS, adRequestBudget, adsLoaderUrl, adSlotHtml, type AdPlacement } from '../site/ads';
+import { ADS, adRequestBudget, adsLoaderUrl, adSlotHtml, type AdPlacement } from '../site/ads';
+import type { AdBox } from './arrival';
 import { isSupporter, readSupporter, SUPPORTER_STORAGE } from './supporter';
 import { readStored } from './storage';
 import { must } from './features/dom';
@@ -45,29 +46,43 @@ function request(unit: HTMLElement): void {
 }
 
 /**
- * The in-feed slot for the `index`-th place of the Songbook list, or null. A slot requested earlier keeps its markup
- * while it is on the page; once a redraw has removed it, its place stays empty rather than ask for another ad.
+ * The in-feed slot for the `index`-th place of the Songbook list, or null. It takes no space until it is requested
+ * (styles.css), so the places a page load never reaches leave no gap. A slot requested earlier keeps its markup while
+ * it is on the page; once a redraw has removed it, its place stays empty rather than ask for another ad.
  */
 export function feedAdHtml(index: number): string | null {
-  if (!__ADS__ || index >= AD_REQUEST_LIMITS.feed) return null;
+  if (!__ADS__) return null;
   if (requestedFeed.get(index)?.isConnected === false) return null;
   const slot = adSlotHtml('feed', ADS);
   return slot && `<div class="feed-ad" data-feed-ad="${index}">${slot}</div>`;
+}
+
+/** The Songbook's in-feed slots in the scroller's content, in list order, for a Songbook place kept without them. */
+export function feedAdBoxes(scroller: HTMLElement): AdBox[] {
+  if (!__ADS__) return [];
+  const origin = scroller.getBoundingClientRect().top - scroller.scrollTop;
+  return [...document.querySelectorAll<HTMLElement>('#demos .feed-ad')].map(slot => {
+    const box = slot.getBoundingClientRect();
+    return { top: box.top - origin, height: box.height };
+  });
 }
 
 /** Start the slots: a supporter's are hidden, the others are requested as they near the screen. */
 export function startAds(): void {
   if (!__ADS__) return;
   if (supporter()) { document.documentElement.dataset.ads = 'off'; return; }
-  // Hidden slots (another view, a phone or wide layout's twin) never intersect, so they are never requested.
+  // Hidden slots (another view, a phone or wide layout's twin) never intersect, so they are never requested. An empty
+  // in-feed slot has no height and hides its frame, so its place in the list is what nears the screen.
   const near = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       near.unobserve(entry.target);
-      request(entry.target as HTMLElement);
+      request((entry.target.matches('ins') ? entry.target : entry.target.querySelector('ins')!) as HTMLElement);
     }
   }, { rootMargin: '200px 0px' });
-  const watch = (root: ParentNode) => { for (const unit of root.querySelectorAll<HTMLElement>('ins.adsbygoogle:not([data-ad-requested])')) near.observe(unit); };
+  const watch = (root: ParentNode) => {
+    for (const unit of root.querySelectorAll<HTMLElement>('ins.adsbygoogle:not([data-ad-requested])')) near.observe(unit.closest('.feed-ad') ?? unit);
+  };
   watch(document);
   const songList = must('#demos');
   new MutationObserver(() => watch(songList)).observe(songList, { childList: true });

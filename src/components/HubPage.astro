@@ -23,7 +23,7 @@ const crumbs = [{ name: 'Ocarina Hero', href: base }, { name: hub.name, href: un
     </header>
     {hub.sections.map(section => (
       <section class="song-article hub-section">
-        <h2 class="stitched-label">{section.heading}</h2>
+        <h2 class="stitched-label">{section.path ? <a href={assetUrl(section.path)}>{section.heading}</a> : section.heading}</h2>
         {section.songs.some(song => song.tab) ? (
           <ul class="hub-tabs">
             {section.songs.map(song => (

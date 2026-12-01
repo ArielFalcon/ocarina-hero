@@ -565,6 +565,11 @@ export function createSongbookEntries(tracks: readonly (DemoTrack | TrackSummary
   }));
 }
 
+/** The Songbook's order: by title, then id; the app and the prerendered home list songs in it. */
+export function sortSongbook<T extends Pick<SongbookEntry, 'id' | 'title'>>(entries: readonly T[]): T[] {
+  return [...entries].sort((a, b) => a.title.localeCompare(b.title, 'en') || a.id.localeCompare(b.id, 'en'));
+}
+
 export interface LetterAnchor { letter: string; id: string }
 
 /** Index letter of a title: its first letter or digit, accents folded; digits and non-Latin letters become '#'. */

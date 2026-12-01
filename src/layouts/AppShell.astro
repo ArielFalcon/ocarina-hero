@@ -23,10 +23,10 @@ interface Props {
   links?: SongPageLinks;
   /** The page opens on the Popular view with the rows of the build's ranking; the home opens on the songbook. */
   popular?: { readonly rows: string; readonly ranking: string };
-  /** Crawlable song list shown to visitors without scripts. */
-  directory?: string;
+  /** The Songbook list rendered on the server (the home), so its songs are links before the app draws them. */
+  songbookRows?: string;
 }
-const { page, song, links, popular, directory } = Astro.props;
+const { page, song, links, popular, songbookRows } = Astro.props;
 /** The tip card promises no ads only while the site shows none. */
 const freeLine = adsActive(ADS) ? 'no sign-up.' : 'no ads, no sign-up.';
 ---
@@ -54,12 +54,11 @@ const freeLine = adsActive(ADS) ? 'no sign-up.' : 'no ads, no sign-up.';
           <span class="support-anchor"><button id="support-button" class="action support-link" type="button" aria-controls="support-card" aria-expanded="false"><span class="support-thread-heart" data-thread-icon="heart"></span><img class="support-art-heart" src={assetUrl(DEFAULT_PLATFORM.art.thanksHeart)} data-art="thanksHeart" width="20" height="20" alt="" aria-hidden="true" draggable="false" hidden /><span class="support-label">Support</span></button></span>
           </span>
         </header>
-        <CatalogView hidden={!!song || !!popular} />
+        <CatalogView hidden={!!song || !!popular} rows={songbookRows} />
         <LessonView song={song} links={links} />
         <PopularView active={!!popular} rows={popular?.rows} ranking={popular?.ranking} />
         <WorkshopView />
         <SettingsView />
-        {directory && <noscript id="song-directory" set:html={directory} />}
       </main>
       <footer class="menu-footer">
         <img class="menu-ornament" src={assetUrl(DEFAULT_PLATFORM.art.ornament)} data-art="ornament" width="1280" height="546" alt="" aria-hidden="true" draggable="false" decoding="async" />

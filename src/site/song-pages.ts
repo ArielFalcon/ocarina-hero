@@ -6,7 +6,7 @@ import { DESCRIPTION_LIMIT, popularPath, qualifiedSongName, songDocumentTitle, s
 import { GENERIC_UNIVERSES } from '../core/suggestions';
 import { songSuggestions, suggestionLink } from '../ui/song-affinity';
 import { openingNotes, songMeta, songTitleQualifier, type SongbookEntry } from '../ui/songbook';
-import { hubName, hubPath, hubUrl, plural, songHomeHub, ZELDA_UNIVERSE, type Hub, type HubLink } from './hubs';
+import { hubUrl, plural, songHomeHub, ZELDA_UNIVERSE, type Hub, type HubLink } from './hubs';
 import { songGuide, type SongGuide } from './song-guide';
 import { websiteNode, type PageHead } from './site';
 
@@ -82,24 +82,7 @@ export function popularUrl(siteUrl: string): string {
   return new URL(popularPath(''), siteUrl).href;
 }
 
-function linkList(siteUrl: string, songs: readonly SongLink[]): string {
-  return `<ul>${songs.map(song => `<li><a href="${escapeHtml(songUrl(siteUrl, song.id))}">${escapeHtml(song.title)}</a> (${escapeHtml(song.meta)})</li>`).join('')}</ul>`;
-}
-
 const INTRO = 'Ocarina Hero turns songs into button tabs for the ocarina of The Legend of Zelda: Ocarina of Time. Open a song to listen to it and practice it one passage at a time with a controller, the keyboard or the on-screen pad, free in your browser.';
-
-/** Every song listed by universe, for crawlers that do not run scripts: the home page's <noscript> content. */
-export function homeDirectoryHtml(groups: readonly SongGroup[], siteUrl: string, hubs: readonly Hub[] = []): string {
-  const count = groups.reduce((sum, group) => sum + group.songs.length, 0);
-  const hubLink = (hub: Hub, text: string) => `<a href="${escapeHtml(hubUrl(siteUrl, hub))}">${escapeHtml(text)}</a>`;
-  const guides = hubs.filter(hub => hub.kind !== 'universe');
-  const guideLinks = guides.length ? `<p>Guides: ${guides.map(hub => hubLink(hub, hub.h1)).join(', ')}.</p>` : '';
-  const more = (universe: string) => {
-    const hub = hubs.find(candidate => candidate.path === hubPath(universe));
-    return hub ? `<p>${hubLink(hub, `All ${hub.name}`)}</p>` : '';
-  };
-  return `<section><h2>Songs to play on the Zelda ocarina</h2><p>${escapeHtml(INTRO)}</p>${guideLinks}<p>${count} songs:</p>${groups.map(group => `<h3>${escapeHtml(group.universe)}</h3>${linkList(siteUrl, group.songs)}${more(group.universe)}`).join('')}</section>`;
-}
 
 /** The songs of a song's universe other than itself. */
 export function relatedSongs(groups: readonly SongGroup[], song: Pick<SongPage, 'id' | 'universe'>): SongLink[] {

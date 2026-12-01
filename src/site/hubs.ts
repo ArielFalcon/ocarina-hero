@@ -1,6 +1,7 @@
 import { DESCRIPTION_LIMIT, firstFitting, songPath, TITLE_LIMIT } from '../ui/route';
 import { universeLabel, type SongCategory } from '../ui/songbook';
 import { GAME_SONG_IDS } from '../ui/featured';
+import { GENERIC_UNIVERSES } from '../core/suggestions';
 import { websiteNode, type PageHead } from './site';
 import type { SongPage } from './song-pages';
 
@@ -89,7 +90,12 @@ export interface HubSong {
   /** The tab stops before the song's last note. */
   readonly tabCut?: boolean;
 }
-export interface HubSection { readonly heading: string; readonly songs: readonly HubSong[] }
+export interface HubSection {
+  readonly heading: string;
+  readonly songs: readonly HubSong[];
+  /** The section's own indexable hub, which its heading links. */
+  readonly path?: string;
+}
 export interface Hub {
   readonly kind: 'zelda' | 'universe' | 'collection' | 'new' | 'category';
   /** Below the site root, ending with a slash. */
@@ -169,12 +175,15 @@ function collectionHub(slug: string, songs: readonly SongPage[]): Hub {
   };
 }
 
-function categoryHub(category: HubCategory, songs: readonly SongPage[]): Hub {
+function categoryHub(category: HubCategory, songs: readonly SongPage[], pages: readonly SongPage[]): Hub {
   const copy = CATEGORY_HUBS[category];
   const universes = new Map<string, SongPage[]>();
   for (const song of songs) universes.set(song.universe, [...universes.get(song.universe) ?? [], song]);
   const sections = [...universes].sort(([a, listA], [b, listB]) => listB.length - listA.length || a.localeCompare(b, 'en'))
-    .map(([universe, list]) => ({ heading: universeLabel(universe), songs: list.map(song => hubSong(song, false, true)).sort(byTitle) }));
+    .map(([universe, list]) => ({
+      heading: universeLabel(universe), songs: list.map(song => hubSong(song, false, true)).sort(byTitle),
+      ...songHomeHub(pages, list[0]!)?.path === hubPath(universe) && { path: hubPath(universe) },
+    }));
   return {
     kind: 'category', path: `songs/${copy.slug}/`, name: copy.name, title: copy.title, h1: copy.h1,
     description: describe(`${plural(songs.length, copy.noun)} as ocarina tabs and notes for Ocarina of Time and the remake`, songs.map(song => song.title)),
@@ -230,7 +239,7 @@ export function buildHubs(pages: readonly SongPage[]): Hub[] {
   const newHub = newSongsHub(pages);
   const categories = (Object.keys(CATEGORY_HUBS) as HubCategory[]).flatMap(category => {
     const songs = pages.filter(page => page.categories.includes(category));
-    return songs.length ? [categoryHub(category, songs)] : [];
+    return songs.length ? [categoryHub(category, songs, pages)] : [];
   });
   hubs.splice(zelda.length ? 1 : 0, 0, ...Object.keys(COLLECTIONS).filter(slug => collections.has(slug)).map(slug => collectionHub(slug, collections.get(slug)!)), ...newHub ? [newHub] : [], ...categories);
   const seen = new Map<string, string>();
@@ -239,6 +248,12 @@ export function buildHubs(pages: readonly SongPage[]): Hub[] {
     seen.set(hub.path, hub.name);
   }
   return hubs;
+}
+
+/** The guide hubs the home links, in site order: every indexable hub that is not a single franchise's (Pop and Classics are groups, not franchises). */
+export function guideHubs(hubs: readonly Hub[]): Hub[] {
+  const groups = new Set([...GENERIC_UNIVERSES].map(hubPath));
+  return hubs.filter(hub => hub.indexable && (hub.kind !== 'universe' || groups.has(hub.path)));
 }
 
 export const hubUrl = (siteUrl: string, hub: Pick<Hub, 'path'>): string => new URL(hub.path, siteUrl).href;

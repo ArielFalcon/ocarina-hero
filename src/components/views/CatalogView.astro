@@ -1,11 +1,16 @@
 ---
-import { hubPath, ZELDA_UNIVERSE } from '../../site/hubs';
+import { guideHubs } from '../../site/hubs';
 import { assetUrl } from '../../site/site';
-interface Props { hidden?: boolean }
-const { hidden = false } = Astro.props;
+import { hubs } from '../../site/songs';
+interface Props {
+  hidden?: boolean;
+  /** The list rendered on the server; the app redraws it on start. */
+  rows?: string;
+}
+const { hidden = false, rows = '' } = Astro.props;
 /** The page's one H1 is the heading of the view it opens on; the other views keep theirs as H2 of the same look. */
 const Title = hidden ? 'h2' : 'h1';
-const hubLinks = [{ path: hubPath(ZELDA_UNIVERSE), label: 'Zelda ocarina songs by game' }];
+const hubLinks = guideHubs(hubs).map(hub => ({ path: hub.path, label: hub.name }));
 ---
 <section id="catalog-view" class="view" aria-labelledby="catalog-title" hidden={hidden}>
   <div class="catalog-hero">
@@ -13,8 +18,8 @@ const hubLinks = [{ path: hubPath(ZELDA_UNIVERSE), label: 'Zelda ocarina songs b
       <p class="eyebrow stitched-label">Ocarina of Time tabs</p>
       <Title id="catalog-title" class="view-title embroidered">Zelda ocarina<br>songs</Title>
       <p class="subtitle stitched-label">Game, anime, film and pop melodies.</p>
-      <p class="hero-links">{hubLinks.map(link => <a href={assetUrl(link.path)}>{link.label}</a>)}</p>
     </div>
+    <nav class="hero-links" aria-label="Song guides">{hubLinks.map(link => <a href={assetUrl(link.path)}>{link.label}</a>)}</nav>
   </div>
   <div class="catalog-content">
     <div id="catalog-controls" class="catalog-controls">
@@ -52,7 +57,7 @@ const hubLinks = [{ path: hubPath(ZELDA_UNIVERSE), label: 'Zelda ocarina songs b
       <div>
         <div class="catalog-count"><p id="catalog-count" role="status" aria-live="polite"></p><button id="reset-search" type="button" class="text-button" hidden>Clear filters</button></div>
         <div class="song-index">
-          <div id="demos" class="song-list"></div>
+          <div id="demos" class="song-list" set:html={rows}></div>
           <nav id="letter-rail" class="letter-rail" aria-label="Jump to letter" hidden><div class="letter-list"></div><span id="letter-bubble" class="letter-bubble" aria-hidden="true"></span></nav>
         </div>
       </div>

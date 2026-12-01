@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
 import { DESCRIPTION_LIMIT, TITLE_LIMIT } from '../src/ui/route';
-import { buildHubs, CATEGORY_HUBS, songHomeHub, COLLECTIONS, hubHead, hubPath, MIN_INDEXED_SONGS, NEW_HUB_MIN_SONGS, newHubByPlays, OCARINA_GAMES, OPENING_NOTES, universeSlug, ZELDA_UNIVERSE } from '../src/site/hubs';
-import { homeDirectoryHtml, llmsTxt, sitemapXml, songGroups, songHead, songPageOf } from '../src/site/song-pages';
+import { buildHubs, CATEGORY_HUBS, guideHubs, songHomeHub, COLLECTIONS, hubHead, hubPath, MIN_INDEXED_SONGS, NEW_HUB_MIN_SONGS, newHubByPlays, OCARINA_GAMES, OPENING_NOTES, universeSlug, ZELDA_UNIVERSE } from '../src/site/hubs';
+import { llmsTxt, sitemapXml, songGroups, songHead, songPageOf } from '../src/site/song-pages';
 import { songArticleHtml } from '../src/site/song-article';
 import { createSongbookEntries } from '../src/ui/songbook';
 
@@ -125,9 +125,16 @@ test('the sitemap, llms.txt and home directory keep every earlier entry and add 
   const hidden = hubs.find(hub => !hub.indexable)!;
   assert.ok(!text.includes(`](${SITE}${hidden.path})`));
 
-  const html = homeDirectoryHtml(groups, SITE, hubs);
-  for (const hub of hubs) assert.ok(html.includes(`href="${SITE}${hub.path}"`), hub.path);
-  assert.deepEqual([...html.matchAll(/href="https:\/\/ocarinahero\.app\/song\/([^/]+)\/"/g)].map(match => match[1]!).sort(), entries.map(entry => entry.id).sort());
+  const reached = new Set(guideHubs(hubs).map(hub => hub.path));
+  for (const hub of hubs.filter(hub => hub.kind === 'category')) for (const section of hub.sections) if (section.path) reached.add(section.path);
+  assert.deepEqual(hubs.filter(hub => hub.indexable && !reached.has(hub.path)).map(hub => hub.path), [], 'every indexable hub is linked from the home or a category hub');
+});
+
+test('a category hub links each series to its own hub only when that hub is indexed', () => {
+  for (const hub of hubs.filter(hub => hub.kind === 'category')) for (const section of hub.sections) {
+    const own = hubs.find(candidate => (candidate.kind === 'universe' || candidate.kind === 'zelda') && section.songs.every(song => candidate.songIds.includes(song.id)));
+    assert.equal(section.path, own?.indexable ? own.path : undefined, `${hub.path} ${section.heading}`);
+  }
 });
 
 test('a song listed under its game heading does not repeat the game beside its name', () => {
@@ -162,12 +169,11 @@ test('a collection below the threshold is noindex; an unknown collection or a un
   assert.throws(() => buildHubs([page('a', { universe: 'Christmas' })]), /share the address songs\/christmas\//);
 });
 
-test('the sitemap and llms.txt list the collection hub, and the home directory links it under Guides', () => {
+test('the sitemap and llms.txt list the collection hub, and the home links it among the guides', () => {
   const hub = hubOf('collection');
   assert.ok(locs(sitemapXml(SITE, pages.map(page => page.id), new Map(), hubs)).includes(SITE + hub.path));
   assert.ok(llmsTxt(SITE, songGroups(entries), hubs).includes(`(${SITE}${hub.path})`));
-  const guides = homeDirectoryHtml(songGroups(entries), SITE, hubs).match(/<p>Guides: .*?<\/p>/)![0];
-  assert.ok(guides.includes(`href="${SITE}${hub.path}"`));
+  assert.deepEqual(guideHubs(hubs).map(guide => guide.path), ['zelda-ocarina-songs/', 'songs/christmas/', 'songs/new/', 'songs/video-games/', 'songs/anime/', 'songs/movies-and-tv/', 'songs/pop/', 'songs/classics/']);
 });
 
 test('the New songs hub lists whole days of additions, newest first, until it holds enough songs', () => {

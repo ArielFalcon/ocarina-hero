@@ -1011,7 +1011,12 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
 .hub-more { margin: 0; font-size: 15px; }
 .hub-more a { display: inline-flex; align-items: center; min-height: 44px; }
 .hub-foot { padding: 0 22px; }
-.hero-links { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 6px 0 0; font-size: 17px; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 0 16px; max-width: 470px; margin: 6px 0 0; font-size: 17px; }
+/* On a phone the guides are one row that scrolls sideways, edge to edge, so the search stays near the top. */
+@media (max-width: 799px) {
+  .hero-links { flex-wrap: nowrap; max-width: none; margin-inline: -22px; padding-inline: 22px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; white-space: nowrap; mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 32px), transparent); }
+  .hero-links::-webkit-scrollbar { display: none; }
+}
 .hero-links a { display: inline-flex; align-items: center; min-height: 40px; }
 @media (min-width: 800px) {
   .hub-hero, .crumbs, .hub-foot { padding-inline: 38px; }

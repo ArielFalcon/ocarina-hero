@@ -3,12 +3,13 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
 import { DESCRIPTION_LIMIT, qualifiedSongName, songDocumentTitle, TITLE_LIMIT } from '../src/ui/route';
-import { createSongbookEntries, songTitleQualifier } from '../src/ui/songbook';
+import { createSongbookEntries, letterAnchors, sortSongbook, songTitleQualifier } from '../src/ui/songbook';
+import { songbookListHtml } from '../src/site/song-row';
 import { homeHead, jsonLd, PUBLISHER_PROFILES } from '../src/site/site';
 import { buildHubs, hubHead } from '../src/site/hubs';
 import { popularHead } from '../src/site/popular';
 import { ABOUT_PAGE, infoHead } from '../src/site/info-pages';
-import { homeDirectoryHtml, llmsTxt, relatedSongs, robotsTxt, sitemapXml, songGroups, songHead, songPageLinks, songPageOf } from '../src/site/song-pages';
+import { llmsTxt, relatedSongs, robotsTxt, sitemapXml, songGroups, songHead, songPageLinks, songPageOf } from '../src/site/song-pages';
 import { GAME_SONG_IDS } from '../src/ui/featured';
 
 const SITE = 'https://ocarinahero.app/';
@@ -143,13 +144,18 @@ test('a song page links ranked, deterministic suggestions: its franchise first, 
   assert.ok(entries.every(entry => songPageLinks(entries, entry.id).upNext.every(link => !/[\u2013\u2014]/.test(link.meta))), 'no dashes in the reasons');
 });
 
-test('the home page lists every song as a link for crawlers that do not run scripts, Zelda first', () => {
+test('the home page renders the songbook list as song links before any script runs, as the app draws it on a first visit', () => {
   const songs = createSongbookEntries(DEMOS);
   const groups = songGroups(songs);
   assert.equal(groups[0]!.universe, 'The Legend of Zelda');
   assert.equal(groups.reduce((sum, group) => sum + group.songs.length, 0), songs.length);
-  const links = [...homeDirectoryHtml(groups, SITE).matchAll(/<a href="https:\/\/ocarinahero\.app\/song\/([^/]+)\/">/g)].map(match => match[1]);
-  assert.deepEqual([...links].sort(), songs.map(entry => entry.id).sort());
+  const html = songbookListHtml(songs, '/', () => '');
+  const [shelf, all] = html.split('<h2 class="shelf-title eyebrow stitched-label">All songs</h2>');
+  assert.ok(shelf!.startsWith('<h2 class="shelf-title eyebrow stitched-label">Songs from the game</h2>'));
+  assert.deepEqual([...shelf!.matchAll(/data-song="([^"]+)"/g)].map(match => match[1]), GAME_SONG_IDS.filter(id => songs.some(entry => entry.id === id)));
+  const listed = [...all!.matchAll(/<a class="song-open" href="\/song\/([^/]+)\/"/g)].map(match => match[1]!);
+  assert.deepEqual(listed, sortSongbook(songs).map(entry => entry.id), 'every song once, in the app\'s order');
+  assert.equal((all!.match(/data-letter="/g) ?? []).length, letterAnchors(sortSongbook(songs)).length);
   assert.equal(graphItem(homeHead('https://ocarinahero.app/', songs.length).structuredData, 'WebApplication').offers.price, '0');
 });
 

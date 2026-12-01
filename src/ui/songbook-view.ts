@@ -1,5 +1,5 @@
 import { threadIcon, type ThreadIcon } from './thread-icons';
-import { createSongbookEntries, filterSongbook, letterAnchors, listPatch, listUniverses, songMeta, universeLabel, type ListMarkup, type SongbookEntry, type SongCategory } from './songbook';
+import { createSongbookEntries, sortSongbook, filterSongbook, letterAnchors, listPatch, listUniverses, songMeta, universeLabel, type ListMarkup, type SongbookEntry, type SongCategory } from './songbook';
 import type { DemoTrack, TrackSummary } from '../core/demo';
 import { DIFFICULTY_LEVELS, type DifficultyLevel } from '../core/difficulty';
 import { gameSongs } from './featured';
@@ -14,7 +14,7 @@ import { readStored, writeStored } from './storage';
 import type { SongbookFilters } from './arrival';
 import { songPath } from './route';
 import { feedAdPositions } from '../site/ads';
-import { DIFFICULTY_NAMES, escapeHtml, newTagHtml, playsHtml, rankHtml, sealMarkup, songRowHtml } from '../site/song-row';
+import { DIFFICULTY_NAMES, escapeHtml, newTagHtml, playsHtml, rankHtml, sealMarkup, shelfTitleHtml, songRowHtml } from '../site/song-row';
 
 /** Below this many results the list is short enough to scan, so the letter rail is hidden. */
 const RAIL_MIN_RESULTS = 12;
@@ -37,9 +37,6 @@ function countHtml(count: number, noun: string): string {
   return `<span class="count-badge" aria-hidden="true">${count}</span><span class="visually-hidden">${count} ${noun}</span>`;
 }
 
-function shelfTitle(text: string): string {
-  return `<h2 class="shelf-title eyebrow stitched-label">${text}</h2>`;
-}
 
 /**
  * A field-like toggle that opens its panel below it. Folded, the panel is inert;
@@ -193,7 +190,7 @@ export class SongbookView {
     savedFilterChanged(): void;
     progress(): Progress;
   }) {
-    this.entries = createSongbookEntries(tracks).sort((a, b) => a.title.localeCompare(b.title, 'en') || a.id.localeCompare(b.id, 'en'));
+    this.entries = sortSongbook(createSongbookEntries(tracks));
     this.search = root.querySelector('#song-search')!;
     this.universes = root.querySelector('#universes')!;
     this.list = root.querySelector('#demos')!;
@@ -618,7 +615,7 @@ export class SongbookView {
   }
 
   private featuredShelvesHtml(completed: ReadonlySet<string>): string[] {
-    return [...this.newShelfHtml(completed), ...this.shelfHtml('Songs from the game', gameSongs(this.entries), completed, false), shelfTitle('All songs')];
+    return [...this.newShelfHtml(completed), ...this.shelfHtml('Songs from the game', gameSongs(this.entries), completed, false), shelfTitleHtml('All songs')];
   }
 
   /** The shelf's own plays win over the shared ranking's, which covers only the most played songs. */
@@ -660,7 +657,7 @@ export class SongbookView {
   }
 
   private shelfHtml(text: string, songs: readonly SongbookEntry[], completed: ReadonlySet<string>, withUniverse = true): string[] {
-    return songs.length ? [shelfTitle(text), ...songs.map(song => this.rowHtml(song, completed, undefined, undefined, withUniverse))] : [];
+    return songs.length ? [shelfTitleHtml(text), ...songs.map(song => this.rowHtml(song, completed, undefined, undefined, withUniverse))] : [];
   }
 
   /** One stitched letter per initial present in the results; hidden when the list is short. */

@@ -14,6 +14,12 @@ Use a preview tab you open yourself, logged in to the owner's account. The brows
 8. Leave Comment and Reuse of content (duet, stitch) on; AI label off for stylised felt art; no location.
 9. Click the `Schedule` button; wait for `/tiktokstudio/content` to list the caption with `Nov D, H:MM PM (GMT+1) Madrid`.
 
+## Limits and automation notes (Dec 2026)
+
+- Content check lite has a daily quota: after about 16 uploads in one day it answers "You've reached your check limit for today". Plan at most about 15 uploads per day and schedule the rest the next day; never schedule while the check has not finished.
+- When the preview window produces no frames, the time picker never opens visibly: set the hour and minutes by calling the React `onClick` of the `.tiktok-timepicker-option-text` spans (`__reactProps$*`), then read the input back.
+- Scheduled rows appear in the content list only after a reload; the list is virtualised, scroll its largest scroll container to read every row.
+
 ## Replace a scheduled post
 
 Scheduled posts cannot be edited ("Scheduled posts cannot be edited"). Schedule the new copy first at the same time, then delete the old one:

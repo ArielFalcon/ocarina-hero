@@ -11,6 +11,9 @@ General principles from the owner's reviews. Add a new rule only when it applies
 - The buttons of the song being played are on screen whenever it plays, and nothing covers them.
 - Melodies and buttons are captured from the live product, never redrawn or synthesised from memory.
 - When a film quotes a famous sound or meme, the music continues the way the meme does.
+- A melody is never looped or repeated to fill time: the film lasts as long as its audio.
+- A long song plays only its popular fragment: the part people recognise, ending at a phrase end, a film of up to about 30 s is fine; longer songs are cut to that fragment. The catalogue entry may be longer; the film cuts it.
+- In song films the notes are the visual priority; characters animate simply and never compete with them. Played and held notes get clear hit feedback.
 
 ## Text on screen
 

@@ -17,7 +17,7 @@ Use when the owner asks for new TikTok videos for @ocarinahero.app, a content pl
 - Every film obeys `references/owner-rules.md`. Check each delivery against it before showing it.
 - Show every still, draft and final with a clickable `out/...` path. The owner listens; sound is measured, never claimed as heard.
 - Songs come from the live catalogue. A song that is missing, or a section a film needs, goes through `skills/ocarina-catalogue` and is deployed before the film captures it; capture from a clean worktree of origin/main or the live site, never from a checkout on another branch.
-- Captions and hashtags follow `references/captions-hashtags.md`: one short line, exactly 5 tags, the account's proven set first.
+- Captions and hashtags follow `references/captions-hashtags.md`: one line naming song, franchise, game and ease, six or seven tags (franchise first, then the game set).
 - Schedule only through TikTok Studio as described in `references/tiktok-studio.md`. Scheduled posts cannot be edited: replace by scheduling the new copy first, then deleting the old one, identified by its caption.
 - Never write into a builder's folder; verify its files read-only (`ffmpeg -v error -i f -f null -`, `ffprobe`, loudness).
 - No em or en dashes in any visible text or caption.

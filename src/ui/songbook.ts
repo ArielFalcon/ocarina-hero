@@ -469,6 +469,7 @@ group('Pop', ['Pop'], 'microphone', [
   ['catalogue-manchild', 'Manchild', { artist: 'Sabrina Carpenter' }],
   ['catalogue-end-of-beginning', 'End of Beginning', { artist: 'Djo', aliases: ['Joe Keery'] }],
   ['catalogue-wildflower', 'Wildflower', { artist: 'Billie Eilish' }],
+  ['catalogue-boston-chorus', 'Boston', { artist: 'Stella Lefty', aliases: ['Long Way Home', 'Is This Heaven?', 'Stick Season', 'Noah Kahan'] }],
   ['catalogue-see-you-again', 'See You Again', { artist: 'Wiz Khalifa & Charlie Puth', aliases: ['Furious 7', 'Fast & Furious', 'Paul Walker tribute'] }],
   ['catalogue-im-good-blue', 'I’m Good (Blue)', { artist: 'David Guetta & Bebe Rexha', aliases: ['Im Good', 'I\'m Good', 'Blue (Da Ba Dee)', 'Eiffel 65'] }],
   ['catalogue-senorita', 'Señorita', { artist: 'Shawn Mendes & Camila Cabello', aliases: ['Senorita'] }],

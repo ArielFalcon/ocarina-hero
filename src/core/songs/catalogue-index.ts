@@ -3611,6 +3611,17 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
     }
   },
   {
+    "id": "catalogue-boston-chorus",
+    "title": "Boston",
+    "subtitle": "The chorus of Boston, whose melody interpolates Stick Season: G4-E4 calls that rise to A4 twice, then the descending answer that settles through F4 E4 D4 onto the low C4 (C major, 126 BPM)",
+    "tempoBpm": 126.000126000126,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 6.08,
+      "level": "hard"
+    }
+  },
+  {
     "id": "catalogue-let-it-snow",
     "title": "Let It Snow! Let It Snow! Let It Snow!",
     "subtitle": "The complete A section of the Christmas standard, from the low pickup through the descending lines to the title refrain that lands on the tonic",

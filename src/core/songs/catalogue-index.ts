@@ -3686,5 +3686,16 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 7.24,
       "level": "hard"
     }
+  },
+  {
+    "id": "catalogue-happy-xmas-war-is-over",
+    "title": "Happy Xmas (War Is Over)",
+    "subtitle": "The opening verse of the Lennon and Ono Christmas song: the rising title line, its answer, the climbing second line and the fall back to the tonic",
+    "tempoBpm": 75.20003208534702,
+    "beatsPerBar": 3,
+    "difficulty": {
+      "score": 2.21,
+      "level": "easy"
+    }
   }
 ];

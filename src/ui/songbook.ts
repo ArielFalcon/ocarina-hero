@@ -508,6 +508,7 @@ group('Pop', ['Pop'], 'microphone', [
   ['catalogue-santa-tell-me', 'Santa Tell Me', { collections: ['christmas'], artist: 'Ariana Grande', aliases: ['Christmas'], icon: 'star' }],
   ['catalogue-snowman', 'Snowman', { collections: ['christmas'], artist: 'Sia', aliases: ['Everyday Is Christmas', 'Christmas'], icon: 'star' }],
   ['catalogue-underneath-the-tree', 'Underneath the Tree', { collections: ['christmas'], artist: 'Kelly Clarkson', aliases: ['Wrapped in Red', 'Christmas'], icon: 'star' }],
+  ['catalogue-happy-xmas-war-is-over', 'Happy Xmas (War Is Over)', { collections: ['christmas'], artist: 'John Lennon & Yoko Ono', aliases: ['Happy Xmas', 'Happy Christmas', 'War Is Over', 'So This Is Christmas', 'Plastic Ono Band', 'Christmas'], icon: 'star' }],
   ['catalogue-sleigh-ride', 'Sleigh Ride', { collections: ['christmas'], artist: 'The Ronettes', aliases: ['Ronettes', 'Leroy Anderson', 'Mitchell Parish', 'Christmas'], icon: 'star' }],
 ]);
 

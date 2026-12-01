@@ -12,4 +12,4 @@ export const getStaticPaths = (() => pages.map(song => ({
 
 const { song, links } = Astro.props;
 ---
-<AppShell page={songHead(song, SITE_URL, modified.get(song.id))} song={song} links={links} />
+<AppShell page={songHead(song, SITE_URL, modified.get(song.id), links.home)} song={song} links={links} />

@@ -1,6 +1,6 @@
 import type { DifficultyLevel } from '../core/difficulty';
 import { songPath } from '../ui/route';
-import { hubName, hubPath } from './hubs';
+import type { HubLink } from './hubs';
 import { infoLinksHtml } from './info-pages';
 import { guideText, type SongGuide } from './song-guide';
 import { SONG_INTROS } from './song-intros';
@@ -57,7 +57,7 @@ export const RELATED_SHOWN = 6;
  * The page renders it on the server; the app renders it again with the same function when another song opens.
  * `base` is the deployment base path, which ends with a slash.
  */
-export function songArticleHtml(song: SongArticle, related: readonly SongLink[], base: string, alsoLike: readonly SongLink[] = []): string {
+export function songArticleHtml(song: SongArticle, related: readonly SongLink[], base: string, alsoLike: readonly SongLink[] = [], home: HubLink | null = null): string {
   const cards = (links: readonly SongLink[]) => songCardsHtml(links, base);
   const rest = related.slice(RELATED_SHOWN);
   const liked = alsoLike.length ? `<h2 class="stitched-label">You may also like</h2>${cards(alsoLike)}` : '';
@@ -70,5 +70,5 @@ export function songArticleHtml(song: SongArticle, related: readonly SongLink[],
   return `${songGuideHtml(song)}<section class="song-tab"><h2 class="stitched-label">${escapeHtml(song.title)} ocarina tab</h2>`
     + `<p class="song-summary">${escapeHtml(songSummary(song))}</p><p id="tab-text" class="tab-text">${escapeHtml(song.tab)}</p></section>`
     + `<details class="song-about"><summary><span class="song-about-title">More songs</span>${hint}</summary><div class="song-about-body">${liked}${more}`
-    + `<p class="song-home"><a href="${escapeHtml(base + hubPath(song.universe))}">All ${escapeHtml(hubName(song.universe))}</a> · <a href="${escapeHtml(base)}" data-view-link="catalog">Every song in the Ocarina Hero songbook</a></p><p class="song-home info-links">${infoLinksHtml(base)}</p></div></details>`;
+    + `<p class="song-home">${home ? `<a href="${escapeHtml(base + home.path)}">All ${escapeHtml(home.name)}</a> · ` : ''}<a href="${escapeHtml(base)}" data-view-link="catalog">Every song in the Ocarina Hero songbook</a></p><p class="song-home info-links">${infoLinksHtml(base)}</p></div></details>`;
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
 import { DESCRIPTION_LIMIT, TITLE_LIMIT } from '../src/ui/route';
-import { buildHubs, COLLECTIONS, hubHead, hubPath, MIN_INDEXED_SONGS, NEW_HUB_MIN_SONGS, newHubByPlays, OCARINA_GAMES, OPENING_NOTES, universeSlug, ZELDA_UNIVERSE } from '../src/site/hubs';
+import { buildHubs, CATEGORY_HUBS, songHomeHub, COLLECTIONS, hubHead, hubPath, MIN_INDEXED_SONGS, NEW_HUB_MIN_SONGS, newHubByPlays, OCARINA_GAMES, OPENING_NOTES, universeSlug, ZELDA_UNIVERSE } from '../src/site/hubs';
 import { homeDirectoryHtml, llmsTxt, sitemapXml, songGroups, songHead, songPageOf } from '../src/site/song-pages';
 import { songArticleHtml } from '../src/site/song-article';
 import { createSongbookEntries } from '../src/ui/songbook';
@@ -77,20 +77,21 @@ test('a hub of fewer than three songs is noindex and stays out of the sitemap; t
   }
 });
 
-test('a song page breadcrumb goes home, then to its universe hub, then to the song', () => {
+test('a song page breadcrumb goes home, then to its home hub, then to the song', () => {
   for (const id of ['lullaby-trigger', pages.find(page => page.universe !== ZELDA_UNIVERSE)!.id]) {
     const page = pages.find(candidate => candidate.id === id)!;
-    const graph = (songHead(page, SITE).structuredData as { '@graph': { '@type': string; itemListElement?: { name: string; item: string }[] }[] })['@graph'];
+    const home = songHomeHub(entries, page)!;
+    const graph = (songHead(page, SITE, undefined, home).structuredData as { '@graph': { '@type': string; itemListElement?: { name: string; item: string }[] }[] })['@graph'];
     const crumbs = graph.find(item => item['@type'] === 'BreadcrumbList')!.itemListElement!;
-    assert.deepEqual(crumbs.map(crumb => crumb.item), [SITE, SITE + hubPath(page.universe), `${SITE}song/${id}/`]);
-    assert.ok(hubs.some(hub => hub.path === hubPath(page.universe) && hub.songIds.includes(id)));
+    assert.deepEqual(crumbs.map(crumb => crumb.item), [SITE, SITE + home.path, `${SITE}song/${id}/`]);
+    assert.ok(hubs.some(hub => hub.indexable && hub.path === home.path && hub.songIds.includes(id)));
   }
   assert.equal(hubPath(ZELDA_UNIVERSE), 'zelda-ocarina-songs/');
 });
 
-test('the song article links to its universe hub under the deployment base', () => {
+test('the song article links to its home hub under the deployment base', () => {
   const page = pages.find(candidate => candidate.id === 'lullaby-trigger')!;
-  assert.ok(songArticleHtml(page, [], '/sub/').includes('<a href="/sub/zelda-ocarina-songs/">All Zelda songs</a>'));
+  assert.ok(songArticleHtml(page, [], '/sub/', [], songHomeHub(entries, page)).includes('<a href="/sub/zelda-ocarina-songs/">All Zelda ocarina songs</a>'));
 });
 
 test('a hub tells search engines its songs in order, in one list, with a breadcrumb back home', () => {
@@ -203,4 +204,29 @@ test('hub titles and descriptions carry the Ocarina of Time keywords, no brand, 
   const naruto = hubs.find(hub => hub.path === 'songs/naruto/')!;
   assert.equal(naruto.title, 'Naruto Ocarina of Time Songs: Tabs & Notes');
   assert.match(hubOf('zelda').description, /remake/);
+});
+
+test('every song is listed by at least one indexable hub, and its home hub is the first such hub', () => {
+  const indexable = hubs.filter(hub => hub.indexable);
+  assert.deepEqual(entries.filter(entry => !indexable.some(hub => hub.songIds.includes(entry.id))).map(entry => entry.id), []);
+  for (const entry of entries) {
+    const home = songHomeHub(entries, entry);
+    const hub = indexable.find(candidate => candidate.path === home?.path);
+    assert.ok(hub?.songIds.includes(entry.id), `${entry.id} -> ${home?.path}`);
+    assert.equal(home!.name, hub!.name, entry.id);
+  }
+  const small = entries.find(entry => entries.filter(other => other.universe === entry.universe).length < MIN_INDEXED_SONGS && entry.categories[0] === 'Anime')!;
+  assert.equal(songHomeHub(entries, small)?.path, 'songs/anime/', 'a song of a small universe lives in its category hub');
+  assert.equal(songHomeHub(entries, entries.find(entry => entry.universe === ZELDA_UNIVERSE)!)?.path, 'zelda-ocarina-songs/');
+});
+
+test('a category hub lists every song of its category grouped by universe, the largest first, each named with its version or artist', () => {
+  const anime = hubs.find(hub => hub.path === 'songs/anime/')!;
+  assert.equal(anime.kind, 'category');
+  assert.equal(anime.title, 'Anime Songs on Ocarina of Time: Tabs & Notes');
+  const members = entries.filter(entry => entry.categories.includes('Anime'));
+  assert.deepEqual([...anime.songIds].sort(), members.map(entry => entry.id).sort());
+  const sizes = anime.sections.map(section => section.songs.length);
+  assert.deepEqual(sizes, [...sizes].sort((a, b) => b - a));
+  assert.deepEqual(Object.keys(CATEGORY_HUBS).map(category => hubs.find(hub => hub.kind === 'category' && hub.name === CATEGORY_HUBS[category as keyof typeof CATEGORY_HUBS].name)?.path), ['songs/video-games/', 'songs/anime/', 'songs/movies-and-tv/']);
 });

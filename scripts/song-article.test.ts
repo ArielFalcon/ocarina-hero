@@ -78,3 +78,9 @@ test('the guide and the curated intro stay open first, escaped', () => {
   assert.doesNotMatch(songArticleHtml({ ...article, id: 'no-intro' }, [], '/'), /song-guide/);
   assert.ok(open!.indexOf('song-guide') < open!.indexOf('song-tab'), 'the guide comes before the tab');
 });
+
+test('the article links the song\'s home hub by name, and none when it has no indexable hub', () => {
+  const html = songArticleHtml(article, related, '/sub/', [], { name: 'Anime songs', path: 'songs/anime/' });
+  assert.ok(html.includes('<a href="/sub/songs/anime/">All Anime songs</a>'));
+  assert.doesNotMatch(songArticleHtml(article, related, '/sub/'), /All /);
+});

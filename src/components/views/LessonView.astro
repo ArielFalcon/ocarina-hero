@@ -61,5 +61,5 @@ const Title = song ? 'h1' : 'h2';
       <span class="scene-slot" data-scene-slot="controller" aria-hidden="true"></span>
     </section>
   </div>
-  <section id="song-article" class="song-article" aria-label="About this song" hidden={!song} set:html={song && songArticleHtml(song, links?.related ?? [], base, links?.alsoLike)} />
+  <section id="song-article" class="song-article" aria-label="About this song" hidden={!song} set:html={song && songArticleHtml(song, links?.related ?? [], base, links?.alsoLike, links?.home)} />
 </section>

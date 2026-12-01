@@ -6,7 +6,7 @@ import { DESCRIPTION_LIMIT, popularPath, qualifiedSongName, songDocumentTitle, s
 import { GENERIC_UNIVERSES } from '../core/suggestions';
 import { songSuggestions, suggestionLink } from '../ui/song-affinity';
 import { openingNotes, songMeta, songTitleQualifier, type SongbookEntry } from '../ui/songbook';
-import { hubName, hubPath, hubUrl, plural, ZELDA_UNIVERSE, type Hub } from './hubs';
+import { hubName, hubPath, hubUrl, plural, songHomeHub, ZELDA_UNIVERSE, type Hub, type HubLink } from './hubs';
 import { songGuide, type SongGuide } from './song-guide';
 import { websiteNode, type PageHead } from './site';
 
@@ -25,6 +25,8 @@ export interface SongPage {
   readonly artist?: string;
   /** Thematic collections the songbook files the song under. */
   readonly collections: readonly string[];
+  /** The songbook categories of the song, its primary one first. */
+  readonly categories: SongbookEntry['categories'];
   readonly noteCount: number;
   readonly passageCount: number;
   readonly difficulty: DifficultyLevel;
@@ -47,7 +49,7 @@ export function songPageOf(song: SongbookEntry & { track: DemoTrack }): SongPage
     qualifier: songTitleQualifier(song),
     universe: song.universe,
     details: lessonDetails(song.version, notes.length, passageCount).join(' · '),
-    version: song.version, artist: song.artist, collections: song.collections ?? [], noteCount: notes.length, passageCount, difficulty: song.difficulty.level,
+    version: song.version, artist: song.artist, collections: song.collections ?? [], categories: song.categories, noteCount: notes.length, passageCount, difficulty: song.difficulty.level,
     tab: toTabText(notes, song.track.beatsPerBar, song.track.tempoBpm, { noteSeparator: ', ' }),
     guide: songGuide({ notes, tempoBpm: song.track.tempoBpm, passages }),
     ...song.added && { added: song.added },
@@ -113,6 +115,8 @@ export interface SongPageLinks {
   readonly upNext: readonly SongLink[];
   readonly alsoLike: readonly SongLink[];
   readonly related: readonly SongLink[];
+  /** The indexable hub the song belongs to first; null when none lists it. */
+  readonly home: HubLink | null;
 }
 
 /**
@@ -122,7 +126,7 @@ export interface SongPageLinks {
  */
 export function songPageLinks(entries: readonly SongbookEntry[], id: string): SongPageLinks {
   const song = entries.find(entry => entry.id === id);
-  if (!song) return { upNext: [], alsoLike: [], related: [] };
+  if (!song) return { upNext: [], alsoLike: [], related: [], home: null };
   const link = (entry: SongbookEntry): SongLink => ({ id: entry.id, title: entry.title, meta: songMeta(entry) });
   const universe = entries.filter(entry => entry.universe === song.universe);
   const alsoLike = GENERIC_UNIVERSES.has(song.universe) || universe.length === 1
@@ -132,6 +136,7 @@ export function songPageLinks(entries: readonly SongbookEntry[], id: string): So
     upNext: songSuggestions(entries, { currentId: id }, UP_NEXT_COUNT).map(pick => suggestionLink(pick, entries)),
     alsoLike: alsoLike.map(link),
     related: related.map(link),
+    home: songHomeHub(entries, song),
   };
 }
 
@@ -163,8 +168,11 @@ function songDescription(song: SongPage): string {
   return `${name} on the ocarina in Ocarina of Time.${close}`;
 }
 
-/** What a song page tells search engines and link previews: title, description, canonical address and structured data; `modified` is the day (YYYY-MM-DD) its notes last changed, when known. */
-export function songHead(song: SongPage, siteUrl: string, modified?: string): PageHead {
+/**
+ * What a song page tells search engines and link previews: title, description, canonical address and structured data;
+ * `modified` is the day (YYYY-MM-DD) its notes last changed, when known, and `home` the hub its breadcrumb passes through.
+ */
+export function songHead(song: SongPage, siteUrl: string, modified?: string, home?: HubLink | null): PageHead {
   const title = songDocumentTitle(song.title, song.qualifier);
   const description = songDescription(song);
   const url = songUrl(siteUrl, song.id);
@@ -182,10 +190,10 @@ export function songHead(song: SongPage, siteUrl: string, modified?: string): Pa
           mainEntity: { '@type': 'CreativeWork', name: `${song.title} ocarina button tab`, text: song.tab },
         },
         { '@type': 'BreadcrumbList', itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Ocarina Hero', item: siteUrl },
-          { '@type': 'ListItem', position: 2, name: hubName(song.universe), item: new URL(hubPath(song.universe), siteUrl).href },
-          { '@type': 'ListItem', position: 3, name: song.title, item: url },
-        ] },
+          { name: 'Ocarina Hero', item: siteUrl },
+          ...home ? [{ name: home.name, item: new URL(home.path, siteUrl).href }] : [],
+          { name: song.title, item: url },
+        ].map((crumb, index) => ({ '@type': 'ListItem', position: index + 1, ...crumb })) },
         websiteNode(siteUrl),
       ],
     },

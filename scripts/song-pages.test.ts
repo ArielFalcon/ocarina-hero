@@ -86,7 +86,7 @@ test('every bundled song id is safe as a directory and URL segment', () => {
 });
 
 test('a song page describes its song to search engines', () => {
-  const head = songHead(song, SITE);
+  const head = songHead(song, SITE, undefined, { name: 'The Legend of <Zelda> songs', path: 'songs/the-legend-of-zelda/' });
   const page = graphItem(head.structuredData, 'WebPage');
   assert.equal(page.url, 'https://ocarinahero.app/song/song-of-storms/');
   assert.equal(page.about['@type'], 'MusicComposition');
@@ -219,4 +219,14 @@ test('the home title names the brand people search for and the catalogue in Ocar
   const head = homeHead(SITE, 344);
   assert.equal(head.title, 'Ocarina Hero: Ocarina of Time Tabs for Over 300 Songs');
   assert.ok(head.description.length <= DESCRIPTION_LIMIT, String(head.description.length));
+});
+
+test('a song breadcrumb and its article link lead to the song\'s home hub, never to a hub kept out of the index', () => {
+  const entries = createSongbookEntries(DEMOS);
+  const small = entries.find(entry => entries.filter(other => other.universe === entry.universe).length === 1 && entry.categories[0] === 'Film')!;
+  const links = songPageLinks(entries, small.id);
+  assert.equal(links.home?.path, 'songs/movies-and-tv/');
+  const crumbs = graphItem(songHead(songPageOf(small), SITE, undefined, links.home).structuredData, 'BreadcrumbList').itemListElement;
+  assert.equal(crumbs[1].item, `${SITE}songs/movies-and-tv/`);
+  assert.equal(graphItem(songHead(songPageOf(small), SITE).structuredData, 'BreadcrumbList').itemListElement.length, 2, 'without a home hub the trail skips the middle step');
 });

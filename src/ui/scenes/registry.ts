@@ -1,3 +1,4 @@
+import type { SongbookEntry } from '../songbook';
 import type { SceneLoader } from './scene';
 
 /**
@@ -11,6 +12,7 @@ export const SCENES_BY_UNIVERSE: Readonly<Record<string, SceneLoader>> = {
   'Doom': () => import('./universes/doom'),
   'Dragon Ball Z': () => import('./universes/dragon-ball-z'),
   'Game of Thrones': () => import('./universes/game-of-thrones'),
+  'Grand Theft Auto': () => import('./universes/grand-theft-auto'),
   'James Bond': () => import('./universes/james-bond'),
   'Jujutsu Kaisen': () => import('./universes/jujutsu-kaisen'),
   'Jurassic Park': () => import('./universes/jurassic-park'),
@@ -20,6 +22,7 @@ export const SCENES_BY_UNIVERSE: Readonly<Record<string, SceneLoader>> = {
   'One Piece': () => import('./universes/one-piece'),
   'Pirates of the Caribbean': () => import('./universes/pirates'),
   'Pokémon': () => import('./universes/pokemon'),
+  'Star Wars': () => import('./universes/star-wars'),
   'Tetris': () => import('./universes/tetris'),
   'The Legend of Zelda': () => import('./universes/zelda'),
   'The Simpsons': () => import('./universes/simpsons'),
@@ -35,9 +38,24 @@ export const SCENES_BY_SONG: Readonly<Record<string, SceneLoader>> = {
   'catalogue-never-gonna': () => import('./universes/never-gonna'),
 };
 
-/** The scene of an open song: its own, else its universe's; none in free play or on a console without scenes. */
-export function sceneLoaderFor(songId: string | null, universe: string | undefined, consoleHasScenes: boolean,
+/**
+ * A thematic collection whose songs share a scene though their universes differ (Christmas songs live in Pop,
+ * Classics and film universes). Keys are the collection slugs of src/site/hubs.ts.
+ */
+export const SCENES_BY_COLLECTION: Readonly<Record<string, SceneLoader>> = {
+  christmas: () => import('./universes/christmas'),
+};
+
+/** The songbook facts a scene is chosen by. */
+export type SceneSong = Pick<SongbookEntry, 'id' | 'universe' | 'collections'>;
+
+/**
+ * The scene of an open song: its own, else its universe's, else its first collection's that has one; none in free
+ * play or on a console without scenes.
+ */
+export function sceneLoaderFor(song: SceneSong | null, consoleHasScenes: boolean,
   bySong: Readonly<Record<string, SceneLoader>> = SCENES_BY_SONG): SceneLoader | null {
-  if (!consoleHasScenes || songId === null) return null;
-  return bySong[songId] ?? (universe === undefined ? undefined : SCENES_BY_UNIVERSE[universe]) ?? null;
+  if (!consoleHasScenes || song === null) return null;
+  return bySong[song.id] ?? SCENES_BY_UNIVERSE[song.universe]
+    ?? (song.collections ?? []).map(slug => SCENES_BY_COLLECTION[slug]).find(loader => loader !== undefined) ?? null;
 }

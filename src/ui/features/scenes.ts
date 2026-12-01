@@ -5,10 +5,10 @@ import { sceneLoaderFor } from '../scenes/registry';
 import { cueScene, recastScene, setSceneMood, showScene } from '../scenes/stage';
 import { state } from './state';
 
-/** Shows the open song's universe scene; called whenever the lesson heading changes. */
+/** Shows the open song's scene (its own, its universe's or its collection's); called whenever the lesson heading changes. */
 export function syncScene(): void {
   const entry = state.selectedEntry;
-  showScene(sceneLoaderFor(entry?.id ?? null, entry?.universe, platform().scenes));
+  showScene(sceneLoaderFor(entry ?? null, platform().scenes));
   syncSceneMood();
 }
 

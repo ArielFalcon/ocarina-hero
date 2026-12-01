@@ -5,11 +5,12 @@ import { DEMOS } from './catalogue-loader';
 import { createSongbookEntries } from '../src/ui/songbook';
 import { PLATFORMS } from '../src/ui/platforms';
 import { SCENE_FRAME_LIMIT, SCENE_ROLES, SCENE_SLOTS, castScene, frameHoldMs, practiceCue, runGapMs, sceneArtPath, sceneBeatMs, type Scene } from '../src/ui/scenes/scene';
-import { SCENES_BY_SONG, SCENES_BY_UNIVERSE, sceneLoaderFor } from '../src/ui/scenes/registry';
+import { SCENES_BY_COLLECTION, SCENES_BY_SONG, SCENES_BY_UNIVERSE, sceneLoaderFor } from '../src/ui/scenes/registry';
 import { readSceneArt } from './export-scene-art';
 
 const entries = createSongbookEntries(DEMOS);
 const universes = new Set(entries.map(entry => entry.universe));
+const allLoaders = [...Object.values(SCENES_BY_UNIVERSE), ...Object.values(SCENES_BY_SONG), ...Object.values(SCENES_BY_COLLECTION)];
 /** A delivered piece stays small: the lesson loads it on a phone connection. */
 const MAX_ART_BYTES = 60_000;
 /** A random source that returns the given values in turn. */
@@ -17,17 +18,24 @@ const sequence = (...values: number[]) => { let i = 0; return () => values[i++ %
 
 test('a song override wins over its universe scene, and a universe without a scene gets none', () => {
   const pokemon = entries.find(entry => entry.universe === 'Pokémon')!;
-  assert.equal(sceneLoaderFor(pokemon.id, pokemon.universe, true), SCENES_BY_UNIVERSE['Pokémon']);
+  assert.equal(sceneLoaderFor(pokemon, true), SCENES_BY_UNIVERSE['Pokémon']);
   const override = { [pokemon.id]: async () => ({ scene: { cast: {}, placements: [] } }) };
-  assert.equal(sceneLoaderFor(pokemon.id, pokemon.universe, true, override), override[pokemon.id]);
-  const unscened = entries.find(entry => !(entry.universe in SCENES_BY_UNIVERSE))!;
-  assert.equal(sceneLoaderFor(unscened.id, unscened.universe, true), null);
+  assert.equal(sceneLoaderFor(pokemon, true, override), override[pokemon.id]);
+  const unscened = entries.find(entry => !(entry.universe in SCENES_BY_UNIVERSE) && !entry.collections?.some(slug => slug in SCENES_BY_COLLECTION))!;
+  assert.equal(sceneLoaderFor(unscened, true), null);
+});
+
+test('a song without its own or a universe scene takes the scene of a collection it belongs to, and its universe scene wins over it', () => {
+  const carol = entries.find(entry => entry.collections?.includes('christmas') && !(entry.universe in SCENES_BY_UNIVERSE))!;
+  assert.equal(sceneLoaderFor(carol, true), SCENES_BY_COLLECTION['christmas']);
+  assert.equal(sceneLoaderFor({ ...carol, collections: ['unknown', 'christmas'] }, true), SCENES_BY_COLLECTION['christmas']);
+  assert.equal(sceneLoaderFor({ ...carol, universe: 'Pokémon' }, true), SCENES_BY_UNIVERSE['Pokémon']);
 });
 
 test('a console without scenes never loads one, and free play has none', () => {
   const pokemon = entries.find(entry => entry.universe === 'Pokémon')!;
-  assert.equal(sceneLoaderFor(pokemon.id, pokemon.universe, false), null);
-  assert.equal(sceneLoaderFor(null, undefined, true), null);
+  assert.equal(sceneLoaderFor(pokemon, false), null);
+  assert.equal(sceneLoaderFor(null, true), null);
   assert.deepEqual(PLATFORMS.filter(platform => platform.scenes).map(platform => platform.id), ['tapestry']);
 });
 
@@ -83,11 +91,13 @@ test('a figure holds each pose calmly, for several seconds', () => {
   assert.ok(frameHoldMs(() => 0.999999) < 8000);
 });
 
-test('every registered scene names a real universe or song and casts small delivered art in known slots', async () => {
+test('every registered scene names a real universe, song or collection and casts small delivered art in known slots', async () => {
   const songIds = new Set(entries.map(entry => entry.id));
+  const collections = new Set(entries.flatMap(entry => entry.collections ?? []));
   for (const universe of Object.keys(SCENES_BY_UNIVERSE)) assert.ok(universes.has(universe), `unknown universe ${universe}`);
   for (const id of Object.keys(SCENES_BY_SONG)) assert.ok(songIds.has(id), `unknown song ${id}`);
-  for (const load of [...Object.values(SCENES_BY_UNIVERSE), ...Object.values(SCENES_BY_SONG)]) {
+  for (const slug of Object.keys(SCENES_BY_COLLECTION)) assert.ok(collections.has(slug), `unknown collection ${slug}`);
+  for (const load of allLoaders) {
     const { scene } = await load();
     assert.ok(scene.placements.length > 0);
     for (const { slot, role } of scene.placements) {
@@ -129,7 +139,7 @@ test('every delivered piece can be exported again from its original, and nothing
   const delivered = new Set(readdirSync('public/art/scenes').flatMap(universe =>
     readdirSync(`public/art/scenes/${universe}`).map(file => `${universe}/${file.replace(/\.webp$/, '')}`)));
   const used = new Set<string>();
-  for (const load of [...Object.values(SCENES_BY_UNIVERSE), ...Object.values(SCENES_BY_SONG)]) {
+  for (const load of allLoaders) {
     const { scene } = await load();
     for (const piece of Object.values(scene.cast).flat()) for (const frame of piece.frames) used.add(frame);
   }

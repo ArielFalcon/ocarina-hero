@@ -170,5 +170,19 @@
   {"universe": "lambada", "height": 80, "frames": ["shake"]},
   {"universe": "never-gonna", "height": 216, "frames": ["record"]},
   {"universe": "never-gonna", "height": 216, "frames": ["heart"]},
-  {"universe": "never-gonna", "height": 80, "frames": ["note"]}
+  {"universe": "never-gonna", "height": 80, "frames": ["note"]},
+  {"universe": "grand-theft-auto", "height": 216, "frames": ["cj-a", "cj-b"]},
+  {"universe": "grand-theft-auto", "height": 216, "frames": ["sweet-a", "sweet-b"]},
+  {"universe": "grand-theft-auto", "height": 216, "frames": ["smoke-a", "smoke-b"]},
+  {"universe": "grand-theft-auto", "height": 104, "frames": ["lowrider"]},
+  {"universe": "grand-theft-auto", "height": 88, "frames": ["palm"]},
+  {"universe": "grand-theft-auto", "height": 72, "frames": ["sprinkler"]},
+  {"universe": "grand-theft-auto", "height": 80, "frames": ["pigeon"]},
+  {"universe": "star-wars", "height": 216, "frames": ["tie"]},
+  {"universe": "star-wars", "height": 88, "frames": ["tie-run"]},
+  {"universe": "star-wars", "height": 68, "frames": ["planet"]},
+  {"universe": "christmas", "height": 216, "frames": ["tree"]},
+  {"universe": "christmas", "height": 216, "frames": ["fireplace"]},
+  {"universe": "christmas", "height": 72, "frames": ["gifts"]},
+  {"universe": "christmas", "height": 68, "frames": ["fire"]}
 ]

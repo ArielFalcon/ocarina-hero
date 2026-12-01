@@ -11,7 +11,7 @@ import { MAX_QUERY_SONGS } from '../server/popularity';
 import { NEW_SONGS_STORAGE, firstNewSongsState, hideNewShelf, localDay, newShelf, newSongIds, parseNewSongsState, playsQueryIds, withTouched, type NewSongsState } from './new-songs';
 import { SAVED_STORAGE } from './local-data';
 import { readStored, writeStored } from './storage';
-import type { SongbookFilters } from './arrival';
+import { anchoredScrollTop, songbookAnchor, type ListView, type SongbookAnchor, type SongbookFilters } from './arrival';
 import { songPath } from './route';
 import { feedAdPositions } from '../site/ads';
 import { DIFFICULTY_NAMES, escapeHtml, newTagHtml, playsHtml, rankHtml, sealMarkup, shelfTitleHtml, songRowHtml } from '../site/song-row';
@@ -21,7 +21,7 @@ const RAIL_MIN_RESULTS = 12;
 /** Every control in a song row: the title link, quick play and save. */
 const FOCUSABLE_ROW_CONTROLS = 'button, a[href]';
 /** Frames a letter jump keeps its row aligned while the rows around it are drawn for the first time. */
-const JUMP_SETTLE_FRAMES = 6;
+const ALIGN_SETTLE_FRAMES = 6;
 /** Range steps: 0 is every difficulty, then one step per tier. */
 const DIFFICULTY_STEPS = ['', ...DIFFICULTY_LEVELS] as const;
 
@@ -143,7 +143,7 @@ export class SongbookView {
   private bubble: HTMLElement;
   private scroller: HTMLElement;
   private railFrame = 0;
-  private jumpFrame = 0;
+  private alignFrame = 0;
   /** The markup the list and the letter rail show. */
   private shownList: ListMarkup | null = null;
   private shownRail = '';
@@ -367,6 +367,27 @@ export class SongbookView {
     this.universe = filters.universe;
     this.difficulty = filters.difficulty;
     this.filterChanged();
+  }
+
+  /** The player's place in the list, or null at its top. */
+  place(): SongbookAnchor | null {
+    return songbookAnchor(this.listView());
+  }
+
+  /** Bring back a place kept earlier. Rows drawn for the first time as they near the screen change height, so it holds for a few frames. */
+  showPlace(anchor: SongbookAnchor | null): void {
+    this.holdAligned(() => { this.scroller.scrollTop = anchoredScrollTop(anchor, this.listView()); });
+  }
+
+  private listView(): ListView {
+    return {
+      scrollTop: this.scroller.scrollTop,
+      edge: this.scroller.getBoundingClientRect().top,
+      rows: [...this.list.querySelectorAll<HTMLElement>(':scope > .song-row')].map(row => {
+        const box = row.getBoundingClientRect();
+        return { song: row.querySelector<HTMLElement>('[data-song]')!.dataset.song!, top: box.top, bottom: box.bottom };
+      }),
+    };
   }
 
   /** Browser storage rejected a write: the count line tells the user nothing will be kept. */
@@ -688,13 +709,18 @@ export class SongbookView {
     this.tuckControls();
     // The jump itself scrolls the list, maybe upward: it is not a swipe that should bring the controls back.
     this.controlsHeldUntil = performance.now() + 500;
-    this.alignRow(row);
+    this.holdAligned(() => { if (row.isConnected) this.alignRow(row); });
     this.markCurrentLetter(letter);
-    cancelAnimationFrame(this.jumpFrame);
-    const keepAligned = (frames: number): void => {
-      this.jumpFrame = frames ? requestAnimationFrame(() => { if (row.isConnected) { this.alignRow(row); keepAligned(frames - 1); } }) : 0;
+  }
+
+  /** Align now and again over the next frames, while rows drawn for the first time take their real height. */
+  private holdAligned(align: () => void): void {
+    align();
+    cancelAnimationFrame(this.alignFrame);
+    const next = (frames: number): void => {
+      this.alignFrame = frames ? requestAnimationFrame(() => { align(); next(frames - 1); }) : 0;
     };
-    keepAligned(JUMP_SETTLE_FRAMES);
+    next(ALIGN_SETTLE_FRAMES);
   }
 
   private alignRow(row: HTMLElement): void {

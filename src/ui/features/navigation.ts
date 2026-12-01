@@ -4,8 +4,7 @@ import { POPULAR_TITLE } from '../../site/popular';
 import { songTitleQualifier, type SongbookEntry } from '../songbook';
 import { reportPlay } from '../popularity';
 import { viewEntered } from '../view-time';
-import { countsAsOpen, documentArrival, listTopWithAds, listTopWithoutAds, readSongbookPlace, restoresSongbookPlace, SONGBOOK_PLACE_STORAGE, type SongbookPlace } from '../arrival';
-import { feedAdBoxes } from '../ads';
+import { countsAsOpen, documentArrival, readSongbookPlace, restoresSongbookPlace, SONGBOOK_PLACE_STORAGE, type SongbookPlace } from '../arrival';
 import { readStored, sessionStore, writeStored } from '../storage';
 import { songOpened } from './support';
 import { markOpened } from '../progress';
@@ -24,14 +23,9 @@ let viewShown = false;
 
 const songbookOnScreen = (): boolean => viewShown && state.view === 'catalog';
 
-/**
- * Keep where the player leaves the Songbook, for this page and the next ones of the tab (each song is its own page),
- * without the in-feed ads this page load has filled: the next load fills its own.
- */
+/** Keep where the player leaves the Songbook, for this page and the next ones of the tab (each song is its own page). */
 function keepSongbookPlace(): void {
-  const scroller = must('#main-content');
-  const top = listTopWithoutAds(scroller.scrollTop, feedAdBoxes(scroller));
-  writeStored(SONGBOOK_PLACE_STORAGE, { top, filters: catalogue.chosenFilters() } satisfies SongbookPlace, sessionStore() ?? null);
+  writeStored(SONGBOOK_PLACE_STORAGE, { anchor: catalogue.place(), filters: catalogue.chosenFilters() } satisfies SongbookPlace, sessionStore() ?? null);
 }
 
 /** The place to bring the Songbook back to as it shows: on a return to it, never when it is pressed while already shown. */
@@ -79,7 +73,8 @@ export function showView(next: AppView, pushHistory = true): void {
   else if (returningToCatalog) catalogue.refresh();
   if (next === 'catalog' || next === 'popular') refreshPopular();
   document.title = next === 'popular' ? POPULAR_TITLE : next !== 'lesson' || !state.current ? 'Ocarina Hero' : state.selectedEntry ? songDocumentTitle(state.selectedEntry.title, songTitleQualifier(state.selectedEntry)) : `${state.current.title} · Ocarina Hero`;
-  scroller.scrollTop = place ? listTopWithAds(place.top, feedAdBoxes(scroller)) : 0;
+  if (place) catalogue.showPlace(place.anchor);
+  else scroller.scrollTop = 0;
   viewShown = true;
 }
 

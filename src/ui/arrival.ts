@@ -16,8 +16,8 @@ export function countsAsOpen(arrival: Arrival): boolean {
   return arrival !== 'back_forward';
 }
 
-/** Where the player left the Songbook in this tab: its scroll and its filters, kept in session storage. */
-export const SONGBOOK_PLACE_STORAGE = 'ocarina.songbook-place.v1';
+/** Where the player left the Songbook in this tab: its place in the list and its filters, kept in session storage. */
+export const SONGBOOK_PLACE_STORAGE = 'ocarina.songbook-place.v2';
 
 export interface SongbookFilters {
   readonly query: string;
@@ -26,20 +26,41 @@ export interface SongbookFilters {
   readonly difficulty: DifficultyLevel | '';
 }
 
+/**
+ * A place in the Songbook list: the first song row showing at the top of the scroller and how far the list is scrolled
+ * past that row's top. The blocks above it measure differently in the next page load (rows not drawn yet take an
+ * estimated height, ad slots fill only when reached, a Continue shelf appears), so a pixel scroll would land on another
+ * song. A song can be listed twice (a shelf and the full list): `fromEnd` counts its later copies.
+ */
+export interface SongbookAnchor {
+  readonly song: string;
+  readonly fromEnd: number;
+  readonly offset: number;
+}
+
 export interface SongbookPlace {
-  /** The scroll of `#main-content` without the in-feed ads above it (see `listTopWithoutAds`). */
-  readonly top: number;
+  /** Null is the top of the Songbook. */
+  readonly anchor: SongbookAnchor | null;
   readonly filters: SongbookFilters;
+}
+
+function readAnchor(stored: unknown): SongbookAnchor | null | undefined {
+  if (stored === null) return null;
+  if (typeof stored !== 'object') return undefined;
+  const { song, fromEnd, offset } = stored as Record<string, unknown>;
+  if (typeof song !== 'string' || !song || !Number.isInteger(fromEnd) || (fromEnd as number) < 0 || typeof offset !== 'number' || !Number.isFinite(offset)) return undefined;
+  return { song, fromEnd: fromEnd as number, offset: Math.round(offset) };
 }
 
 export function readSongbookPlace(stored: unknown): SongbookPlace | null {
   if (typeof stored !== 'object' || stored === null) return null;
-  const { top, filters } = stored as Record<string, unknown>;
-  if (typeof top !== 'number' || !Number.isFinite(top) || top < 0 || typeof filters !== 'object' || filters === null) return null;
+  const { anchor: storedAnchor, filters } = stored as Record<string, unknown>;
+  const anchor = readAnchor(storedAnchor);
+  if (anchor === undefined || typeof filters !== 'object' || filters === null) return null;
   const { query, category, universe, difficulty } = filters as Record<string, unknown>;
   if (typeof query !== 'string' || typeof category !== 'string' || typeof universe !== 'string') return null;
   if (difficulty !== '' && !(DIFFICULTY_LEVELS as readonly unknown[]).includes(difficulty)) return null;
-  return { top: Math.round(top), filters: { query, category: category as SongCategory, universe, difficulty: difficulty as DifficultyLevel | '' } };
+  return { anchor, filters: { query, category: category as SongCategory, universe, difficulty: difficulty as DifficultyLevel | '' } };
 }
 
 /** Returning to the Songbook (its link inside a page, the history buttons, a reload) lands where the player left; a fresh visit starts at the top. */
@@ -47,30 +68,31 @@ export function restoresSongbookPlace(arrival: Arrival | 'in-page'): boolean {
   return arrival === 'in-page' || arrival === 'back_forward' || arrival === 'reload';
 }
 
-/** An in-feed ad slot in the scroller's content: where it starts and how tall it is now (empty slots have no height). */
-export interface AdBox {
+/** A song row of the list as it shows now, in viewport coordinates. */
+export interface RowBox {
+  readonly song: string;
   readonly top: number;
-  readonly height: number;
+  readonly bottom: number;
 }
 
-/**
- * The Songbook place without the in-feed ads above `scrollTop`: each page load fills only the slots it reaches, so a
- * place measured with them would land on another song in the next load. `ads` are in list order.
- */
-export function listTopWithoutAds(scrollTop: number, ads: readonly AdBox[]): number {
-  let top = scrollTop;
-  for (const ad of ads) top -= Math.min(ad.height, Math.max(0, scrollTop - ad.top));
-  return top;
+/** The Songbook list as it shows now: the scroller's scroll and visible top edge, and its song rows in list order. */
+export interface ListView {
+  readonly scrollTop: number;
+  readonly edge: number;
+  readonly rows: readonly RowBox[];
 }
 
-/** The scroll that shows the Songbook place `top` with this page's in-feed ads; a place at a slot lands on the song after it. */
-export function listTopWithAds(top: number, ads: readonly AdBox[]): number {
-  let scrollTop = top;
-  let above = 0;
-  for (const ad of ads) {
-    if (ad.top - above > top) break;
-    scrollTop += ad.height;
-    above += ad.height;
-  }
-  return scrollTop;
+export function songbookAnchor({ scrollTop, edge, rows }: ListView): SongbookAnchor | null {
+  const index = scrollTop > 0 ? rows.findIndex(row => row.bottom > edge) : -1;
+  const row = rows[index];
+  if (!row) return null;
+  return { song: row.song, fromEnd: rows.slice(index + 1).filter(later => later.song === row.song).length, offset: Math.round(edge - row.top) };
+}
+
+/** The scroll that brings `anchor` back; the top when it is null or its song is no longer listed. */
+export function anchoredScrollTop(anchor: SongbookAnchor | null, { scrollTop, edge, rows }: ListView): number {
+  if (!anchor) return 0;
+  const copies = rows.filter(row => row.song === anchor.song);
+  const row = copies[copies.length - 1 - anchor.fromEnd] ?? copies.at(-1);
+  return row ? scrollTop + row.top - edge + anchor.offset : 0;
 }

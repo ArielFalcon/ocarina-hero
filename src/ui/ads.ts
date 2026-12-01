@@ -5,7 +5,6 @@
  * (`__ADS__`), so with ads off the minifier drops this module's ad code from the bundles.
  */
 import { ADS, AD_REQUEST_MARGINS, adRequestBudget, adsLoaderUrl, adSlotHtml, adWithinReach, type AdPlacement } from '../site/ads';
-import type { AdBox } from './arrival';
 import { isSupporter, readSupporter, SUPPORTER_STORAGE } from './supporter';
 import { readStored } from './storage';
 import { must } from './features/dom';
@@ -55,16 +54,6 @@ export function feedAdHtml(index: number): string | null {
   if (requestedFeed.get(index)?.isConnected === false) return null;
   const slot = adSlotHtml('feed', ADS);
   return slot && `<div class="feed-ad" data-feed-ad="${index}">${slot}</div>`;
-}
-
-/** The Songbook's in-feed slots in the scroller's content, in list order, for a Songbook place kept without them. */
-export function feedAdBoxes(scroller: HTMLElement): AdBox[] {
-  if (!__ADS__) return [];
-  const origin = scroller.getBoundingClientRect().top - scroller.scrollTop;
-  return [...document.querySelectorAll<HTMLElement>('#demos .feed-ad')].map(slot => {
-    const box = slot.getBoundingClientRect();
-    return { top: box.top - origin, height: box.height };
-  });
 }
 
 /** Start the slots: a supporter's are hidden, the others are requested as they near the screen. */

@@ -5,7 +5,27 @@ export function assetUrl(path: string): string {
 
 export const SITE_NAME = 'Ocarina Hero';
 
-export const HOME_DESCRIPTION = 'Play over 200 songs on the Zelda ocarina: button tabs for the ocarina of Ocarina of Time, from game, anime and film themes to pop hits. Listen, then practice with a controller or keyboard. Free, in your browser.';
+/** The catalogue size in whole hundreds strictly below it, as the copy says it ("over 300"). */
+const songsOver = (count: number): number => Math.floor((count - 1) / 100) * 100;
+
+function homeDescription(songCount: number): string {
+  return `Play over ${songsOver(songCount)} songs on the Zelda ocarina: button tabs for the ocarina of Ocarina of Time, from game, anime and film themes to pop hits. Listen, then practice with a controller or keyboard. Free, in your browser.`;
+}
+
+/** The publisher's public profiles; structured data links them so search and answer engines tie the site to one identity. */
+export const PUBLISHER_PROFILES = [
+  'https://www.tiktok.com/@ocarinahero.app',
+  'https://www.instagram.com/ocarinahero.app/',
+  'https://github.com/ArielFalcon/ocarina-hero',
+] as const;
+
+/** The WebSite node of every page's structured data, so each page's `isPartOf` reference resolves within its own graph. */
+export function websiteNode(siteUrl: string) {
+  return {
+    '@type': 'WebSite', '@id': `${siteUrl}#website`, name: SITE_NAME, url: siteUrl, inLanguage: 'en',
+    publisher: { '@type': 'Organization', name: SITE_NAME, url: siteUrl, logo: new URL('icons/app/icon-192.png', siteUrl).href, sameAs: [...PUBLISHER_PROFILES] },
+  };
+}
 
 export const SHARE_IMAGE = { path: 'og-image.jpg', type: 'image/jpeg', width: 1200, height: 630, alt: 'Ocarina Hero: an embroidered ocarina and a great tree woven into a forest-green tapestry.' } as const;
 
@@ -27,24 +47,25 @@ export function jsonLd(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
-export function homeHead(siteUrl: string): PageHead {
+export function homeHead(siteUrl: string, songCount: number): PageHead {
+  const description = homeDescription(songCount);
   return {
     title: 'Ocarina Hero · Play songs on the Zelda ocarina (Ocarina of Time tabs)',
-    description: HOME_DESCRIPTION,
+    description,
     url: siteUrl,
     shareTitle: SITE_NAME,
     structuredData: {
       '@context': 'https://schema.org',
       '@graph': [
-        { '@type': 'WebSite', '@id': `${siteUrl}#website`, name: SITE_NAME, url: siteUrl, inLanguage: 'en' },
+        websiteNode(siteUrl),
         {
           '@type': 'WebApplication', name: SITE_NAME, url: siteUrl, applicationCategory: 'GameApplication', applicationSubCategory: 'Music',
           operatingSystem: 'Any (web browser)', browserRequirements: 'Requires JavaScript', isAccessibleForFree: true,
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-          description: HOME_DESCRIPTION,
+          description,
           featureList: [
             'Button tabs for the ocarina of The Legend of Zelda: Ocarina of Time',
-            'Over 200 game, anime, film, pop and classic melodies',
+            `Over ${songsOver(songCount)} game, anime, film, pop and classic melodies`,
             'Listen to each passage and practice it at 100%, 75% or 50% speed',
             'Play with a gamepad, the keyboard or the on-screen pad',
             'Import a MIDI file or a short recording as a playable tab',

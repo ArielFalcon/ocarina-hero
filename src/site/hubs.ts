@@ -1,6 +1,6 @@
 import { songPath } from '../ui/route';
 import { universeLabel } from '../ui/songbook';
-import type { PageHead } from './site';
+import { websiteNode, type PageHead } from './site';
 import type { SongPage } from './song-pages';
 
 /** The franchise the app is named after: its hub lists every song with its tab, at its own address. */
@@ -213,6 +213,7 @@ export function hubHead(hub: Hub, siteUrl: string): PageHead {
           { '@type': 'ListItem', position: 1, name: 'Ocarina Hero', item: siteUrl },
           { '@type': 'ListItem', position: 2, name: hub.name, item: url },
         ] },
+        websiteNode(siteUrl),
       ],
     },
   };

@@ -1,7 +1,7 @@
 import { journey } from '../ui/journey';
 import type { SongbookEntry } from '../ui/songbook';
 import type { PopularEntry } from '../ui/popularity';
-import type { PageHead } from './site';
+import { websiteNode, type PageHead } from './site';
 import { popularUrl, songUrl } from './song-pages';
 import { songRowHtml, type IconHtml } from './song-row';
 
@@ -70,6 +70,7 @@ export function popularHead(siteUrl: string, rows: readonly PopularRow[]): PageH
           { '@type': 'ListItem', position: 1, name: 'Ocarina Hero', item: siteUrl },
           { '@type': 'ListItem', position: 2, name: 'Most popular', item: url },
         ] },
+        websiteNode(siteUrl),
       ],
     },
   };

@@ -4,7 +4,10 @@ import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
 import { songDocumentTitle } from '../src/ui/route';
 import { createSongbookEntries, songTitleQualifier } from '../src/ui/songbook';
-import { homeHead, jsonLd } from '../src/site/site';
+import { homeHead, jsonLd, PUBLISHER_PROFILES } from '../src/site/site';
+import { buildHubs, hubHead } from '../src/site/hubs';
+import { popularHead } from '../src/site/popular';
+import { ABOUT_PAGE, infoHead } from '../src/site/info-pages';
 import { homeDirectoryHtml, llmsTxt, relatedSongs, robotsTxt, sitemapXml, songGroups, songHead, songPageLinks, songPageOf } from '../src/site/song-pages';
 import { GAME_SONG_IDS } from '../src/ui/featured';
 
@@ -148,7 +151,7 @@ test('the home page lists every song as a link for crawlers that do not run scri
   assert.equal(groups.reduce((sum, group) => sum + group.songs.length, 0), songs.length);
   const links = [...homeDirectoryHtml(groups, SITE).matchAll(/<a href="https:\/\/ocarinahero\.app\/song\/([^/]+)\/">/g)].map(match => match[1]);
   assert.deepEqual([...links].sort(), songs.map(entry => entry.id).sort());
-  assert.equal(graphItem(homeHead('https://ocarinahero.app/').structuredData, 'WebApplication').offers.price, '0');
+  assert.equal(graphItem(homeHead('https://ocarinahero.app/', songs.length).structuredData, 'WebApplication').offers.price, '0');
 });
 
 test('llms.txt summarises the app and links every song page', () => {
@@ -156,4 +159,30 @@ test('llms.txt summarises the app and links every song page', () => {
   const text = llmsTxt(SITE, songGroups(songs));
   assert.match(text, /^# Ocarina Hero\n\n> /);
   for (const entry of songs) assert.ok(text.includes(`(https://ocarinahero.app/song/${entry.id}/)`), entry.id);
+});
+
+test('every page type defines in its own graph the WebSite it is part of, with the publisher and its profiles', () => {
+  const pages = createSongbookEntries(DEMOS).map(songPageOf);
+  const heads = { home: homeHead(SITE, pages.length), song: songHead(pages[0]!, SITE), hub: hubHead(buildHubs(pages)[0]!, SITE), popular: popularHead(SITE, []), info: infoHead(ABOUT_PAGE, SITE) };
+  for (const [kind, head] of Object.entries(heads)) {
+    const website = graphItem(head.structuredData, 'WebSite');
+    assert.equal(website?.['@id'], `${SITE}#website`, kind);
+    assert.deepEqual(website.publisher.sameAs, [...PUBLISHER_PROFILES], kind);
+    const referenced = JSON.stringify(head.structuredData).match(/"isPartOf":\{"@id":"([^"]+)"/g) ?? [];
+    assert.ok(referenced.every(reference => reference.includes(`${SITE}#website`)), kind);
+  }
+});
+
+test('a song page states the day its song joined the catalogue; launch songs claim none', () => {
+  const pages = createSongbookEntries(DEMOS).map(songPageOf);
+  const dated = pages.find(page => page.added)!;
+  assert.equal(graphItem(songHead(dated, SITE).structuredData, 'WebPage').datePublished, dated.added);
+  assert.equal(graphItem(songHead(pages.find(page => !page.added)!, SITE).structuredData, 'WebPage').datePublished, undefined);
+});
+
+test('the home counts its songs in whole hundreds, so the copy never overstates or goes stale', () => {
+  assert.match(homeHead(SITE, 344).description, /^Play over 300 songs /);
+  assert.match(homeHead(SITE, 400).description, /^Play over 300 songs /, 'exactly 400 is not over 400');
+  assert.match(homeHead(SITE, 401).description, /^Play over 400 songs /);
+  assert.ok(graphItem(homeHead(SITE, 344).structuredData, 'WebApplication').featureList.includes('Over 300 game, anime, film, pop and classic melodies'));
 });

@@ -1,5 +1,5 @@
 import { CONTACT_EMAIL, SITE_OWNER } from './config';
-import type { PageHead } from './site';
+import { websiteNode, type PageHead } from './site';
 
 /** A plain information page: about, privacy, terms. Paragraphs are trusted markup written here, never user input. */
 export interface InfoPage {
@@ -119,7 +119,10 @@ export function infoHead(page: InfoPage, siteUrl: string): PageHead {
   const url = new URL(page.path, siteUrl).href;
   return {
     title: page.title, description: page.description, url, shareTitle: page.title,
-    structuredData: { '@context': 'https://schema.org', '@type': 'WebPage', url, name: page.title, description: page.description, inLanguage: 'en', isPartOf: { '@id': `${siteUrl}#website` } },
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@graph': [{ '@type': 'WebPage', url, name: page.title, description: page.description, inLanguage: 'en', isPartOf: { '@id': `${siteUrl}#website` } }, websiteNode(siteUrl)],
+    },
   };
 }
 

@@ -8,7 +8,7 @@ import { songSuggestions, suggestionLink } from '../ui/song-affinity';
 import { openingNotes, songMeta, songTitleQualifier, type SongbookEntry } from '../ui/songbook';
 import { hubName, hubPath, hubUrl, plural, ZELDA_UNIVERSE, type Hub } from './hubs';
 import { songGuide, type SongGuide } from './song-guide';
-import type { PageHead } from './site';
+import { websiteNode, type PageHead } from './site';
 
 export interface SongPage {
   readonly id: string;
@@ -161,6 +161,7 @@ export function songHead(song: SongPage, siteUrl: string, modified?: string): Pa
         {
           '@type': 'WebPage', url, name: title, description, inLanguage: 'en',
           isPartOf: { '@id': `${siteUrl}#website` },
+          ...song.added && { datePublished: song.added },
           ...modified && { dateModified: modified },
           about: { '@type': 'MusicComposition', name: song.title, description: song.meta },
           mainEntity: { '@type': 'CreativeWork', name: `${song.title} ocarina button tab`, text: song.tab },
@@ -170,6 +171,7 @@ export function songHead(song: SongPage, siteUrl: string, modified?: string): Pa
           { '@type': 'ListItem', position: 2, name: hubName(song.universe), item: new URL(hubPath(song.universe), siteUrl).href },
           { '@type': 'ListItem', position: 3, name: song.title, item: url },
         ] },
+        websiteNode(siteUrl),
       ],
     },
   };

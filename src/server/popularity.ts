@@ -12,6 +12,8 @@ export type PopularityAction = typeof PLAY_ACTIONS[number];
 /** Rows returned to clients: more than the twenty shown, so songs removed from the catalogue can be skipped. */
 export const POPULAR_LIMIT = 30;
 export const POPULAR_CACHE_SECONDS = 60;
+/** Most songs a `?songs=` query may name: the Songbook's New shelf candidates, bounded so one query stays a small indexed read. */
+export const MAX_QUERY_SONGS = 60;
 /** Most plays one request may carry, as `{ plays: { [song]: count } }`; it also bounds the D1 rows a request writes. */
 export const MAX_BATCH_PLAYS = 5;
 const MAX_BODY_BYTES = 512;
@@ -66,6 +68,25 @@ export async function topSongs(db: Database): Promise<PopularSong[]> {
   return results.map(row => ({ id: row.song_id, plays: row.plays }));
 }
 
+/**
+ * The songs a `?songs=a,b` query names, limited to the catalogue, deduplicated and sorted so every order of one set shares a
+ * cache entry; null when it names none or more than MAX_QUERY_SONGS. Ids the catalogue no longer has are dropped, not refused,
+ * so a tab open on an older build still gets an answer.
+ */
+export function parseSongQuery(value: string, songIds: ReadonlySet<string>): string[] | null {
+  const named = [...new Set(value.split(',').map(id => id.trim()).filter(Boolean))];
+  if (!named.length || named.length > MAX_QUERY_SONGS) return null;
+  return named.filter(id => songIds.has(id)).sort();
+}
+
+/** All-time plays of the given songs, most played first; songs never played are absent. */
+export async function songPlays(db: Database, ids: readonly string[]): Promise<PopularSong[]> {
+  if (!ids.length) return [];
+  const { results } = await db.prepare(`SELECT song_id, plays FROM song_popularity WHERE song_id IN (${ids.map(() => '?').join(', ')}) ORDER BY plays DESC, song_id`)
+    .bind(...ids).all<{ song_id: string; plays: number }>();
+  return results.map(row => ({ id: row.song_id, plays: row.plays }));
+}
+
 let songIds: Promise<Set<string>> | null = null;
 
 /** The catalogue ids the build publishes; loaded once per isolate and retried after a failure. */
@@ -96,14 +117,27 @@ export async function handlePost(context: PopularityContext): Promise<Response> 
   return empty(204);
 }
 
+/** GET: the ranking, or with `?songs=a,b` the plays of those songs; both are cached at the edge for POPULAR_CACHE_SECONDS. */
 export async function handleGet(context: PopularityContext, cache: Cache | null = edgeCache()): Promise<Response> {
   const { request, env } = context;
-  const key = new Request(new URL('/api/popularity', request.url));
+  const query = new URL(request.url).searchParams.get('songs');
+  if (query === null) return cachedSongs(context, cache, new URL('/api/popularity', request.url), topSongs);
+  if (!env.ASSETS) return empty(503);
+  let ids: string[] | null;
+  try { ids = parseSongQuery(query, await knownSongs(env)); } catch { return empty(503); }
+  if (!ids) return empty(400);
+  const key = new URL('/api/popularity', request.url);
+  key.searchParams.set('songs', ids.join(','));
+  return cachedSongs(context, cache, key, db => songPlays(db, ids));
+}
+
+async function cachedSongs(context: PopularityContext, cache: Cache | null, url: URL, read: (db: Database) => Promise<PopularSong[]>): Promise<Response> {
+  const key = new Request(url);
   const cached = await cache?.match(key);
   if (cached) return cached;
-  if (!env.DB) return empty(503);
+  if (!context.env.DB) return empty(503);
   let songs: PopularSong[];
-  try { songs = await topSongs(env.DB); } catch { return empty(503); }
+  try { songs = await read(context.env.DB); } catch { return empty(503); }
   const response = Response.json({ songs }, { headers: { 'Cache-Control': `public, max-age=${POPULAR_CACHE_SECONDS}` } });
   if (cache) context.waitUntil(cache.put(key, response.clone()).catch(() => {}));
   return response;

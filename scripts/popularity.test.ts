@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import {
-  handleGet, handlePost, MAX_BATCH_PLAYS, POPULAR_LIMIT, recordPlays, resetSongIds, topSongs, type Database, type PopularityEnv,
+  handleGet, handlePost, MAX_BATCH_PLAYS, MAX_QUERY_SONGS, POPULAR_LIMIT, recordPlays, resetSongIds, topSongs, type Database, type PopularityEnv,
 } from '../src/server/popularity';
 
 /** D1's binding API over the real migration in node:sqlite, so the SQL itself is under test. `writes` counts statements run. */
@@ -125,4 +125,38 @@ test('GET returns the most played songs, capped, and serves the edge cache when 
   const cache = { match: async () => cached, put: async () => {} } as unknown as Cache;
   assert.equal(await handleGet(context({}, { method: 'GET' }), cache), cached, 'a cache hit skips the database');
   assert.equal((await handleGet(context({}, { method: 'GET' }), null)).status, 503);
+});
+
+test('GET ?songs= answers the plays of the named catalogue songs, sharing one cache entry per set', async () => {
+  resetSongIds();
+  const { db } = database();
+  await recordPlays(db, play('a', 3));
+  await recordPlays(db, play('b', 7));
+  await recordPlays(db, play('c', 1));
+  const keys: string[] = [];
+  const cache = { match: async (key: Request) => { keys.push(key.url); return undefined; }, put: async () => {} } as unknown as Cache;
+  const env = { DB: db, ASSETS: assets(['a', 'b', 'c', 'd']) };
+  const url = (songs: string) => `https://ocarinahero.app/api/popularity?songs=${songs}`;
+  const response = await handleGet(context(env, { method: 'GET', url: url('d,b,a,gone') }), cache);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('Cache-Control') ?? '', /max-age=60/);
+  assert.deepEqual((await response.json() as { songs: unknown }).songs, [{ id: 'b', plays: 7 }, { id: 'a', plays: 3 }],
+    'unnamed songs stay out; unplayed and unknown ones are absent');
+  await handleGet(context(env, { method: 'GET', url: url('a,d,b') }), cache);
+  await handleGet(context(env, { method: 'GET' }), cache);
+  assert.equal(keys[0], keys[1], 'the same set in another order is one cache entry');
+  assert.notEqual(keys[0], keys[2], 'the ranking keeps its own entry');
+});
+
+test('GET ?songs= rejects an empty or oversized list and needs the catalogue and the database', async () => {
+  resetSongIds();
+  const { db } = database();
+  const ids = Array.from({ length: MAX_QUERY_SONGS + 1 }, (_, index) => `s${index}`);
+  const env = { DB: db, ASSETS: assets(ids) };
+  const get = (songs: string, at = env) => handleGet(context(at, { method: 'GET', url: `https://ocarinahero.app/api/popularity?songs=${songs}` }), null);
+  assert.equal((await get('')).status, 400);
+  assert.equal((await get(ids.join(','))).status, 400);
+  assert.equal((await get(ids.slice(1).join(','))).status, 200, 'exactly the limit passes');
+  resetSongIds();
+  assert.equal((await get('s1', { DB: db, ASSETS: assets([], 404) })).status, 503);
 });

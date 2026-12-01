@@ -1,6 +1,7 @@
 /**
  * Google AdSense, the single source of the ad configuration. Ads are manual ad units with a size reserved per
- * placement (never Auto ads), each requested once per page load when it nears the screen; nothing refreshes them.
+ * placement (never Auto ads), each requested once per page load when it nears the screen (`AD_REQUEST_MARGINS`);
+ * nothing refreshes them.
  * While `enabled` is false the build carries no ad script, no ad markup and no reserved space. Activation steps
  * (slot ids, Content-Security-Policy, consent) are in docs/project-notes.md, "Ads (AdSense)".
  */
@@ -49,6 +50,15 @@ export const AD_SIZES: Readonly<Record<AdPlacement, { readonly phone: AdSize; re
  * and Popular list-top units, share it) and four in-feed ads, wherever in the list the visitor scrolls.
  */
 export const AD_REQUEST_LIMITS: Readonly<Record<AdPlacement, number>> = { 'song-banner': 1, 'song-rect': 1, 'list-top': 1, feed: 4 };
+/**
+ * How far beyond the visible part of the scroller (`#main-content`), in CSS pixels, a unit is requested; a negative
+ * margin asks that much of it to show first. The song rect starts under the fold on most phones and most song views
+ * never scroll to it, and a song page can load with a sliver of it above the navigation (when Up next is hidden), so it
+ * waits until 50px of it show, a fifth of its height; the next 75px of scroll, to half of it in view, are the time the
+ * ad has to render. An empty in-feed place opens 200px ahead, so opening it never moves rows on screen. The song banner
+ * and list-top units are on the first screen.
+ */
+export const AD_REQUEST_MARGINS: Readonly<Record<AdPlacement, number>> = { 'song-banner': 200, 'song-rect': -50, 'list-top': 200, feed: 200 };
 /** Songs between two in-feed slots, and before the first one, so none shows on the first screen. */
 export const FEED_AD_SPACING = 12;
 
@@ -95,6 +105,15 @@ export function feedAdPositions(letters: readonly (string | undefined)[]): numbe
     since++;
   });
   return positions;
+}
+
+/**
+ * Whether a unit, or an empty in-feed place, is within `margin` pixels of the visible span of the scroller, vertically.
+ * The page checks it again when an intersection report arrives: a report describes an earlier frame, and while a song
+ * page loads its lesson grows under the song rect, which a first frame showed on screen.
+ */
+export function adWithinReach(box: { readonly top: number; readonly bottom: number }, view: { readonly top: number; readonly bottom: number }, margin: number): boolean {
+  return box.bottom >= view.top - margin && box.top <= view.bottom + margin;
 }
 
 /** Counts the ad requests of one page load and refuses those beyond `AD_REQUEST_LIMITS`. */

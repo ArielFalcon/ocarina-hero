@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AD_PLACEMENTS, adRequestBudget, adSlotHtml, type AdsConfig, feedAdPositions, supporterAdsGate } from '../src/site/ads';
+import { AD_PLACEMENTS, AD_REQUEST_MARGINS, adRequestBudget, adSlotHtml, type AdsConfig, adWithinReach, feedAdPositions, supporterAdsGate } from '../src/site/ads';
 import { isSupporter, readSupporter, SUPPORTER_STORAGE } from '../src/ui/supporter';
 
 const SLOTS = { 'song-banner': '1111111111', 'song-rect': '2222222222', 'list-top': '3333333333', feed: '4444444444' };
@@ -29,6 +29,23 @@ test('with the flag on every placement is a labelled manual ad unit that reserve
     assert.ok(html.includes(`<ins class="adsbygoogle ad-unit" data-ad-client="${ON.client}" data-ad-slot="${SLOTS[placement]}"`), placement);
     assert.ok(!/data-ad-format|data-full-width-responsive/.test(html), 'fixed sizes, never an auto-sized unit that could shift the page');
   }
+});
+
+test('a unit is requested within its placement margin of the visible scroller: the song rect only once it shows', () => {
+  // Measured: the scroller ends above the navigation at 779px at 390x844 and at 827px at 1440x900.
+  const phone = { top: 14, bottom: 779 };
+  const loads: [number, { top: number; bottom: number }, string][] = [
+    [885, phone, '390x844, 320x50 banner: the unit starts 106px under the fold'],
+    [816, { top: 32, bottom: 827 }, '1440x900, Up next hidden: 11px of it above the navigation'],
+  ];
+  for (const [top, view, where] of loads) assert.equal(adWithinReach({ top, bottom: top + 250 }, view, AD_REQUEST_MARGINS['song-rect']), false, `a song page loaded without scrolling leaves it alone (${where})`);
+  assert.equal(adWithinReach({ top: 729, bottom: 979 }, phone, AD_REQUEST_MARGINS['song-rect']), true, 'once 50px of it show it is requested');
+  // An empty in-feed place has no height: it opens ahead of the screen, so opening it never moves rows in view.
+  assert.equal(adWithinReach({ top: 979, bottom: 979 }, phone, AD_REQUEST_MARGINS.feed), true, 'exactly its margin under the screen opens it');
+  assert.equal(adWithinReach({ top: 980, bottom: 980 }, phone, AD_REQUEST_MARGINS.feed), false, 'beyond its margin it waits');
+  assert.equal(adWithinReach({ top: -200, bottom: -186 }, phone, AD_REQUEST_MARGINS.feed), true, 'the margin also reaches above the screen');
+  assert.equal(adWithinReach({ top: -250, bottom: -187 }, phone, AD_REQUEST_MARGINS.feed), false);
+  for (const placement of ['song-banner', 'list-top'] as const) assert.equal(AD_REQUEST_MARGINS[placement], AD_REQUEST_MARGINS.feed, placement);
 });
 
 test('in-feed slots open letter groups at least twelve songs apart along the whole list, never before the twelfth song', () => {

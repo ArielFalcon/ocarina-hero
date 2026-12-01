@@ -1,10 +1,10 @@
 /**
- * The page side of the ads of `src/site/ads.ts`: every slot is requested once, when it first nears the screen, and
- * never again in this page load, within the load's `AD_REQUEST_LIMITS`. Supporters and play views get none. Every
- * function is a no-op unless the build has ads on (`__ADS__`), so with ads off the minifier drops this module's ad code
- * from the bundles.
+ * The page side of the ads of `src/site/ads.ts`: every slot is requested once, when it first comes within its
+ * placement's `AD_REQUEST_MARGINS` of the visible scroller, and never again in this page load, within the load's
+ * `AD_REQUEST_LIMITS`. Supporters and play views get none. Every function is a no-op unless the build has ads on
+ * (`__ADS__`), so with ads off the minifier drops this module's ad code from the bundles.
  */
-import { ADS, adRequestBudget, adsLoaderUrl, adSlotHtml, type AdPlacement } from '../site/ads';
+import { ADS, AD_REQUEST_MARGINS, adRequestBudget, adsLoaderUrl, adSlotHtml, adWithinReach, type AdPlacement } from '../site/ads';
 import type { AdBox } from './arrival';
 import { isSupporter, readSupporter, SUPPORTER_STORAGE } from './supporter';
 import { readStored } from './storage';
@@ -71,17 +71,31 @@ export function feedAdBoxes(scroller: HTMLElement): AdBox[] {
 export function startAds(): void {
   if (!__ADS__) return;
   if (supporter()) { document.documentElement.dataset.ads = 'off'; return; }
-  // Hidden slots (another view, a phone or wide layout's twin) never intersect, so they are never requested. An empty
-  // in-feed slot has no height and hides its frame, so its place in the list is what nears the screen.
-  const near = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      near.unobserve(entry.target);
-      request((entry.target.matches('ins') ? entry.target : entry.target.querySelector('ins')!) as HTMLElement);
-    }
-  }, { rootMargin: '200px 0px' });
+  // The scroller is the root: with the viewport as root its clipping hides every unit below its visible part, so a
+  // margin would reach nothing. Hidden slots (another view, a phone or wide layout's twin) never intersect, so they are
+  // never requested. An empty in-feed slot has no height and hides its frame, so its place in the list is what nears.
+  const scroller = must('#main-content');
+  const observers = new Map<number, IntersectionObserver>();
+  const observerFor = (margin: number): IntersectionObserver => {
+    const known = observers.get(margin);
+    if (known) return known;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        // A report describes an earlier frame; a box that has since moved away waits for a fresh report.
+        const shown = entry.target.getClientRects().length > 0;
+        if (shown && adWithinReach(entry.target.getBoundingClientRect(), scroller.getBoundingClientRect(), margin)) request(entry.target.matches('ins') ? entry.target as HTMLElement : entry.target.querySelector<HTMLElement>('ins')!);
+        else observer.observe(entry.target);
+      }
+    }, { root: scroller, rootMargin: `${margin}px 0px` });
+    observers.set(margin, observer);
+    return observer;
+  };
   const watch = (root: ParentNode) => {
-    for (const unit of root.querySelectorAll<HTMLElement>('ins.adsbygoogle:not([data-ad-requested])')) near.observe(unit.closest('.feed-ad') ?? unit);
+    for (const unit of root.querySelectorAll<HTMLElement>('ins.adsbygoogle:not([data-ad-requested])')) {
+      observerFor(AD_REQUEST_MARGINS[unit.dataset.adPlacement as AdPlacement]).observe(unit.closest('.feed-ad') ?? unit);
+    }
   };
   watch(document);
   const songList = must('#demos');

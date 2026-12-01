@@ -99,15 +99,20 @@ export interface ArrivalFacts {
  * app (the hubs, the info pages) and for tabs where session storage is blocked. A reload or the history buttons bring
  * back a page already reached, so they stay `load` whatever their referrer.
  */
-export function arrivalEntry(key: string, { arrival, handoff, referrerInternal, now }: ArrivalFacts): ViewEntry {
-  const matched = handoffFor(key, handoff, now);
+export function arrivalEntry(key: string, facts: ArrivalFacts): ViewEntry {
+  const matched = handoffFor(key, facts);
   if (matched) return matched.via === 'suggestion' ? 'suggestion' : 'internal';
-  return arrival === 'navigate' && referrerInternal ? 'internal' : 'load';
+  return facts.arrival === 'navigate' && facts.referrerInternal ? 'internal' : 'load';
 }
 
-/** The handoff when it names the view `key` and is recent: then it tells how this page was reached. */
-export function handoffFor(key: string, handoff: PageHandoff | null, now: number): PageHandoff | null {
-  return handoff && handoff.to === key && handoff.at <= now && now - handoff.at < HANDOFF_MAX_AGE_MS ? handoff : null;
+/**
+ * The handoff when this page is the navigation its click started: a fresh load from a page of the site, to the view the
+ * handoff names, soon after. A click whose navigation was cancelled leaves its handoff behind; without the same-origin
+ * referrer a later typed or bookmarked visit of that page would be credited to it.
+ */
+export function handoffFor(key: string, { arrival, handoff, referrerInternal, now }: ArrivalFacts): PageHandoff | null {
+  if (arrival !== 'navigate' || !referrerInternal || !handoff) return null;
+  return handoff.to === key && handoff.at <= now && now - handoff.at < HANDOFF_MAX_AGE_MS ? handoff : null;
 }
 
 export interface ViewTimer {

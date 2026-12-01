@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { arrivalEntry, createViewTimer, songOfView, DAY_MS, HANDOFF_MAX_AGE_MS, MAX_VIEW_DEPTH, MAX_VIEW_SECONDS, measuredView, type ViewArm, type ViewEntry, type ViewReport } from '../src/core/view-time';
+import { arrivalEntry, createViewTimer, handoffFor, songOfView, DAY_MS, HANDOFF_MAX_AGE_MS, MAX_VIEW_DEPTH, MAX_VIEW_SECONDS, measuredView, type ViewArm, type ViewEntry, type ViewReport } from '../src/core/view-time';
 import { handlePost, MAX_BATCH_VIEWS, VIEW_RETENTION_DAYS } from '../src/server/view-time';
 import { resetSongIds, type Database, type PopularityEnv } from '../src/server/popularity';
 import { handOff, PAGE_HANDOFF_STORAGE, takeHandoff } from '../src/ui/session-history';
@@ -86,14 +86,22 @@ test('a song view names its song; other views name none', () => {
 const HANDOFF = { to: 'song:take-on-me', from: 'megalovania', via: 'suggestion', at: START } as const;
 
 test('a page reached from inside the site is internal, or a suggestion when the click that left the previous page says so', () => {
-  const at = (overrides: Partial<Parameters<typeof arrivalEntry>[1]> = {}) => arrivalEntry('song:take-on-me', { arrival: 'navigate', handoff: null, referrerInternal: false, now: START + 2_000, ...overrides });
-  assert.equal(at(), 'load', 'an external landing');
+  const at = (overrides: Partial<Parameters<typeof arrivalEntry>[1]> = {}) => arrivalEntry('song:take-on-me', { arrival: 'navigate', handoff: null, referrerInternal: true, now: START + 2_000, ...overrides });
+  assert.equal(at({ referrerInternal: false }), 'load', 'an external landing');
   assert.equal(at({ handoff: HANDOFF }), 'suggestion');
   assert.equal(at({ handoff: { ...HANDOFF, via: 'songbook' } }), 'internal');
-  assert.equal(at({ handoff: { ...HANDOFF, to: 'song:in-the-end' }, referrerInternal: false }), 'load', 'a handoff names one destination only');
-  assert.equal(at({ handoff: { ...HANDOFF, at: START - HANDOFF_MAX_AGE_MS } }), 'load', 'a click that never navigated goes stale');
-  assert.equal(at({ referrerInternal: true }), 'internal', 'a same-origin referrer counts without a handoff (pages without the app, blocked storage)');
+  assert.equal(at({ handoff: { ...HANDOFF, to: 'song:in-the-end' } }), 'internal', 'a handoff names one destination only: another page is a plain internal move');
+  assert.equal(at({ handoff: { ...HANDOFF, at: START - HANDOFF_MAX_AGE_MS } }), 'internal', 'a stale handoff names nothing; the referrer still makes it internal');
+  assert.equal(at(), 'internal', 'a same-origin referrer counts without a handoff (pages without the app, blocked storage)');
   for (const arrival of ['reload', 'back_forward'] as const) assert.equal(at({ arrival, referrerInternal: true }), 'load', `${arrival} keeps its referrer but is no move`);
+});
+
+test('a handoff left by a click whose navigation never happened does not tag a later direct visit of the same page', () => {
+  const facts = { arrival: 'navigate', handoff: HANDOFF, now: START + 2_000 } as const;
+  assert.equal(arrivalEntry('song:take-on-me', { ...facts, referrerInternal: false }), 'load', 'typed or bookmarked: no referrer, so the stale handoff is no arrival');
+  assert.equal(handoffFor('song:take-on-me', { ...facts, referrerInternal: false }), null, 'and no outcome or move is credited to it');
+  assert.equal(handoffFor('song:take-on-me', { ...facts, referrerInternal: true }), HANDOFF);
+  assert.equal(handoffFor('song:take-on-me', { ...facts, arrival: 'reload', referrerInternal: true }), null, 'a reload is no arrival from the click');
 });
 
 test('the click that leaves a page is handed to the next page of the tab once, and lost when storage is blocked', () => {

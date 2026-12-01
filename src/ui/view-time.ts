@@ -27,10 +27,10 @@ const timer = createViewTimer({
   id: () => crypto.randomUUID(),
   arm: () => currentVisit().arm,
   arrival: key => {
-    const now = Date.now();
-    const matched = handoffFor(key, handoff, now);
+    const facts = { arrival: documentArrival(), handoff, referrerInternal, now: Date.now() };
+    const matched = handoffFor(key, facts);
     if (matched) usage.arrived(matched, songOfView(key));
-    return arrivalEntry(key, { arrival: documentArrival(), handoff, referrerInternal, now });
+    return arrivalEntry(key, facts);
   },
 });
 

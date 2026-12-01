@@ -328,5 +328,7 @@
   {"universe": "lord-of-the-rings", "height": 88, "frames": ["eagle"]},
   {"universe": "lord-of-the-rings", "height": 64, "frames": ["leaf"]},
   {"universe": "spider-man", "height": 216, "frames": ["acrobat-a", "acrobat-b"]},
-  {"universe": "spider-man", "height": 80, "frames": ["burst"]}
+  {"universe": "spider-man", "height": 80, "frames": ["burst"]},
+  {"universe": "stranger-things", "height": 72, "frames": ["glow"]},
+  {"universe": "final-fantasy-vii", "height": 72, "frames": ["crystal"]}
 ]

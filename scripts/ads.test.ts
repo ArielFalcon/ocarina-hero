@@ -16,7 +16,8 @@ test('with the ads flag off no placement renders and no supporter gate ships, wh
 
 test('with the flag on every placement is a labelled manual ad unit that reserves its size on phones and wide screens', () => {
   const expected = {
-    'song-banner': '--ad-w:320px;--ad-h:50px;--ad-w-wide:468px;--ad-h-wide:60px',
+    // 320x100 on phones tall enough to keep the staff, the Play row and the pad above the navigation (styles.css).
+    'song-banner': '--ad-w:320px;--ad-h:50px;--ad-w-wide:468px;--ad-h-wide:60px;--ad-w-tall:320px;--ad-h-tall:100px',
     'song-rect': '--ad-w:300px;--ad-h:250px;--ad-w-wide:300px;--ad-h-wide:250px',
     // Phones only: from 800px the list-top unit is not shown, so it has no wide size.
     'list-top': '--ad-w:320px;--ad-h:50px',
@@ -37,6 +38,7 @@ test('a unit is requested within its placement margin of the visible scroller: t
   const loads: [number, { top: number; bottom: number }, string][] = [
     [885, phone, '390x844, 320x50 banner: the unit starts 106px under the fold'],
     [816, { top: 32, bottom: 827 }, '1440x900, Up next hidden: 11px of it above the navigation'],
+    [760, phone, '390x844, 320x100 banner, Up next hidden: 19px of it above the navigation'],
   ];
   for (const [top, view, where] of loads) assert.equal(adWithinReach({ top, bottom: top + 250 }, view, AD_REQUEST_MARGINS['song-rect']), false, `a song page loaded without scrolling leaves it alone (${where})`);
   assert.equal(adWithinReach({ top: 729, bottom: 979 }, phone, AD_REQUEST_MARGINS['song-rect']), true, 'once 50px of it show it is requested');

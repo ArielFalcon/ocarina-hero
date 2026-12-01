@@ -35,11 +35,13 @@ type AdSize = readonly [width: number, height: number];
 
 /**
  * Reserved ad size per placement, in CSS pixels: on phones, from the 800px layout breakpoint (`wide`; a placement
- * without it is not shown there) and, where the phone size does not fit, below 390px (`narrow`: the Songbook column
- * beside the letter rail is 302px wide at 390px).
+ * without it is not shown there), on phones at least 808px tall (`tall`: there the song banner's extra 50px still keeps
+ * the staff, the Play row and the pad above the bottom navigation) and, where the phone size does not fit, below 390px
+ * (`narrow`: the Songbook column beside the letter rail is 302px wide at 390px). CSS media queries pick the size, so it
+ * is fixed from the first paint.
  */
-export const AD_SIZES: Readonly<Record<AdPlacement, { readonly phone: AdSize; readonly wide?: AdSize; readonly narrow?: AdSize }>> = {
-  'song-banner': { phone: [320, 50], wide: [468, 60] },
+export const AD_SIZES: Readonly<Record<AdPlacement, { readonly phone: AdSize; readonly wide?: AdSize; readonly tall?: AdSize; readonly narrow?: AdSize }>> = {
+  'song-banner': { phone: [320, 50], wide: [468, 60], tall: [320, 100] },
   'song-rect': { phone: [300, 250], wide: [300, 250] },
   'list-top': { phone: [320, 50] },
   feed: { phone: [300, 250], wide: [728, 90], narrow: [250, 250] },
@@ -81,8 +83,11 @@ export function adsLoaderUrl(config: AdsConfig): string {
 export function adSlotHtml(placement: AdPlacement, config: AdsConfig = ADS, variant = ''): string {
   const slot = config.slots[placement];
   if (!adsActive(config) || !slot) return '';
-  const { phone: [width, height], wide, narrow } = AD_SIZES[placement];
-  const size = `--ad-w:${width}px;--ad-h:${height}px${wide ? `;--ad-w-wide:${wide[0]}px;--ad-h-wide:${wide[1]}px` : ''}${narrow ? `;--ad-w-narrow:${narrow[0]}px;--ad-h-narrow:${narrow[1]}px` : ''}`;
+  const { phone, ...variants } = AD_SIZES[placement];
+  const size = [`--ad-w:${phone[0]}px;--ad-h:${phone[1]}px`, ...(['wide', 'tall', 'narrow'] as const).flatMap(key => {
+    const variant = variants[key];
+    return variant ? [`--ad-w-${key}:${variant[0]}px;--ad-h-${key}:${variant[1]}px`] : [];
+  })].join(';');
   return `<aside class="ad-slot ad-slot--${placement}${variant ? ` ad-slot--${variant}` : ''}" aria-label="Advertisement" style="${size}">`
     + '<span class="ad-label" aria-hidden="true">Advertisement</span>'
     + `<ins class="adsbygoogle ad-unit" data-ad-client="${config.client}" data-ad-slot="${slot}" data-ad-placement="${placement}"></ins></aside>`;

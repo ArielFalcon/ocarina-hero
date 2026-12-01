@@ -1130,7 +1130,10 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
 .ad-label { font: 12px/1.2 var(--story-font); letter-spacing: .06em; color: var(--muted); }
 .ad-unit { display: block; width: var(--ad-w); height: var(--ad-h); max-width: 100%; overflow: hidden; }
 @media (min-width: 800px) { .ad-unit { width: var(--ad-w-wide, var(--ad-w)); height: var(--ad-h-wide, var(--ad-h)); } }
+/* Phones at least 808px tall have room for the song banner's 320x100 with the pad still above the navigation. */
+@media (max-width: 799px) and (min-height: 808px) { .ad-unit { width: var(--ad-w-tall, var(--ad-w)); height: var(--ad-h-tall, var(--ad-h)); } }
 @media (max-width: 389px) { .ad-unit { width: var(--ad-w-narrow, var(--ad-w)); height: var(--ad-h-narrow, var(--ad-h)); } }
+@media (max-width: 389px) and (min-height: 808px) { .ad-unit { width: var(--ad-w-narrow, var(--ad-w-tall, var(--ad-w))); height: var(--ad-h-narrow, var(--ad-h-tall, var(--ad-h))); } }
 html[data-ads='off'] .ad-slot { display: none !important; }
 /* A unit the page load can no longer request (its placement's limit is spent by a twin) leaves no empty frame. */
 .ad-slot[data-ad-spent] { display: none; }

@@ -854,5 +854,82 @@
     20
    ]
   }
+ },
+ {
+  "id": "hallelujah",
+  "title": "Hallelujah",
+  "category": "pop",
+  "hook": "The title refrain: two rising calls that fall back, then the long last call that steps down to the tonic",
+  "source": {
+   "file": "out/catalogue-2026-11-30/christmas/hallelujah/hallelujah-hooktheory-prepared.mid",
+   "page": "https://www.hooktheory.com/theorytab/view/leonard-cohen/hallelujah#chorus",
+   "url": "https://www.hooktheory.com/v1/songs/public/LAgQEaqlgyO?fields=ID,xmlData,song,jsonData",
+   "sha256": "6dbe2115481ec2091eb395f3150241db777d48ad03ca5a9e39d4a679f28edfaf"
+  },
+  "trackIndex": 0,
+  "indices": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16
+  ],
+  "phraseStarts": [
+   0,
+   8
+  ],
+  "beatsPerBar": 6,
+  "evidence": {
+   "level": "hooktheory-and-tutorial-roll",
+   "summary": "Hooktheory leonard-cohen/hallelujah: chorus LAgQEaqlgyO (C major, 168 BPM in eighth-note beats, 15 rows; JSON SHA-256 3a00b594...) preceded by the refrain's pickup, verse kygzVjOjgKB rows 55-56 (E and G at beats 93 and 94 of the 96-beat verse, JSON SHA-256 64205acb...). Preparation: this theorytab writes its verse an octave below its chorus (verse C2-G3, chorus C4-A4), so the two pickup notes are placed in the chorus register (+12), where the chorus writes the identical pickup for its second call (rows 6-7, E4 G4 one and two beats before A4) and where the Jeff Buckley theorytab writes the same verse rows (nvgyJJbrxkA rows 56-57, E4 G4 at beats 93-94); no note of the chorus is moved. Written at 181 BPM, the Pentatonix recording's tempo from a vocal fit of the chorus rows (christmas/tools/vocalfit.py, 181.4 BPM, first A at 94.60 s in LRP8d7hhpoQ); relative rhythm unchanged (MIDI SHA-256 6dbe2115481ec2091eb395f3150241db777d48ad03ca5a9e39d4a679f28edfaf). Version: the StuartsPianoWorld Pentatonix easy tutorial (btWI4ZFtUrY) plays the Cohen ending (E D C); the Jeff Buckley theorytab's ending (E F E D D D C) matches it only 16 of 19, so the Cohen chorus is used. Reference: that tutorial's roll (tools/rollgrid.py, white key 68.57 px, 34.5-51 s, roll SHA-256 dd78c116...): 17 of 17 notes match pitch for pitch in order at shift -17; the roll adds 2 row(s) (E4 C4). Recording check, limited: the Pentatonix vocal stem is a five-voice a cappella mix; pyin follows the bass and inner voices, so it confirms the refrain's tempo and key (B-flat major, two semitones below the arrangement's C) but not every lead pitch.",
+   "urls": [
+    "https://www.hooktheory.com/theorytab/view/leonard-cohen/hallelujah",
+    "https://www.youtube.com/watch?v=btWI4ZFtUrY",
+    "https://www.youtube.com/watch?v=LRP8d7hhpoQ",
+    "https://www.hooktheory.com/theorytab/view/jeff-buckley/hallelujah"
+   ]
+  },
+  "corpus": {
+   "clip": "corpus/original-clips/hallelujah/clip.wav",
+   "alignmentValidated": false,
+   "originalRecordingAudited": false,
+   "notes": "Original clip 93.2-112.6 s of the Pentatonix official video (LRP8d7hhpoQ), first refrain. A cappella mix; lead pitches not audited note by note; alignment not validated."
+  },
+  "reference": {
+   "file": "out/catalogue-2026-11-30/christmas/hallelujah/hallelujah-spw-reference.mid",
+   "trackIndex": 0,
+   "indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    16,
+    17
+   ],
+   "pitchShift": -17
+  }
  }
 ]

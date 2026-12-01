@@ -3697,5 +3697,16 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "score": 2.21,
       "level": "easy"
     }
+  },
+  {
+    "id": "catalogue-hallelujah",
+    "title": "Hallelujah",
+    "subtitle": "The title refrain: two rising calls that fall back, then the long last call that steps down to the tonic",
+    "tempoBpm": 181.00038915083667,
+    "beatsPerBar": 6,
+    "difficulty": {
+      "score": 1.83,
+      "level": "easy"
+    }
   }
 ];

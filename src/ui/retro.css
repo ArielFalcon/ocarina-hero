@@ -80,6 +80,9 @@
 :root[data-theme='retro'] .universe-chevron { border-color: var(--n64-yellow); }
 :root[data-theme='retro'] summary::after { color: var(--n64-yellow); -webkit-text-fill-color: var(--n64-yellow); }
 :root[data-theme='retro'] .count-badge { border-color: #f08a8c; background-color: var(--rust); font-family: var(--story-font); font-weight: 800; text-shadow: 1px 1px 0 var(--outline); }
+/* The New tag is a plain N64 badge, like the count badge: red face, light edge and bevel; no cloth, cord or stitch. */
+:root[data-theme='retro'] .new-tag { padding: 1px 7px; border: 1px solid #f08a8c; background-image: none; font-family: var(--story-font); font-weight: 800; letter-spacing: .04em; text-shadow: 1px 1px 0 var(--outline); box-shadow: var(--slot-raised); }
+:root[data-theme='retro'] .new-tag::before, :root[data-theme='retro'] .new-tag::after { content: none; }
 :root[data-theme='retro'] .song-seal { border-color: #8a7f63; background-color: #241f17; }
 
 /* Selection: the yellow cursor frame of the pause screen, never a glow. */

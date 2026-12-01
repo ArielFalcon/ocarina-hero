@@ -98,6 +98,9 @@
 :root[data-theme='3ds'] .universe-chevron { border-color: var(--marble); }
 :root[data-theme='3ds'] summary::after { color: var(--gold); -webkit-text-fill-color: var(--gold); }
 :root[data-theme='3ds'] .count-badge { border-color: #0c1012; background-color: #0c1012; color: var(--digits); font-family: var(--story-font); font-weight: 800; text-shadow: none; }
+/* The New tag is a flat 3DS badge: red face with the dark outline the subscreen draws around everything; no cloth, cord or stitch. */
+:root[data-theme='3ds'] .new-tag { padding: 1px 7px; border: 2px solid var(--outline); background-color: var(--rust); background-image: none; color: #ffffff; font-family: var(--story-font); font-weight: 800; letter-spacing: .04em; text-shadow: none; box-shadow: none; }
+:root[data-theme='3ds'] .new-tag::before, :root[data-theme='3ds'] .new-tag::after { content: none; }
 :root[data-theme='3ds'] .song-seal { border-color: var(--marble-dark); background-color: var(--slate-dark); }
 
 /* Selection: four yellow corner brackets, as the subscreen cursor. */

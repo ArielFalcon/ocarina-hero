@@ -25,9 +25,11 @@ export interface SongbookEntry {
   collections?: readonly string[];
   /** Rated on the arrangement the lesson opens with: bends on, ornaments kept. */
   difficulty: Difficulty;
+  /** Day (YYYY-MM-DD) the song joined the catalogue; absent for the songs it launched with. */
+  added?: string;
 }
 
-type Metadata = Omit<SongbookEntry, 'track' | 'id' | 'difficulty'>;
+type Metadata = Omit<SongbookEntry, 'track' | 'id' | 'difficulty' | 'added'>;
 const metadata = new Map<string, Metadata>();
 
 function group(universe: string, categories: readonly EntryCategory[], icon: ThreadIcon,
@@ -558,6 +560,7 @@ export function createSongbookEntries(tracks: readonly (DemoTrack | TrackSummary
   return tracks.map((track) => ({
     track, id: track.id,
     difficulty: 'melody' in track ? rateDifficulty(openingNotes(track), track.tempoBpm) : track.difficulty,
+    ...'added' in track && track.added && { added: track.added },
     ...(metadata.get(track.id) ?? { title: track.title, universe: 'Other melodies', categories: ['Other'] as const, icon: 'music', universeIcon: 'music', aliases: [] }),
   }));
 }

@@ -49,15 +49,27 @@ export function reportMissedSearch(query: string): void {
     .catch(() => {});
 }
 
-/** The ranking, refreshed at most once a minute unless forced; the last good list, or none, when the API fails. */
-const cachedRanking = createRankingCache(async (): Promise<PopularEntry[]> => {
-  const response = await fetch(ENDPOINT, { headers: { Accept: 'application/json' } });
+async function fetchSongs(url: string): Promise<PopularEntry[]> {
+  const response = await fetch(url, { headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error(String(response.status));
   const { songs } = await response.json() as { songs?: unknown };
   return Array.isArray(songs)
     ? songs.flatMap(song => typeof song?.id === 'string' ? [{ id: song.id as string, plays: Number.isFinite(song.plays) ? Number(song.plays) : 0 }] : [])
     : [];
-}, REFRESH_MS);
+}
+
+/** The ranking, refreshed at most once a minute unless forced; the last good list, or none, when the API fails. */
+const cachedRanking = createRankingCache(() => fetchSongs(ENDPOINT), REFRESH_MS);
+
+/** All-time plays of the given songs (absent when never played); none when the API fails or outside production. */
+export async function loadSongPlays(ids: readonly string[]): Promise<PopularEntry[]> {
+  if (!enabled || !ids.length) return [];
+  try {
+    return await fetchSongs(`${ENDPOINT}?songs=${encodeURIComponent(ids.join(','))}`);
+  } catch {
+    return [];
+  }
+}
 
 export async function loadPopular(options: { force?: boolean } = {}): Promise<PopularEntry[]> {
   return enabled ? cachedRanking(options) : [];

@@ -231,6 +231,20 @@ details[open] summary { color: var(--text); }
 .song-meta { display: block; color: var(--muted); font-size: 16px; line-height: 1.3; margin-top: 4px; }
 .song-done { color: var(--accent); }
 .shelf-title { grid-column: 1 / -1; margin: 22px 0 0; }
+/* The New shelf's heading: the label and its note on the left, a quiet Hide on the right. */
+.shelf-head { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 22px; }
+.shelf-head .shelf-title { margin: 0; }
+.shelf-heading { min-width: 0; }
+.shelf-note { margin: 2px 0 0; color: var(--muted); font-size: 15px; font-style: italic; line-height: 1.3; }
+.shelf-hide { flex-shrink: 0; padding-block: 4px; color: var(--muted); font-size: 15px; }
+.shelf-hide:hover { color: var(--text); }
+/* The New tag is a sewn-on patch: burgundy cloth with the weave, the twisted cord ring of the slots and a cream running
+   stitch inside it. A real space separates it from the title, so a wrapped tag starts flush with the title. */
+.new-tag { position: relative; display: inline-block; margin-left: 2px; padding: 4px 9px 3px; border-radius: 4px; background-color: var(--rust); background-image: var(--weave); color: var(--text); font: 12px/1.25 var(--story-font); letter-spacing: .1em; text-transform: uppercase; vertical-align: 3px; white-space: nowrap; text-shadow: .3px .7px #1a0c07; box-shadow: var(--slot-raised); }
+.new-tag::before { content: ''; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; background: var(--cord); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; pointer-events: none; }
+.new-tag::after { content: ''; position: absolute; inset: 3px; border: 1px dashed #e5c993b3; border-radius: 2px; pointer-events: none; }
+.popular-song .new-tag { flex: 0 0 auto; vertical-align: 0; }
+@media (forced-colors: active) { .new-tag { border: 1px solid CanvasText; } .new-tag::before { display: none; } }
 .song-seal { width: 43px; height: 50px; flex: 0 0 43px; display: grid; place-items: center; border: 1px solid #a88342; border-radius: 3px 3px 13px 13px; background-color: var(--panel); background-image: var(--weave); }
 .empty { padding: 20px 0; color: var(--muted); }
 .save-button { flex-shrink: 0; display: grid; place-items: center; width: 38px; min-height: 48px; padding: 0; border: 0; background: transparent; }
@@ -853,6 +867,7 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
   }
   .catalog-count { margin-top: 6px; }
   .shelf-title { margin-top: 14px; }
+  .shelf-head { margin-top: 14px; }
   /* Scrolled past, the search and filters come back pinned over the list on a swipe up, edge to edge. */
   .catalog-controls.is-floating {
     position: sticky; top: 0; z-index: 6; margin-inline: -22px; padding: 10px 22px 0;

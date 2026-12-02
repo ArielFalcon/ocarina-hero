@@ -1,3 +1,4 @@
+import { campaignPlayed } from '../campaign';
 import { Playback } from '../playback';
 import { FREE_PLAY_TEMPO_BPM, playbackSelection } from '../lesson';
 import { threadIcon } from '../thread-icons';
@@ -14,6 +15,7 @@ function highlight(index: number | null): void {
   if (next === state.activeNote) return;
   state.activeNote = next;
   if (state.activeNote !== null) {
+    if (state.selectedEntry && state.view === 'lesson') campaignPlayed();
     state.playbackCursor = state.activeNote + 1;
     const nextPassage = state.passages.findIndex(indices => indices.includes(state.activeNote!));
     if (nextPassage >= 0) state.passageIndex = nextPassage;

@@ -44,13 +44,16 @@ export const PRIVACY_PAGE: InfoPage = {
   description: 'What data Ocarina Hero keeps, what it sends, which services it uses (Cloudflare, Stripe, Google AdSense) and the choices you have.',
   sections: [
     { heading: 'Summary', paragraphs: [
-      `Ocarina Hero has no accounts and asks for no personal data. Your progress stays in your browser. The site counts plays and time on screen anonymously to improve the songbook. This policy was last updated on ${UPDATED}. The site is run by ${SITE_OWNER}, who you can reach at ${contact}.`,
+      `Ocarina Hero has no accounts and asks for no personal data. Your progress stays in your browser. The site counts plays and time on screen anonymously to improve the songbook. This policy was last updated on 2 December 2026. The site is run by ${SITE_OWNER}, who you can reach at ${contact}.`,
     ] },
     { heading: 'Data kept in your browser', paragraphs: [
       'Your progress per song, saved songs, settings, theme, songs played that are waiting to be counted and, if you tipped, the date of your tip are kept in your browser\'s local storage. While you browse, the current visit (the songs opened in it and a random number used to vary suggestions) is kept in session storage and is deleted when you close the tab. This data never leaves your device except as described below. You can delete it at any time with "Clear local data" in Settings.',
     ] },
     { heading: 'Anonymous usage counts', paragraphs: [
       'To rank the most played songs, decide which songs to add and improve the song suggestions, the site sends: a count of plays per song; the text of searches that found no song (emails and long numbers are discarded); for each screen you view, a random identifier made for that screen alone, the kind of screen and its song, whether the screen is narrow or wide, how it was reached (from another site or from a page of this one), how many seconds it stayed visible, how far it was scrolled, the suggestion test group of the visit and the day; and daily totals per song and test group of the suggestions shown and followed, how far a followed song was played, the moves from one song to another, and per visit the songs viewed, played, practiced and completed. None of this includes your name, your IP address or any identifier of you or your device. Screen records are deleted after 35 days and the daily totals after 120 days; play counts and searches are kept as totals.',
+    ] },
+    { heading: 'Social links', paragraphs: [
+      'When you arrive through a tagged social link or a recognized social website, we count the landing and whether you play a catalogue song within 30 minutes. We store the platform, campaign label, landing page, UTC day and first-play flag for 35 days. A random identifier for that arrival prevents duplicate counts. It is kept in tab session storage. We do not store the referring URL or other query parameters in these records.',
     ] },
     { heading: 'Hosting, security and analytics', paragraphs: [
       'The site is served by Cloudflare, which processes your IP address and browser details to deliver the pages, block abuse and limit request rates. Cloudflare Web Analytics measures page views and loading speed without cookies and without identifying visitors. See the <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare privacy policy</a>.',

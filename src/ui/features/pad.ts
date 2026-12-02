@@ -9,6 +9,7 @@ import { bends, engine, hint, pad, state, take } from './state';
 import { must } from './dom';
 import { renderTab } from './staff';
 import { practiceNote } from './practice';
+import { campaignPlayed } from '../campaign';
 import { stopPlayback } from './playback';
 
 function keyHtml(pitch: PitchSpec): string {
@@ -71,6 +72,7 @@ function press(pitch: PitchSpec): void {
   updateHint();
 
   if (state.songArrangement) {
+    if (state.selectedEntry) campaignPlayed();
     if (state.practiceMode && !state.isPlaying) practiceNote(pitch.button);
     return;
   }

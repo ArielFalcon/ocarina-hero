@@ -182,6 +182,17 @@ function database(schema = [CREATED, DAY_KEYED, WITH_ARM, WITH_DEPTH, USAGE]) {
   return { db, sql };
 }
 
+test('a campaign conversion arriving first survives a delayed landing, duplicate delivery and invalid data', async () => {
+  const { db, sql } = database([migration('0009_campaign_landings.sql')]);
+  const campaign = { day: DAY, id: '11111111-2222-4333-8444-555555555555', source: 'youtube', campaign: 'ten-songs', landing: '/songs/anime/', played: true };
+  for (const played of [true, false, true]) assert.equal((await post(db, { campaign: { ...campaign, played } })).status, 204);
+  for (const bad of [{ source: 'other' }, { day: DAY - 2 }, { landing: '/?email=private' }, { played: 1 }]) {
+    assert.equal((await post(db, { campaign: { ...campaign, ...bad } })).status, 400);
+  }
+  assert.deepEqual({ ...sql.prepare('SELECT COUNT(*) AS visits, SUM(played) AS conversions FROM campaign_landings').get() }, { visits: 1, conversions: 1 });
+  sql.close();
+});
+
 const rows = (sql: DatabaseSync, columns = 'view, day, kind, device, entry, seconds') => (sql.prepare(`SELECT ${columns} FROM view_time ORDER BY view`).all() as Record<string, unknown>[]).map(row => ({ ...row }));
 
 /** The catalogue the build publishes, as `/song-ids.json`. */

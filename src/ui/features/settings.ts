@@ -1,3 +1,4 @@
+import { CAMPAIGN_STORAGE } from '../campaign';
 import { createHangingLink } from '../hanging-link';
 import { clearGone, goneThisSession, markGone } from '../rope';
 import { setPracticeFeedback } from '../practice-fx';
@@ -133,6 +134,7 @@ export function bindSettings(): void {
     if (!window.confirm('Remove saved songs, progress, keyboard keys, preferences and the chosen look from this browser?')) return;
     try { for (const key of LOCAL_DATA_KEYS) localStorage.removeItem(key); }
     catch { dataStatus.textContent = 'Browser storage is unavailable, so there is nothing stored to clear.'; return; }
+    try { sessionStorage.removeItem(CAMPAIGN_STORAGE); } catch { /* Session storage may be blocked. */ }
     location.reload();
   });
 }

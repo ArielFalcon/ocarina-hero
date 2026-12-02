@@ -1,3 +1,4 @@
+import { campaignPlayed } from './campaign';
 import type { DemoTrack } from '../core/demo';
 import type { Arrangement } from '../core/ir';
 import { latestRequest, type TrackLoader } from '../core/track-loader';
@@ -166,6 +167,7 @@ export class MiniPlayer {
   }
 
   private render(state: QuickPlayState): void {
+    if (state.activeNote !== null) campaignPlayed();
     const playing = state.playing || this.starting;
     const shown = `${state.id}:${playing}`;
     const changed = shown !== this.shown;

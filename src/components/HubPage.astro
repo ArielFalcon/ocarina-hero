@@ -52,5 +52,7 @@ const crumbs = [{ name: 'Ocarina Hero', href: base }, { name: hub.name, href: un
   // Astro's own prefetcher, loaded here instead of through the `prefetch` config, which would add it to the app's pages too.
   // Only links marked data-astro-prefetch (the song links) are fetched ahead as soon as a tap or click starts.
   import { init } from 'astro/virtual-modules/prefetch.js';
+  import { startCampaign } from '../ui/campaign';
+  startCampaign();
   init();
 </script>

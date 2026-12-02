@@ -10,9 +10,11 @@ import { bindSettings, syncLink } from './features/settings';
 import { bindSupport } from './features/support';
 import { bindStaff, renderTab } from './features/staff';
 import { bindScenes } from './features/scenes';
+import { startCampaign } from './campaign';
 import { startAds } from './ads';
 
 /** The app's entry: the features own their parts of the page; this wires them in order. */
+startCampaign();
 buildPad();
 bindStaff();
 bindPad();

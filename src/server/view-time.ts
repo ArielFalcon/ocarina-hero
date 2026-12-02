@@ -1,3 +1,4 @@
+import { readCampaignReport } from '../core/campaign';
 /**
  * Visible time per view (see `src/core/view-time.ts`), one row per view with its longest reported time.
  * Runs in the Pages Function `functions/api/view-time.ts`; storage is `migrations/0004_view_time.sql`, rekeyed by 0005, with the arm of 0006,
@@ -67,6 +68,20 @@ export async function handlePost(context: PopularityContext, now = Date.now()): 
   if ('status' in read) return empty(read.status);
   if (!env.DB) return empty(503);
   const today = Math.floor(now / DAY_MS);
+  if (read.body && typeof read.body === 'object' && 'campaign' in read.body) {
+    if (Object.keys(read.body).length !== 1) return empty(400);
+    const report = readCampaignReport(read.body.campaign, now);
+    if (!report) return empty(400);
+    const { day, id, source, campaign, landing, played } = report;
+    try {
+      await runBatch(env.DB, [
+        ...insertRows(env.DB, 'campaign_landings', ['day', 'landing_id', 'source', 'campaign', 'landing', 'played'],
+          [[day, id, source, campaign, landing, Number(played)]], 'ON CONFLICT(day, landing_id) DO UPDATE SET played = MAX(played, excluded.played)'),
+        pruneStatement(env.DB, 'campaign_landings', ['day', 'landing_id'], today - VIEW_RETENTION_DAYS + 1),
+      ]);
+    } catch { return empty(503); }
+    return empty(204);
+  }
   const beacon = parseBeacon(read.body, today);
   if (!beacon) return empty(400);
   const { views, usage } = beacon;

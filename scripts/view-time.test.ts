@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { arrivalEntry, createViewTimer, handoffFor, songOfView, DAY_MS, HANDOFF_MAX_AGE_MS, MAX_VIEW_DEPTH, MAX_VIEW_SECONDS, measuredView, type ViewArm, type ViewEntry, type ViewReport } from '../src/core/view-time';
+import { arrivalEntry, createViewTimer, handoffFor, songOfView, DAY_MS, HANDOFF_MAX_AGE_MS, MAX_VIEW_DEPTH, MAX_VIEW_SECONDS, measuredView, widthBand, type ViewArm, type ViewEntry, type ViewReport } from '../src/core/view-time';
 import { handlePost, MAX_BATCH_VIEWS, VIEW_RETENTION_DAYS } from '../src/server/view-time';
 import { resetSongIds, type Database, type PopularityEnv } from '../src/server/popularity';
 import { handOff, PAGE_HANDOFF_STORAGE, takeHandoff } from '../src/ui/session-history';
@@ -164,9 +164,10 @@ const DAY_KEYED = migration('0005_view_time_day_key.sql');
 const WITH_ARM = migration('0006_view_arm.sql');
 const WITH_DEPTH = migration('0007_view_depth.sql');
 const USAGE = migration('0008_usage_counters.sql');
+const WIDTH = migration('0010_view_width_band.sql');
 
 /** Storage as production has it; `schema` picks an earlier one, which deploys may still meet. */
-function database(schema = [CREATED, DAY_KEYED, WITH_ARM, WITH_DEPTH, USAGE]) {
+function database(schema = [CREATED, DAY_KEYED, WITH_ARM, WITH_DEPTH, USAGE, WIDTH]) {
   const sql = new DatabaseSync(':memory:');
   for (const step of schema) sql.exec(step);
   const db: Database = {
@@ -211,7 +212,7 @@ const report = (overrides: Partial<ViewReport> = {}): ViewReport => ({
   view: '11111111-2222-4333-8444-555555555555', day: DAY, kind: 'song', device: 'mobile', entry: 'load', seconds: 40, ...overrides,
 });
 
-for (const [label, schema] of [['day-keyed table', undefined], ['table before the day key, while a deploy waits for the migration', [CREATED, WITH_ARM, WITH_DEPTH, USAGE]]] as const) test(`a view is stored once with its longest reported time, whatever order the reports arrive in (${label})`, async () => {
+for (const [label, schema] of [['day-keyed table', undefined], ['table before the day key, while a deploy waits for the migration', [CREATED, WITH_ARM, WITH_DEPTH, USAGE, WIDTH]]] as const) test(`a view is stored once with its longest reported time, whatever order the reports arrive in (${label})`, async () => {
   const { db, sql } = database(schema);
   assert.equal((await post(db, { views: [report({ seconds: 40 })] })).status, 204);
   assert.equal((await post(db, { views: [report({ seconds: 130 })] })).status, 204);
@@ -307,4 +308,57 @@ test('keying by day keeps every stored view and leaves no secondary index to wri
   sql.exec(DAY_KEYED);
   assert.deepEqual(rows(sql), before);
   assert.deepEqual(sql.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'view_time' AND sql IS NOT NULL").all(), []);
+});
+
+test('width band is captured at view entry and remains fixed through resends; older clients remain unknown', async () => {
+  let band: 'under-800' | '800-1099' | '1100-plus' = '800-1099';
+  let clock = START;
+  const views = createViewTimer({ now: () => clock, device: () => 'desktop', widthBand: () => band, id: () => report().view });
+  views.enter('song', 'song:take-on-me', true);
+  band = '1100-plus';
+  clock += 1000;
+  const first = views.take()[0];
+  clock += 1000;
+  const second = views.take()[0];
+  assert.equal(first.widthBand, '800-1099');
+  assert.equal(second.widthBand, '800-1099');
+  const { db, sql } = database();
+  assert.equal((await post(db, { views: [first, second] })).status, 204);
+  const older = report({ view: 'aaaaaaaa-2222-4333-8444-555555555555' });
+  assert.equal((await post(db, { views: [older] })).status, 204);
+  assert.equal((await post(db, { views: [report({ widthBand: '800px' as never })] })).status, 400);
+  assert.deepEqual(rows(sql, 'view, width_band'), [
+    { view: report().view, width_band: '800-1099' },
+    { view: older.view, width_band: null },
+  ]);
+  sql.close();
+});
+
+test('width bands follow the 800px and 1100px media queries', () => {
+  assert.deepEqual([[false, false], [true, false], [true, true]].map(([wide, extra]) => widthBand(wide, extra)), ['under-800', '800-1099', '1100-plus']);
+});
+
+test('banner assignment and engagement belong only to the initial mobile song view and survive reordered reports', async () => {
+  let clock = START;
+  let assigned: 'fixed' | 'anchor' = 'fixed';
+  const views = createViewTimer({ now: () => clock, device: () => 'mobile', id: () => report().view, bannerArm: () => assigned });
+  views.enter('song', 'song:take-on-me', true, 'take-on-me');
+  assigned = 'anchor';
+  clock += 1000;
+  const first = views.take()[0];
+  views.engaged('another-song');
+  assert.deepEqual(views.take(), []);
+  views.engaged('take-on-me');
+  const played = views.take()[0];
+  assert.deepEqual([first.bannerArm, first.engaged, played.bannerArm, played.engaged], ['fixed', false, 'fixed', true]);
+  views.enter('song', 'song:megalovania', true, 'megalovania');
+  clock += 1000;
+  assert.equal(views.take()[0].bannerArm, undefined);
+  const { db, sql } = database();
+  for (const item of [played, first, played]) assert.equal((await post(db, { views: [item] })).status, 204);
+  assert.deepEqual(rows(sql, 'banner_arm, engaged'), [{ banner_arm: 'fixed', engaged: 1 }]);
+  for (const item of [report({ bannerArm: 'anchor', device: 'desktop' }), report({ bannerArm: 'fixed', entry: 'spa' }), report({ engaged: true })]) {
+    assert.equal((await post(db, { views: [item] })).status, 400);
+  }
+  sql.close();
 });

@@ -4,6 +4,8 @@ import { POPULAR_TITLE } from '../../site/popular';
 import { songTitleQualifier, type SongbookEntry } from '../songbook';
 import { reportPlay } from '../popularity';
 import { viewEntered } from '../view-time';
+import { anchorDocument } from '../ads';
+import { MOBILE_BANNER } from '../../site/ads';
 import { countsAsOpen, documentArrival, readSongbookPlace, restoresSongbookPlace, SONGBOOK_PLACE_STORAGE, type SongbookPlace } from '../arrival';
 import { readStored, sessionStore, writeStored } from '../storage';
 import { songOpened } from './support';
@@ -37,8 +39,16 @@ function songbookPlaceToRestore(): SongbookPlace | null {
 
 /** The view the Settings gear returns to when it is pressed again. */
 let settingsReturn: AppView = 'catalog';
+let settingsFromAnchorSong = __ADS__ && MOBILE_BANNER.stage === 'anchor' && location.pathname === APP_BASE
+  && location.hash === '#settings' && document.referrer.startsWith(location.origin + APP_BASE + 'song/') && history.length > 1;
 
 export function showView(next: AppView, pushHistory = true): void {
+  if (anchorDocument() && (next !== 'lesson' || !state.selectedEntry)) {
+    const view = next === 'catalog' && catalogue.showingSaved ? 'saved' : next === 'lesson' ? 'free' : next;
+    location.assign(view === 'popular' ? popularPath(APP_BASE) : APP_BASE + '#' + view);
+    return;
+  }
+  if (next !== 'settings') settingsFromAnchorSong = false;
   songOpening.cancel();
   if (next === 'settings' && state.view !== 'settings') settingsReturn = state.view;
   cancelBinding();
@@ -136,6 +146,12 @@ export function restoreView(): void {
     if (location.pathname !== address || location.hash) history.replaceState(null, '', address + location.search);
     return;
   }
+  if (anchorDocument()) {
+    const target = route.view === 'popular' ? popularPath(APP_BASE) : APP_BASE + '#' + route.view;
+    if (location.pathname.startsWith(APP_BASE + 'song/')) location.replace(target);
+    else location.reload();
+    return;
+  }
   if (route.view === 'popular') {
     // The page's own address; an earlier `#popular` link moves to it (a hash cannot be redirected by the server).
     const address = popularPath(APP_BASE);
@@ -156,7 +172,10 @@ export function bindNavigation(): void {
     const next = link.dataset.viewLink ?? 'catalog';
     if (next === 'free') openFreePlay();
     else if (next === 'saved') { catalogue.showSaved(true); showView('catalog'); }
-    else if (next === 'settings' && state.view === 'settings') showView(settingsReturn);
+    else if (next === 'settings' && state.view === 'settings') {
+      if (settingsFromAnchorSong) history.back();
+      else showView(settingsReturn);
+    }
     else if (['catalog', 'popular', 'lesson', 'workshop', 'settings'].includes(next)) {
       if (next === 'catalog' && link.closest('.app-nav')) catalogue.showSaved(false);
       showView(next as AppView);

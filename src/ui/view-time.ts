@@ -1,6 +1,6 @@
 import type { VisitOutcome } from '../core/suggestions';
 import { beaconBodies, createUsageLog, type FollowedSuggestion, type MoveVia, type SuggestionReasonKind, type SuggestionSurface } from '../core/usage-counters';
-import { arrivalEntry, createViewTimer, DAY_MS, handoffFor, measuredView, songOfView } from '../core/view-time';
+import { arrivalEntry, BANNER_ARMS, createViewTimer, DAY_MS, handoffFor, measuredView, songOfView, widthBand } from '../core/view-time';
 import { MAX_BATCH_VIEWS } from '../server/view-time';
 import { documentArrival } from './arrival';
 import { parseLocation } from './route';
@@ -13,6 +13,7 @@ const enabled = import.meta.env.PROD;
 const BASE = import.meta.env.BASE_URL;
 /** The app's desktop layout breakpoint in styles.css. */
 const wide = window.matchMedia('(min-width: 800px)');
+const extraWide = window.matchMedia('(min-width: 1100px)');
 
 /** The click that left the previous page of the tab, read once: it says how this page was reached. */
 const handoff = enabled ? takeHandoff() : null;
@@ -24,7 +25,9 @@ const usage = createUsageLog({ now: () => Date.now(), arm: () => currentVisit().
 const timer = createViewTimer({
   now: () => Date.now(),
   device: () => wide.matches ? 'desktop' : 'mobile',
+  widthBand: () => widthBand(wide.matches, extraWide.matches),
   id: () => crypto.randomUUID(),
+  bannerArm: () => BANNER_ARMS.find(arm => arm === document.documentElement.dataset.mobileBanner),
   arm: () => currentVisit().arm,
   arrival: key => {
     const facts = { arrival: documentArrival(), handoff, referrerInternal, now: Date.now() };
@@ -115,5 +118,8 @@ export function suggestionFollowed(songId: string, shown?: { surface: Suggestion
 
 /** The player went as far as `outcome` with the lesson's song. */
 export function outcomeReached(songId: string, outcome: VisitOutcome): void {
-  if (enabled) usage.reached(songId, outcome);
+  if (enabled) {
+    usage.reached(songId, outcome);
+    if (outcome !== 'opened') timer.engaged(songId);
+  }
 }

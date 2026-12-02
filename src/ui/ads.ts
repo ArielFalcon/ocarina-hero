@@ -5,9 +5,10 @@
  * collapse the empty ones. Supporters and play views get none. Every function is a no-op unless the build has ads on
  * (`__ADS__`), so with ads off the minifier drops this module's ad code from the bundles.
  */
-import { ADS, AD_FILL_TIMEOUT_MS, AD_REQUEST_MARGINS, adRequestBudget, adRequestObserverInit, adsLoaderUrl, adSlotHtml, adSlotState, adWithinReach, type AdPlacement } from '../site/ads';
+import { ADS, MOBILE_BANNER, mobileBannerArm, AD_FILL_TIMEOUT_MS, AD_REQUEST_MARGINS, adRequestBudget, adRequestObserverInit, adsLoaderUrl, adSlotHtml, adSlotState, adWithinReach, type AdPlacement } from '../site/ads';
 import { isSupporter, readSupporter, SUPPORTER_STORAGE } from './supporter';
-import { readStored } from './storage';
+import { readStored, sessionStore, writeStored, type StorageLike } from './storage';
+import { parseLocation } from './route';
 import { must } from './features/dom';
 
 declare global {
@@ -21,6 +22,38 @@ const requestedFeed = new Map<number, Element>();
 const requestedAt = new Map<Element, number>();
 let loaderAdded = false;
 let loaderFailed = false;
+let songDocument = false;
+
+export function chooseMobileBanner(storage: StorageLike | null = sessionStore() ?? null, random = Math.random): 'fixed' | 'responsive' | null {
+  const key = 'ocarina.mobile-banner.v1';
+  const { value } = readStored(key, arm => arm === 'fixed' || arm === 'responsive' ? arm : null, storage);
+  if (value) return value;
+  const arm = random() < 0.5 ? 'fixed' : 'responsive';
+  return writeStored(key, arm, storage) ? arm : null;
+}
+
+function configureMobileBanner(): void {
+  if (MOBILE_BANNER.stage === 'off') return;
+  const route = parseLocation(import.meta.env.BASE_URL, location.pathname, location.hash);
+  songDocument = route.view === 'song' && !!document.querySelector('.app.is-song-lesson');
+  if (!songDocument) return;
+  if (matchMedia('(min-width: 800px)').matches) {
+    document.documentElement.dataset.mobileBanner = 'outside';
+    return;
+  }
+  const { stage, fixedSlot, responsiveSlot } = MOBILE_BANNER;
+  const arm = mobileBannerArm(stage, fixedSlot, responsiveSlot, chooseMobileBanner);
+  document.documentElement.dataset.mobileBanner = arm ?? 'unassigned';
+  if (arm === 'anchor') { addLoader(); return; }
+  if (!arm) return;
+  const unit = document.querySelector<HTMLElement>('.ad-slot--lesson .ad-unit');
+  if (unit) unit.dataset.adSlot = arm === 'responsive' ? responsiveSlot : fixedSlot;
+}
+
+/** A Google-managed overlay lives for the document that requested it. */
+export function anchorDocument(): boolean {
+  return __ADS__ && MOBILE_BANNER.stage === 'anchor' && songDocument && loaderAdded;
+}
 
 function supporter(): boolean {
   return isSupporter(readStored(SUPPORTER_STORAGE, readSupporter).value, Date.now());
@@ -60,6 +93,13 @@ function addLoader(): void {
 
 function request(unit: HTMLElement): void {
   const placement = unit.dataset.adPlacement as AdPlacement;
+  if (placement === 'song-banner') {
+    const arm = document.documentElement.dataset.mobileBanner;
+    if (arm === 'anchor' || arm === 'unassigned') return;
+    if (arm === 'outside' && unit.closest('.ad-slot--lesson')) return;
+  }
+  // Google's wide-screen switch starts above 1000px. A tablet song document in the gap must not start its loader.
+  if (MOBILE_BANNER.stage === 'anchor' && songDocument && document.documentElement.dataset.mobileBanner === 'outside' && matchMedia('(max-width: 1000px)').matches) return;
   if (unit.dataset.adRequested || loaderFailed || !budget.take(placement)) return;
   if (placement === 'feed') requestedFeed.set(Number(unit.closest<HTMLElement>('[data-feed-ad]')?.dataset.feedAd), unit);
   unit.dataset.adRequested = 'true';
@@ -92,6 +132,7 @@ export function feedAdHtml(index: number): string | null {
 export function startAds(): void {
   if (!__ADS__) return;
   if (supporter()) { document.documentElement.dataset.ads = 'off'; return; }
+  configureMobileBanner();
   // Hidden slots (another view, a phone or wide layout's twin, the rail below its threshold) never intersect; an empty
   // in-feed place is watched by its own box.
   const scroller = must('#main-content');

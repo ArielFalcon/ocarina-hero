@@ -5,7 +5,7 @@ import { readCampaignReport } from '../core/campaign';
  * the scroll depth of 0007 and the song of 0008.
  */
 import { oneOf, type UsageReport } from '../core/usage-counters';
-import { DAY_MS, MAX_VIEW_DEPTH, MAX_VIEW_SECONDS, VIEW_ARMS, VIEW_DEVICES, VIEW_ENTRIES, VIEW_KINDS, type ViewReport } from '../core/view-time';
+import { BANNER_ARMS, DAY_MS, MAX_VIEW_DEPTH, MAX_VIEW_SECONDS, VIEW_ARMS, VIEW_DEVICES, VIEW_ENTRIES, VIEW_KINDS, VIEW_WIDTH_BANDS, type ViewReport } from '../core/view-time';
 import { insertRows, pruneStatement, runBatch } from './d1';
 import { knownSongs, type Database, type PopularityContext, type Statement } from './popularity';
 import { empty, readSameOriginJson } from './request';
@@ -27,15 +27,18 @@ export function parseViewReports(body: unknown, today: number): ViewReport[] | n
   const reports: ViewReport[] = [];
   for (const item of views) {
     if (typeof item !== 'object' || item === null) return null;
-    const { view, day, kind, device, entry, seconds, arm, depth, song } = item as Record<string, unknown>;
+    const { view, day, kind, device, entry, seconds, arm, depth, song, widthBand, bannerArm, engaged } = item as Record<string, unknown>;
     if (typeof view !== 'string' || !VIEW_ID.test(view)) return null;
     if (day !== today && day !== today - 1) return null;
     if (!oneOf(VIEW_KINDS, kind) || !oneOf(VIEW_DEVICES, device) || !oneOf(VIEW_ENTRIES, entry)) return null;
     if (!Number.isInteger(seconds) || (seconds as number) < 1 || (seconds as number) > MAX_VIEW_SECONDS) return null;
+    if (bannerArm !== undefined && (!oneOf(BANNER_ARMS, bannerArm) || kind !== 'song' || device !== 'mobile' || entry === 'spa')) return null;
+    if ((bannerArm === undefined) !== (engaged === undefined) || (engaged !== undefined && typeof engaged !== 'boolean')) return null;
+    if (widthBand !== undefined && !oneOf(VIEW_WIDTH_BANDS, widthBand)) return null;
     if (arm !== undefined && !oneOf(VIEW_ARMS, arm)) return null;
     if (depth !== undefined && (!Number.isInteger(depth) || (depth as number) < 0 || (depth as number) > MAX_VIEW_DEPTH)) return null;
     if (song !== undefined && (kind !== 'song' || typeof song !== 'string' || !song)) return null;
-    reports.push({ view, day, kind, device, entry, seconds: seconds as number, ...arm !== undefined && { arm }, ...depth !== undefined && { depth: depth as number }, ...song !== undefined && { song } });
+    reports.push({ view, day, kind, device, entry, seconds: seconds as number, ...bannerArm !== undefined && { bannerArm }, ...engaged !== undefined && { engaged }, ...widthBand !== undefined && { widthBand }, ...arm !== undefined && { arm }, ...depth !== undefined && { depth: depth as number }, ...song !== undefined && { song } });
   }
   return reports;
 }
@@ -56,10 +59,10 @@ export function parseBeacon(body: unknown, today: number): { views: ViewReport[]
  * A song the catalogue does not have (a tab open on an older build) is stored as none, so only catalogue ids are kept.
  */
 export function viewStatements(db: Database, reports: readonly ViewReport[], songIds: ReadonlySet<string>): Statement[] {
-  return insertRows(db, 'view_time', ['view', 'day', 'kind', 'device', 'entry', 'seconds', 'arm', 'depth', 'song'],
+  return insertRows(db, 'view_time', ['view', 'day', 'kind', 'device', 'entry', 'seconds', 'arm', 'depth', 'song', 'width_band', 'banner_arm', 'engaged'],
     reports.map(report => [report.view, report.day, report.kind, report.device, report.entry, report.seconds, report.arm ?? null, report.depth ?? null,
-      report.song !== undefined && songIds.has(report.song) ? report.song : null]),
-    'ON CONFLICT DO UPDATE SET seconds = MAX(seconds, excluded.seconds), depth = MAX(COALESCE(depth, excluded.depth), COALESCE(excluded.depth, depth))');
+      report.song !== undefined && songIds.has(report.song) ? report.song : null, report.widthBand ?? null, report.bannerArm ?? null, report.engaged === undefined ? null : Number(report.engaged)]),
+    'ON CONFLICT DO UPDATE SET seconds = MAX(seconds, excluded.seconds), depth = MAX(COALESCE(depth, excluded.depth), COALESCE(excluded.depth, depth)), banner_arm = COALESCE(banner_arm, excluded.banner_arm), engaged = MAX(COALESCE(engaged, excluded.engaged), COALESCE(excluded.engaged, engaged))');
 }
 
 export async function handlePost(context: PopularityContext, now = Date.now()): Promise<Response> {

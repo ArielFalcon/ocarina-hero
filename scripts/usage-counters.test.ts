@@ -101,7 +101,7 @@ test('a page sends one request with all its counters, split only past the batch 
 });
 
 const migration = (file: string) => readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8');
-const SCHEMA = ['0004_view_time.sql', '0005_view_time_day_key.sql', '0006_view_arm.sql', '0007_view_depth.sql', '0008_usage_counters.sql'].map(migration);
+const SCHEMA = ['0004_view_time.sql', '0005_view_time_day_key.sql', '0006_view_arm.sql', '0007_view_depth.sql', '0008_usage_counters.sql', '0010_view_width_band.sql'].map(migration);
 const COUNTER_TABLES = ['suggestion_shown', 'suggestion_follows', 'song_moves', 'visit_summary'];
 
 /** D1 binds at most this many values per statement (https://developers.cloudflare.com/d1/platform/limits/). */

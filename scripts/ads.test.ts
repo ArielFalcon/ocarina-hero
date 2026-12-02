@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { AD_FILL_TIMEOUT_MS, AD_PLACEMENTS, AD_RAIL, AD_REQUEST_LIMITS, AD_REQUEST_MARGINS, AD_SIZES, adRequestBudget, adRequestObserverInit, adSlotHtml, adSlotState, type AdsConfig, adWithinReach, feedAdPositions, supporterAdsGate } from '../src/site/ads';
+import { AD_FILL_TIMEOUT_MS, AD_PLACEMENTS, AD_RAIL, AD_REQUEST_LIMITS, AD_REQUEST_MARGINS, AD_SIZES, mobileBannerArm, adRequestBudget, adRequestObserverInit, adSlotHtml, adSlotState, type AdsConfig, adWithinReach, feedAdPositions, supporterAdsGate } from '../src/site/ads';
+import { chooseMobileBanner } from '../src/ui/ads';
 import { isSupporter, readSupporter, SUPPORTER_STORAGE } from '../src/ui/supporter';
 
 const SLOTS = { 'song-banner': '1111111111', 'song-rect': '2222222222', 'list-top': '3333333333', feed: '4444444444', rail: '5555555555' };
@@ -123,4 +124,23 @@ test('the pre-paint gate hides ads for exactly the visitors the supporter rule n
     const expected = stored !== 'garbage' && isSupporter(readSupporter(stored), now);
     assert.equal(dataset.ads === 'off', expected, JSON.stringify(stored));
   }
+});
+
+test('mobile banner stages require distinct slots and use the assigned tab variant only in the experiment', () => {
+  assert.equal(mobileBannerArm('experiment', '111', '222', () => 'fixed'), 'fixed');
+  assert.equal(mobileBannerArm('experiment', '111', '222', () => 'responsive'), 'responsive');
+  assert.equal(mobileBannerArm('responsive', '111', '', () => null), null);
+  assert.equal(mobileBannerArm('fixed', '111', '111', () => null), null);
+  assert.equal(mobileBannerArm('anchor', '', '', () => null), 'anchor');
+  assert.equal(mobileBannerArm('off', '111', '222', () => null), null);
+});
+
+test('the mobile trial keeps a tab in its first 50/50 assignment, or skips an unpersistable assignment', () => {
+  let stored: string | null = null;
+  const storage = { getItem: () => stored, setItem: (_key: string, value: string) => { stored = value; } };
+  assert.equal(chooseMobileBanner(storage, () => 0.49), 'fixed');
+  assert.equal(chooseMobileBanner(storage, () => 0.5), 'fixed');
+  stored = null;
+  assert.equal(chooseMobileBanner(storage, () => 0.5), 'responsive');
+  assert.equal(chooseMobileBanner(null, () => 0), null);
 });

@@ -1,6 +1,6 @@
 /**
  * Google AdSense, the single source of the ad configuration. Ads are manual ad units with a size reserved per
- * placement (never Auto ads), each requested once per page load when it nears the screen (`AD_REQUEST_MARGINS`);
+ * placement, each requested once per page load when it nears the screen (`AD_REQUEST_MARGINS`);
  * nothing refreshes them.
  * While `enabled` is false the build carries no ad script, no ad markup and no reserved space. Activation steps
  * (slot ids, Content-Security-Policy, consent) are in docs/project-notes.md, "Ads (AdSense)".
@@ -25,11 +25,26 @@ export interface AdsConfig {
   readonly slots: Readonly<Record<AdPlacement, string>>;
 }
 
+export type MobileBannerStage = 'off' | 'experiment' | 'fixed' | 'responsive' | 'anchor';
+/** Only the anchor window uses Auto ads. The fixed and responsive IDs are exclusive to mobile assignments. */
+export const MOBILE_BANNER = {
+  stage: 'experiment' as MobileBannerStage,
+  fixedSlot: '3420847471',
+  responsiveSlot: '4159214078',
+};
+
 export const ADS: AdsConfig = {
   enabled: false,
   client: ADSENSE_CLIENT,
-  slots: { 'song-banner': '', 'song-rect': '', 'list-top': '', feed: '', rail: '' },
+  slots: { 'song-banner': '3309166839', 'song-rect': '', 'list-top': '', feed: '', rail: '' },
 };
+
+/** The active stage and its independently reportable units determine the format for this tab. */
+export function mobileBannerArm(stage: MobileBannerStage, fixedSlot: string, responsiveSlot: string, choose: () => 'fixed' | 'responsive' | null) {
+  if (stage === 'anchor') return 'anchor';
+  if (stage === 'off' || !fixedSlot || !responsiveSlot || fixedSlot === responsiveSlot) return null;
+  return stage === 'experiment' ? choose() : stage;
+}
 
 type AdSize = readonly [width: number, height: number];
 

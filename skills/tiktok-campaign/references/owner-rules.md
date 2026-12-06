@@ -29,3 +29,4 @@ General principles from the owner's reviews. Add a new rule only when it applies
 - Props obey the story's logic; a gag that contradicts its own premise breaks the joke.
 - Every beat holds long enough to be read; songs chosen for a story relate to its plot.
 - Keep the established visual style of earlier films; avoid devices the owner has called clichés.
+- Show changes of weight through the feet, hips, torso and head, and maintain contact with the prop through takeoff or impact. Give camera changes a visible cause and carry the direction of motion into the next framing.

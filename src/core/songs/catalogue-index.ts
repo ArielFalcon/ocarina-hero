@@ -4148,5 +4148,17 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "level": "hard"
     },
     "added": "2026-12-01"
+  },
+  {
+    "id": "catalogue-bad-times",
+    "title": "Bad Times",
+    "subtitle": "The viral vocal phrase, from the rise into the repeated notes through the fast upward turn and its closing note",
+    "tempoBpm": 108.000108000108,
+    "beatsPerBar": 4,
+    "difficulty": {
+      "score": 6.46,
+      "level": "hard"
+    },
+    "added": "2026-12-06"
   }
 ];

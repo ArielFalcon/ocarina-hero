@@ -191,10 +191,13 @@ test('the New songs hub lists whole days of additions, newest first, until it ho
 
 test('the New songs page ranks each day by plays, then title, and lists its songs in that order', () => {
   const hub = hubOf('new');
-  const [first, second] = hub.sections[0]!.songs;
+  // A day can hold a single song, so rank the first day that has two.
+  const day = hub.sections.findIndex(section => section.songs.length >= 2);
+  assert.ok(day >= 0, 'some day of the New songs page lists two songs');
+  const [first, second] = hub.sections[day]!.songs;
   const ranked = newHubByPlays(hub, new Map([[second!.id, 9], ['elsewhere', 99]]));
-  assert.equal(ranked.sections[0]!.songs[0]!.id, second!.id);
-  assert.equal(ranked.sections[0]!.songs[1]!.id, first!.id, 'unplayed songs keep the title order after the played one');
+  assert.equal(ranked.sections[day]!.songs[0]!.id, second!.id);
+  assert.equal(ranked.sections[day]!.songs[1]!.id, first!.id, 'unplayed songs keep the title order after the played one');
   assert.deepEqual(ranked.songIds, ranked.sections.flatMap(section => section.songs.map(song => song.id)));
   assert.deepEqual(new Set(ranked.songIds), new Set(hub.songIds));
 });

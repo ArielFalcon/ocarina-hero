@@ -6,7 +6,7 @@ import { CATALOGUE_INDEX } from '../src/core/songs/catalogue-index';
 import { catalogueTrack } from './catalogue-loader';
 import { pitchById } from '../src/core/pitches';
 import { prepareMelody } from '../src/core/prepare';
-import { projectFaithfully, selectPhrase } from './catalogue-tools';
+import { projectFaithfully, readCatalogueManifests, selectPhrase } from './catalogue-tools';
 import { isDeepStrictEqual } from 'node:util';
 import { toTabRestGroups } from '../src/core/tab';
 
@@ -61,13 +61,24 @@ function describeIds(ids: readonly string[]): string {
 }
 
 test('stored fixedNotes equal what the projector generates from the stored melody', () => {
+  const shifts = new Map(readCatalogueManifests<{ id: string; transpositionSemitones?: number }>()
+    .map(selection => [`catalogue-${selection.id}`, selection.transpositionSemitones]));
   const drifted = CATALOGUE_INDEX.filter(song => {
     const stored = readSongData(song.id);
-    const projection = projectFaithfully(stored.melody);
+    const projection = projectFaithfully(stored.melody, shifts.get(song.id));
     const asStored = projection && JSON.parse(JSON.stringify(projection.notes));
     return !isDeepStrictEqual(stored.fixedNotes, asStored);
   }).map(song => song.id);
   assert.equal(drifted.length, 0, describeIds(drifted));
+});
+
+test('faithful projection keeps an approved transposition and rejects an unplayable one', () => {
+  const melody = [{ midi: 60, startBeat: 0, durationBeats: 1 }, { midi: 70, startBeat: 1, durationBeats: 1 }];
+  const projection = projectFaithfully(melody, 14);
+  assert.ok(projection);
+  assert.equal(projection.transpositionSemitones, 14);
+  assert.deepEqual(projection.notes.map(note => pitchById(note.pitch).midi + 12 + (note.bend ?? 0)), [74, 84]);
+  assert.equal(projectFaithfully(melody, 11), null);
 });
 
 test('stored phraseStarts equal the first note of each rest group of the stored notes', () => {

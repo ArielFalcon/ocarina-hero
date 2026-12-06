@@ -35,14 +35,16 @@ export function selectPhrase(midi: Midi, trackIndex: number, indices: readonly n
   };
 }
 
-export function projectFaithfully(melody: readonly MelodyNote[]): Projection | null {
+export function projectFaithfully(melody: readonly MelodyNote[], fixedShift?: number): Projection | null {
   if (melody.length === 0) return null;
-  const projection = projectMelody(melody, { maxBend: BEND_LIMIT });
+  const input = fixedShift === undefined ? melody : melody.map(note => ({ ...note, midi: note.midi + fixedShift }));
+  const projection = projectMelody(input, { maxBend: BEND_LIMIT });
+  const shift = fixedShift ?? projection.transpositionSemitones;
   const exact = projection.notes.every((note, index) =>
     pitchById(note.pitch).midi + 12 + (note.bend ?? 0)
-      === melody[index]!.midi + projection.transpositionSemitones,
+      === melody[index]!.midi + shift,
   );
-  return exact ? projection : null;
+  return exact ? { ...projection, transpositionSemitones: shift } : null;
 }
 
 /** Every catalogue manifest, in load order. A new manifest must be registered here or the build ignores it. */
@@ -72,6 +74,7 @@ export const CATALOGUE_MANIFESTS = [
   'catalogue-2026-12-01t-manifest.json',
   'catalogue-2026-12-01-christmas-manifest.json',
   'catalogue-2026-12-01m-manifest.json',
+  'catalogue-2026-12-06-manifest.json',
 ] as const;
 
 /** The manifests the catalogue launched with; they carry no day, so their songs are never shown as new. */

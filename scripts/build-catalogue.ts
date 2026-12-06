@@ -19,6 +19,8 @@ interface Selection {
   source: { file: string; page: string; url: string; sha256: string };
   trackIndex: number;
   indices: number[];
+  /** Retain the approved key when a revised selection would project to another key. */
+  transpositionSemitones?: number;
   /** Recorded in manifests but not read by the builder; phrase starts are derived from rests. */
   phraseStarts?: number[];
   beatsPerBar?: number;
@@ -61,7 +63,7 @@ for (const selection of manifest) {
   const midi = new Midi(bytes);
   const phrase = selectPhrase(midi, selection.trackIndex, selection.indices);
   const corroboration = compareReference(selection, midi);
-  const projection = projectFaithfully(phrase.melody);
+  const projection = projectFaithfully(phrase.melody, selection.transpositionSemitones);
   const pitches = phrase.melody.map(note => note.midi);
   const secondsPerBeat = 60 / phrase.tempoBpm;
   const durationSeconds = Math.max(...phrase.melody.map(note =>

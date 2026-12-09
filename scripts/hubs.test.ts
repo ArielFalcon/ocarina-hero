@@ -254,6 +254,12 @@ test('a franchise hub carries its curated introduction, and every introduction n
   assert.equal(hubOf('new').about, undefined);
 });
 
+test('every indexable hub but New songs carries a curated paragraph beyond its generated intro', () => {
+  const bare = hubs.filter(hub => hub.indexable && hub.kind !== 'new' && !hub.about).map(hub => hub.path);
+  assert.deepEqual(bare, []);
+  for (const hub of hubs.filter(hub => hub.kind === 'category' || hub.kind === 'collection')) assert.doesNotMatch(hub.about ?? '', /[–—']/, hub.path);
+});
+
 test('a hub names its easiest and hardest songs from their measured difficulty, or says they all share one level', () => {
   const page = (id: string, difficulty: SongPage['difficulty']) => ({ ...pages[0]!, id, title: id, universe: 'Test Universe', version: undefined, collections: [], difficulty });
   const mixed = buildHubs([page('B', 'hard'), page('A', 'easy'), page('C', 'expert'), page('D', 'easy'), page('E', 'expert')]).find(hub => hub.kind === 'universe')!;
@@ -262,4 +268,7 @@ test('a hub names its easiest and hardest songs from their measured difficulty, 
   assert.equal(single.start, 'Every song here is rated Medium.');
   const one = buildHubs([page('A', 'easy'), page('B', 'hard'), page('C', 'hard')]).find(hub => hub.kind === 'universe')!;
   assert.equal(one.start, 'The easiest song here is A, rated Easy; the hardest are B and C, rated Hard.');
+  const namesake = (universe: string) => ({ ...page('Main Theme', 'expert'), universe });
+  const shared = buildHubs([page('A', 'easy'), namesake('Fairy Tail'), namesake('Detective Conan')]).find(hub => hub.kind === 'category');
+  assert.match(shared?.start ?? '', /the hardest are Main Theme \(Detective Conan\) and Main Theme \(Fairy Tail\), rated Expert\.$/);
 });

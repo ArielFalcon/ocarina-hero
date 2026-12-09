@@ -46,6 +46,8 @@ export interface Collection {
   readonly h1: string;
   readonly description: string;
   readonly intro: string;
+  /** The curated paragraph under the intro: what the collection spans. */
+  readonly about: string;
 }
 /** The collections a song may declare in the songbook, by slug; the slug is the address `songs/<slug>/`. */
 export const COLLECTIONS: Readonly<Record<string, Collection>> = {
@@ -55,6 +57,7 @@ export const COLLECTIONS: Readonly<Record<string, Collection>> = {
     h1: 'Christmas songs for Ocarina of Time',
     description: 'Christmas carols and holiday hits as ocarina tabs and notes for Ocarina of Time and the remake, from Jingle Bells to Last Christmas. Practice free.',
     intro: 'Christmas carols and holiday hits as button tabs for the ocarina of The Legend of Zelda: Ocarina of Time and its remake. Open one to listen to it and practice it one passage at a time.',
+    about: 'The Christmas songs run from carols such as Deck the Halls, sung to an old Welsh tune, and Jingle Bells (1857), through Tchaikovsky’s Dance of the Sugar Plum Fairy from The Nutcracker (1892), to pop hits such as Last Christmas (1984) and All I Want for Christmas Is You (1994). Carol of the Bells and Linus and Lucy, from A Charlie Brown Christmas, are here too.',
   },
 };
 
@@ -63,10 +66,13 @@ export const COLLECTIONS: Readonly<Record<string, Collection>> = {
  * `songs/<slug>/` grouping its songs by universe, so every song is listed by an indexable page.
  */
 export const CATEGORY_HUBS = {
-  Games: { slug: 'video-games', name: 'Video game songs', title: 'Video Game Songs on Ocarina of Time: Tabs & Notes', h1: 'Video game songs for Ocarina of Time', noun: 'video game song' },
-  Anime: { slug: 'anime', name: 'Anime songs', title: 'Anime Songs on Ocarina of Time: Tabs & Notes', h1: 'Anime songs for Ocarina of Time', noun: 'anime song' },
-  Film: { slug: 'movies-and-tv', name: 'Movie and TV songs', title: 'Movie and TV Songs on Ocarina of Time: Tabs & Notes', h1: 'Movie and TV songs for Ocarina of Time', noun: 'movie and TV song' },
-} as const satisfies Partial<Record<SongCategory, { slug: string; name: string; title: string; h1: string; noun: string }>>;
+  Games: { slug: 'video-games', name: 'Video game songs', title: 'Video Game Songs on Ocarina of Time: Tabs & Notes', h1: 'Video game songs for Ocarina of Time', noun: 'video game song',
+    about: 'The video game songs reach from Excitebike (1984) and Bubble Bobble (1986) to recent scores such as Undertale, Hollow Knight and Clair Obscur: Expedition 33. The NES had only two pulse channels and a triangle channel for notes, so games such as Mega Man 2 carry the whole tune in one lead line, the kind of line an ocarina plays. The Pokémon songs alone run from the towns of Red and Blue (1996) to the lakes of Diamond and Pearl (2006).' },
+  Anime: { slug: 'anime', name: 'Anime songs', title: 'Anime Songs on Ocarina of Time: Tabs & Notes', h1: 'Anime songs for Ocarina of Time', noun: 'anime song',
+    about: 'Most anime songs here are opening themes, the roughly 90 second piece that starts each episode: A Cruel Angel’s Thesis from Neon Genesis Evangelion, Tank! from Cowboy Bebop, Blue Bird from Naruto Shippuden and recent ones such as AIZO from Jujutsu Kaisen. Naruto also brings pieces from its soundtrack, such as Sadness and Sorrow, and the Studio Ghibli songs come from Hayao Miyazaki’s films, all scored by Joe Hisaishi.' },
+  Film: { slug: 'movies-and-tv', name: 'Movie and TV songs', title: 'Movie and TV Songs on Ocarina of Time: Tabs & Notes', h1: 'Movie and TV songs for Ocarina of Time', noun: 'movie and TV song',
+    about: 'The movie and TV songs mix orchestral film scores, Disney songs and television themes. John Williams wrote the Star Wars film themes here, The Raiders March, Hedwig’s Theme and the Jurassic Park theme. The Disney songs run from The Bare Necessities (1967) to How Far I’ll Go from Moana (2016), and the television themes include The Simpsons, The X-Files and Stranger Things.' },
+} as const satisfies Partial<Record<SongCategory, { slug: string; name: string; title: string; h1: string; noun: string; about: string }>>;
 type HubCategory = keyof typeof CATEGORY_HUBS;
 const isHubCategory = (category: string): category is HubCategory => category in CATEGORY_HUBS;
 
@@ -107,7 +113,7 @@ export interface Hub {
   readonly h1: string;
   readonly description: string;
   readonly intro: string;
-  /** The franchise's curated introduction (`UNIVERSE_INTROS`), on the hub of its universe. */
+  /** The curated paragraph under the intro: the franchise's (`UNIVERSE_INTROS`), the collection's or the category's. */
   readonly about?: string;
   /** Where to start: the easiest and hardest songs of the hub, by their measured difficulty. */
   readonly start: string;
@@ -134,14 +140,22 @@ const listed = (titles: readonly string[]): string => titles.length > 1 ? `${tit
 /** How many songs of each end of the difficulty range a hub names. */
 const START_SONGS = 3;
 
+/** A song's title, followed by its franchise (or, within one franchise, its version) when another song of the hub shares the title. */
+function startName(song: SongPage, songs: readonly SongPage[]): string {
+  const namesakes = songs.filter(other => other.title === song.title);
+  if (namesakes.length < 2) return song.title;
+  const qualifier = namesakes.every(other => other.universe === song.universe) ? song.version : universeLabel(song.universe);
+  return qualifier ? `${song.title} (${qualifier})` : song.title;
+}
+
 /** The hub's easiest and hardest songs by measured difficulty level (title order within a level), or the one level they share. */
 function startLine(songs: readonly SongPage[]): string {
   const rank = (song: SongPage): number => DIFFICULTY_LEVELS.indexOf(song.difficulty);
-  const sorted = [...songs].sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title, 'en'));
+  const sorted = [...songs].sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title, 'en') || a.universe.localeCompare(b.universe, 'en'));
   const low = sorted[0]!.difficulty;
   const high = sorted.at(-1)!.difficulty;
   if (low === high) return `Every song here is rated ${difficultyName(low)}.`;
-  const at = (level: DifficultyLevel) => sorted.filter(song => song.difficulty === level).map(song => song.title).slice(0, START_SONGS);
+  const at = (level: DifficultyLevel) => sorted.filter(song => song.difficulty === level).slice(0, START_SONGS).map(song => startName(song, songs));
   const easiest = at(low);
   const hardest = at(high);
   return `The easiest ${easiest.length === 1 ? 'song here is' : 'songs here are'} ${listed(easiest)}, rated ${difficultyName(low)}; the hardest ${hardest.length === 1 ? 'is' : 'are'} ${listed(hardest)}, rated ${difficultyName(high)}.`;
@@ -199,7 +213,7 @@ function collectionHub(slug: string, songs: readonly SongPage[]): Hub {
   const sections = [{ heading: collection.name, songs: songs.map(song => hubSong(song, false)).sort(byTitle) }];
   return {
     kind: 'collection', path: `songs/${slug}/`, name: collection.name,
-    title: collection.title, h1: collection.h1, description: collection.description, intro: collection.intro, start: startLine(songs),
+    title: collection.title, h1: collection.h1, description: collection.description, intro: collection.intro, about: collection.about, start: startLine(songs),
     sections, songIds: idsOf(sections), indexable: songs.length >= MIN_INDEXED_SONGS,
   };
 }
@@ -216,7 +230,7 @@ function categoryHub(category: HubCategory, songs: readonly SongPage[], pages: r
   return {
     kind: 'category', path: `songs/${copy.slug}/`, name: copy.name, title: copy.title, h1: copy.h1,
     description: describe(`${plural(songs.length, copy.noun)} as ocarina tabs and notes for Ocarina of Time and the remake`, songs.map(song => song.title)),
-    start: startLine(songs),
+    about: copy.about, start: startLine(songs),
     intro: `${plural(songs.length, copy.noun)} grouped by series, as button tabs for the ocarina of The Legend of Zelda: Ocarina of Time and its remake. Open one to listen to it and practice it one passage at a time.`,
     sections, songIds: idsOf(sections), indexable: songs.length >= MIN_INDEXED_SONGS,
   };

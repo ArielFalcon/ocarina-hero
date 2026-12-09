@@ -996,6 +996,7 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
 .hub-hero { padding: 6px 22px 8px; max-width: 760px; }
 .hub-hero .view-title { font-size: clamp(34px, 8.6vw, 58px); }
 .hub-intro { font-size: 18px; color: var(--muted); margin: 10px 0 0; }
+.hub-about { color: var(--text); margin: 10px 0 0; }
 .hub .song-article { margin: 20px 22px 0; }
 .crumbs { padding: 4px 22px 0; font-size: 16px; }
 .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; }

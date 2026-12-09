@@ -1,4 +1,4 @@
-import type { DifficultyLevel } from '../core/difficulty';
+import { difficultyName, type DifficultyLevel } from '../core/difficulty';
 import { songPath } from '../ui/route';
 import type { HubLink } from './hubs';
 import { infoLinksHtml } from './info-pages';
@@ -25,8 +25,7 @@ const plural = (count: number, noun: string): string => `${count} ${noun}${count
 
 /** One factual line built only from the song's own data. */
 export function songSummary(song: SongArticle): string {
-  const level = song.difficulty[0]!.toUpperCase() + song.difficulty.slice(1);
-  return `${song.title}${song.version ? ` (${song.version})` : ''} from ${song.universe}: ${plural(song.noteCount, 'note')} in ${plural(song.passageCount, 'passage')}, ${level} difficulty.`;
+  return `${song.title}${song.version ? ` (${song.version})` : ''} from ${song.universe}: ${plural(song.noteCount, 'note')} in ${plural(song.passageCount, 'passage')}, ${difficultyName(song.difficulty)} difficulty.`;
 }
 
 /** Song links as cards: the title, then a line about the song. Each opens its song's page; the app tags a followed suggestion (`data-song-link`). */

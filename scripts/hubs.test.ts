@@ -6,6 +6,8 @@ import { buildHubs, CATEGORY_HUBS, guideHubs, songHomeHub, COLLECTIONS, hubHead,
 import { llmsTxt, sitemapXml, songGroups, songHead, songPageOf } from '../src/site/song-pages';
 import { songArticleHtml } from '../src/site/song-article';
 import { createSongbookEntries } from '../src/ui/songbook';
+import { UNIVERSE_INTROS } from '../src/site/universe-intros';
+import type { SongPage } from '../src/site/song-pages';
 
 const SITE = 'https://ocarinahero.app/';
 const entries = createSongbookEntries(DEMOS);
@@ -238,4 +240,26 @@ test('a category hub lists every song of its category grouped by universe, the l
   const sizes = anime.sections.map(section => section.songs.length);
   assert.deepEqual(sizes, [...sizes].sort((a, b) => b - a));
   assert.deepEqual(Object.keys(CATEGORY_HUBS).map(category => hubs.find(hub => hub.kind === 'category' && hub.name === CATEGORY_HUBS[category as keyof typeof CATEGORY_HUBS].name)?.path), ['songs/video-games/', 'songs/anime/', 'songs/movies-and-tv/']);
+});
+
+test('a franchise hub carries its curated introduction, and every introduction names a hub that exists', () => {
+  const universes = new Set(entries.map(entry => entry.universe));
+  for (const [universe, about] of Object.entries(UNIVERSE_INTROS)) {
+    assert.ok(universes.has(universe), universe);
+    assert.equal(hubs.find(hub => hub.path === hubPath(universe))?.about, about, universe);
+    const sentences = about.split(/(?<=[.!?])\s+(?=[A-Z])/).length;
+    assert.ok(sentences >= 2 && sentences <= 5, `${universe}: ${sentences} sentences`);
+    assert.doesNotMatch(about, /[–—]/, universe);
+  }
+  assert.equal(hubOf('new').about, undefined);
+});
+
+test('a hub names its easiest and hardest songs from their measured difficulty, or says they all share one level', () => {
+  const page = (id: string, difficulty: SongPage['difficulty']) => ({ ...pages[0]!, id, title: id, universe: 'Test Universe', version: undefined, collections: [], difficulty });
+  const mixed = buildHubs([page('B', 'hard'), page('A', 'easy'), page('C', 'expert'), page('D', 'easy'), page('E', 'expert')]).find(hub => hub.kind === 'universe')!;
+  assert.equal(mixed.start, 'The easiest songs here are A and D, rated Easy; the hardest are C and E, rated Expert.');
+  const single = buildHubs([page('A', 'medium'), page('B', 'medium'), page('C', 'medium')]).find(hub => hub.kind === 'universe')!;
+  assert.equal(single.start, 'Every song here is rated Medium.');
+  const one = buildHubs([page('A', 'easy'), page('B', 'hard'), page('C', 'hard')]).find(hub => hub.kind === 'universe')!;
+  assert.equal(one.start, 'The easiest song here is A, rated Easy; the hardest are B and C, rated Hard.');
 });

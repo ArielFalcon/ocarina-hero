@@ -5,7 +5,7 @@ import { SITE_URL } from '../site/config';
 import { assetUrl } from '../site/site';
 import { songPath } from '../ui/route';
 
-/** A hub: breadcrumb, the one H1, a short factual intro and its songs, each linked to its lesson. */
+/** A hub: breadcrumb, the one H1, a short factual intro, the franchise's curated introduction, where to start and its songs, each linked to its lesson. */
 interface Props { hub: Hub }
 const { hub } = Astro.props;
 const base = import.meta.env.BASE_URL;
@@ -20,6 +20,8 @@ const crumbs = [{ name: 'Ocarina Hero', href: base }, { name: hub.name, href: un
       <p class="eyebrow stitched-label">Ocarina of Time tabs</p>
       <h1 class="view-title embroidered">{hub.h1}</h1>
       <p class="hub-intro">{hub.intro}</p>
+      {hub.about && <p class="hub-about">{hub.about}</p>}
+      <p class="hub-about">{hub.start}</p>
     </header>
     {hub.sections.map(section => (
       <section class="song-article hub-section">

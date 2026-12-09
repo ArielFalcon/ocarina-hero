@@ -2,6 +2,7 @@ import type { Note } from './ir';
 
 export const DIFFICULTY_LEVELS = ['easy', 'medium', 'hard', 'expert'] as const;
 export type DifficultyLevel = (typeof DIFFICULTY_LEVELS)[number];
+export const difficultyName = (level: DifficultyLevel): string => level[0]!.toUpperCase() + level.slice(1);
 
 export interface Difficulty {
   /** Weighted player actions per second: 0.6 × densest window + 0.4 × whole-song average. */

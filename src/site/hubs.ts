@@ -4,6 +4,8 @@ import { GAME_SONG_IDS } from '../ui/featured';
 import { GENERIC_UNIVERSES } from '../core/suggestions';
 import { websiteNode, type PageHead } from './site';
 import type { SongPage } from './song-pages';
+import { UNIVERSE_INTROS } from './universe-intros';
+import { DIFFICULTY_LEVELS, difficultyName, type DifficultyLevel } from '../core/difficulty';
 
 /** The franchise the app is named after: its hub lists every song with its tab, at its own address. */
 export const ZELDA_UNIVERSE = 'The Legend of Zelda';
@@ -105,6 +107,10 @@ export interface Hub {
   readonly h1: string;
   readonly description: string;
   readonly intro: string;
+  /** The franchise's curated introduction (`UNIVERSE_INTROS`), on the hub of its universe. */
+  readonly about?: string;
+  /** Where to start: the easiest and hardest songs of the hub, by their measured difficulty. */
+  readonly start: string;
   readonly sections: readonly HubSection[];
   readonly songIds: readonly string[];
   readonly indexable: boolean;
@@ -119,6 +125,27 @@ function describe(lead: string, titles: readonly string[]): string {
   return firstFitting([...forms, `${lead}.${close}`], DESCRIPTION_LIMIT) ?? `${lead}.`;
 }
 const byTitle = (a: { title: string }, b: { title: string }): number => a.title.localeCompare(b.title, 'en');
+
+const aboutOf = (universe: string): { about?: string } => UNIVERSE_INTROS[universe] ? { about: UNIVERSE_INTROS[universe] } : {};
+
+/** "A", "A and B", "A, B and C". */
+const listed = (titles: readonly string[]): string => titles.length > 1 ? `${titles.slice(0, -1).join(', ')} and ${titles.at(-1)}` : titles[0] ?? '';
+
+/** How many songs of each end of the difficulty range a hub names. */
+const START_SONGS = 3;
+
+/** The hub's easiest and hardest songs by measured difficulty level (title order within a level), or the one level they share. */
+function startLine(songs: readonly SongPage[]): string {
+  const rank = (song: SongPage): number => DIFFICULTY_LEVELS.indexOf(song.difficulty);
+  const sorted = [...songs].sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title, 'en'));
+  const low = sorted[0]!.difficulty;
+  const high = sorted.at(-1)!.difficulty;
+  if (low === high) return `Every song here is rated ${difficultyName(low)}.`;
+  const at = (level: DifficultyLevel) => sorted.filter(song => song.difficulty === level).map(song => song.title).slice(0, START_SONGS);
+  const easiest = at(low);
+  const hardest = at(high);
+  return `The easiest ${easiest.length === 1 ? 'song here is' : 'songs here are'} ${listed(easiest)}, rated ${difficultyName(low)}; the hardest ${hardest.length === 1 ? 'is' : 'are'} ${listed(hardest)}, rated ${difficultyName(high)}.`;
+}
 
 const idsOf = (sections: readonly HubSection[]): string[] => sections.flatMap(section => section.songs.map(song => song.id));
 
@@ -148,6 +175,7 @@ function zeldaHub(zelda: readonly SongPage[]): Hub {
     h1: 'Zelda ocarina songs',
     description: describe('Every Zelda ocarina song as Ocarina of Time tabs and notes, original and remake', GAME_SONG_IDS.flatMap(id => zelda.find(song => song.id === id)?.title ?? [])),
     intro: `${plural(zelda.length, 'song')} from The Legend of Zelda to play on the ocarina of Ocarina of Time and its remake, grouped by game: ${split} and more. Each one lists the controller buttons of its melody in order; a plus sign joins buttons held together. Long songs show their opening notes here and the whole melody in the lesson.`,
+    ...aboutOf(ZELDA_UNIVERSE), start: startLine(zelda),
     sections, songIds: idsOf(sections), indexable: zelda.length >= MIN_INDEXED_SONGS,
   };
 }
@@ -161,6 +189,7 @@ function universeHub(universe: string, songs: readonly SongPage[]): Hub {
     h1: `${name} songs for Ocarina of Time`,
     description: describe(`${plural(songs.length, `${name} song`)} as ocarina tabs and notes for Ocarina of Time and the remake`, songs.map(song => song.title)),
     intro: `${plural(songs.length, `${name} song`)} as button tabs for the ocarina of The Legend of Zelda: Ocarina of Time. Open one to listen to it and practice it one passage at a time.`,
+    ...aboutOf(universe), start: startLine(songs),
     sections, songIds: idsOf(sections), indexable: songs.length >= MIN_INDEXED_SONGS,
   };
 }
@@ -170,7 +199,7 @@ function collectionHub(slug: string, songs: readonly SongPage[]): Hub {
   const sections = [{ heading: collection.name, songs: songs.map(song => hubSong(song, false)).sort(byTitle) }];
   return {
     kind: 'collection', path: `songs/${slug}/`, name: collection.name,
-    title: collection.title, h1: collection.h1, description: collection.description, intro: collection.intro,
+    title: collection.title, h1: collection.h1, description: collection.description, intro: collection.intro, start: startLine(songs),
     sections, songIds: idsOf(sections), indexable: songs.length >= MIN_INDEXED_SONGS,
   };
 }
@@ -187,6 +216,7 @@ function categoryHub(category: HubCategory, songs: readonly SongPage[], pages: r
   return {
     kind: 'category', path: `songs/${copy.slug}/`, name: copy.name, title: copy.title, h1: copy.h1,
     description: describe(`${plural(songs.length, copy.noun)} as ocarina tabs and notes for Ocarina of Time and the remake`, songs.map(song => song.title)),
+    start: startLine(songs),
     intro: `${plural(songs.length, copy.noun)} grouped by series, as button tabs for the ocarina of The Legend of Zelda: Ocarina of Time and its remake. Open one to listen to it and practice it one passage at a time.`,
     sections, songIds: idsOf(sections), indexable: songs.length >= MIN_INDEXED_SONGS,
   };
@@ -198,10 +228,12 @@ function newSongsHub(pages: readonly SongPage[]): Hub | null {
   const days = new Map<string, SongPage[]>();
   for (const page of pages) if (page.added) days.set(page.added, [...days.get(page.added) ?? [], page]);
   const sections: HubSection[] = [];
+  const listedSongs: SongPage[] = [];
   let count = 0;
   for (const day of [...days.keys()].sort().reverse()) {
     if (count >= NEW_HUB_MIN_SONGS) break;
     const songs = days.get(day)!;
+    listedSongs.push(...songs);
     sections.push({ heading: `Added ${ADDED_DAY.format(new Date(`${day}T00:00:00Z`))}`, songs: songs.map(song => ({ ...hubSong(song, false), detail: song.meta })).sort(byTitle) });
     count += songs.length;
   }
@@ -212,6 +244,7 @@ function newSongsHub(pages: readonly SongPage[]): Hub | null {
     h1: 'New songs for Ocarina of Time',
     description: describe(`The latest ${plural(count, 'song')} added as ocarina tabs and notes for Ocarina of Time and the remake`, sections.flatMap(section => section.songs.map(song => song.title))),
     intro: 'The songs most recently added to Ocarina Hero, grouped by the day they arrived, the most played first. Open one to listen to it and practice it one passage at a time.',
+    start: startLine(listedSongs),
     sections, songIds: idsOf(sections), indexable: count >= MIN_INDEXED_SONGS,
   };
 }

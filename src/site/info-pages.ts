@@ -24,7 +24,8 @@ export const ABOUT_PAGE: InfoPage = {
       'The songbook holds hundreds of melodies: the songs of the game itself, other video game and anime themes, film music, classics and pop hits that fit the ocarina\'s range.',
     ] },
     { heading: 'How the songs are made', paragraphs: [
-      'Each melody is transcribed by ear from its original recording, simplified to notes the in-game ocarina can play, and checked by listening to the result next to the original. Only songs that can really be played on Link\'s ocarina are published.',
+      'Each melody starts from an existing transcription, a MIDI file or a score, from which the melody line is selected note by note, apart from the harmony and accompaniment. Its notes and rhythm are then compared with a second, independent source, such as another score or the game\'s own music data, and disagreements are resolved before it is published.',
+      'The melody is then moved up or down as a whole to fit the ocarina, or section by section where the original changes key, so every interval stays as in the original. A song whose recognizable phrase does not fit the ocarina\'s range is left out rather than rewritten note by note.',
       'The melodies belong to their composers and publishers. Ocarina Hero shows short note sequences so players can practice them; it does not host or sell recordings.',
     ] },
     { heading: 'Who makes it', paragraphs: [

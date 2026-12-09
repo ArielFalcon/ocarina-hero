@@ -409,7 +409,7 @@ group('Twilight', ['Film', 'Pop'], 'film', [
 ]);
 // Pop: no franchise, so the artist is the context shown with each song.
 group('Pop', ['Pop'], 'microphone', [
-  ['catalogue-bad-times', 'Bad Times', { artist: 'Imael Angel & Cali Bee', version: '2026 single', aliases: ['Bad Times TikTok', 'Dispute trend'] }],
+  ['catalogue-bad-times', 'Bad Times', { artist: 'Imael Angel', version: '2026 single', aliases: ['Bad Times TikTok', 'Dispute trend'] }],
   ['catalogue-never-gonna', 'Never Gonna Give You Up', { artist: 'Rick Astley', aliases: ['Rick Roll'], icon: 'heart' }],
   ['catalogue-take-on-me', 'Take On Me', { artist: 'a-ha', icon: 'cassette' }],
   ['catalogue-final-countdown', 'The Final Countdown', { artist: 'Europe', icon: 'rocket' }],

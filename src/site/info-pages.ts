@@ -52,7 +52,7 @@ export const CONTACT_PAGE: InfoPage = {
       'A song is added only if its melody fits the range of Link\'s ocarina and can be transcribed faithfully, so some requests cannot be made. Requests are also welcome in the comments of the videos on <a href="https://www.tiktok.com/@ocarinahero.app" rel="noopener">TikTok</a> and <a href="https://www.instagram.com/ocarinahero.app/" rel="noopener">Instagram</a>.',
     ] },
     { heading: 'Report a wrong note', paragraphs: [
-      'Send the address of the song page, the number of the passage (the Passage selector of the lesson shows it) and what sounds wrong: a missing note, a wrong pitch or a rhythm that does not match the original. Mention whether Use bends was on, because the arrangement changes when it is off.',
+      'Send the address of the song page, the number of the passage (the Passage selector of the lesson shows it) and what sounds wrong: a missing note, a wrong pitch or a rhythm that does not match the original. Mention which look you had chosen in Settings (2026 remake, 2011 handheld or 1998 original), because the buttons in the tab follow it.',
     ] },
     { heading: 'Rights holders', paragraphs: [
       'If you hold rights to a melody shown on the site and want it changed or removed, send the address of its page, the work it belongs to and your relation to it. See the <a href="../terms/">terms of use</a> for how the songs are presented.',
@@ -90,10 +90,10 @@ export const PRIVACY_PAGE: InfoPage = {
     { heading: 'Advertising', id: 'advertising', paragraphs: [
       'Ocarina Hero uses Google AdSense to show ads. Third party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.',
       'Google\'s use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the Internet. You may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" rel="noopener">Google Ads Settings</a>. You can also opt out of some third party vendors\' use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" rel="noopener">www.aboutads.info</a> or, in Europe, <a href="https://www.youronlinechoices.eu/" rel="noopener">www.youronlinechoices.eu</a>.',
-      'Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">How Google uses information from sites that use its services</a>. Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for consent before personalized ads or advertising cookies are used, and can change their choice at any time.',
+      'Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">How Google uses information from sites that use its services</a>. While ads are shown, visitors in the European Economic Area, the United Kingdom and Switzerland are asked for consent before personalized ads or advertising cookies are used, and can change their choice at any time.',
     ] },
     { heading: 'United States privacy rights', id: 'us-privacy', paragraphs: [
-      'Residents of US states with consumer privacy laws, such as California, may opt out of the sale or sharing of personal information for targeted advertising. Ocarina Hero does not sell personal information for money; advertising cookies set through Google AdSense may count as sharing under those laws. Use the "Do Not Sell or Share My Personal Information" link shown by the site\'s privacy message to opt out, and your browser\'s Global Privacy Control signal is honored where the law requires it.',
+      'Residents of US states with consumer privacy laws, such as California, may opt out of the sale or sharing of personal information for targeted advertising. Ocarina Hero does not sell personal information for money; advertising cookies set through Google AdSense may count as sharing under those laws. While ads are shown, use the "Do Not Sell or Share My Personal Information" link in the site\'s privacy message to opt out, and your browser\'s Global Privacy Control signal is honored where the law requires it.',
       `You may also ask to know, correct or delete personal information by writing to ${contact}. Ocarina Hero will not treat you differently for using these rights.`,
     ] },
     { heading: 'Children', paragraphs: [
@@ -133,11 +133,43 @@ export const TERMS_PAGE: InfoPage = {
   ],
 };
 
-export const INFO_PAGES: readonly InfoPage[] = [ABOUT_PAGE, CONTACT_PAGE, PRIVACY_PAGE, TERMS_PAGE];
+export const GUIDE_PAGE: InfoPage = {
+  path: 'how-to-play/',
+  title: 'How to Play Songs on the Ocarina of Time Ocarina',
+  h1: 'How to play songs on the ocarina',
+  description: 'A guide to the button tabs of Ocarina Hero: the five notes of Link’s ocarina on each version of Ocarina of Time, how bends reach the notes in between, how to read a tab and how to practice a song until you can play it in the game.',
+  sections: [
+    { heading: 'The five notes', paragraphs: [
+      'The ocarina in The Legend of Zelda: Ocarina of Time has five note buttons, which play D, F, A, B and the D above it. Each version of the game puts them on different buttons: L, R, A, Y and X on the 2026 Switch 2 remake and on the 2011 Nintendo 3DS version, and A, C-Down, C-Right, C-Left and C-Up on the 1998 Nintendo 64 original, in that order from the lowest note to the highest.',
+      'The Look setting shows the lessons with the buttons of the version you play, so the buttons you learn here are the ones you press in the game. On a computer keyboard the five notes start on Q, E, D, A and W, and any of them can be moved to another key in Settings.',
+    ] },
+    { heading: 'Bends: the notes in between', paragraphs: [
+      'Five notes are not enough for most melodies, so the ocarina can bend a note while you hold a control. A semitone bend moves the note one half step: D-pad up or down on the remake and the 3DS version, R up or Z down on the Nintendo 64. A whole-tone bend moves it two half steps with the stick, or the Circle Pad on the 3DS.',
+      'With bends the ocarina reaches every note from the C a whole tone below its low D to the E a whole tone above its high D, sixteen half steps in all. That is why a song only enters the songbook when its whole melody fits inside that span. On the keyboard, the right and left arrows bend a semitone up and down, and the up and down arrows a whole tone.',
+    ] },
+    { heading: 'Reading a tab', paragraphs: [
+      'A tab lists the buttons in the order the melody plays them. A plus sign joins a button to the bend held with it: A + D-pad up means holding D-pad up and pressing A, which plays the note a semitone above A. A button with no plus sign is played plainly.',
+      'The lesson splits each song into passages of a few notes, breaking where the melody rests, and the guide on each song page names the passage that asks for the most actions per second. The same guide says which buttons and bends the song uses most, its range and its tempo, all measured from its notes.',
+    ] },
+    { heading: 'Practicing a song', paragraphs: [
+      'Listen plays the melody from the current note, so you can hear it before you try it. Practice then waits for you: it moves to the next note only when you play the right button with the right bend, so you can go as slowly as you need. Repeat passage loops one passage, and the speed can drop to 75% or 50% until the hard spots are clean.',
+      'A good order is to listen to the whole song once, practice it passage by passage at 75% speed, loop the passage the guide calls the hardest, and only then play it straight through at full speed. Free play opens the same ocarina with no song, for working out a melody by ear.',
+    ] },
+    { heading: 'Choosing a first song', paragraphs: [
+      'Every song carries a difficulty from Easy to Expert, measured from its notes rather than chosen by hand. Each press counts as one action and each change of bend as one more, and the score weighs the busiest four seconds of the song more than its average. A song that asks for fewer than 3.5 actions per second is Easy; from 3.5 it is Medium, from 5.5 Hard and from 7.5 Expert.',
+      'The Difficulty filter of the songbook narrows the list to one level, and each franchise page names its easiest and hardest songs. Songs with few bends are the gentlest start, because the bend controls are what take longest to make automatic.',
+    ] },
+    { heading: 'Your own melodies', paragraphs: [
+      'The experimental Workshop turns a MIDI file or a short recording into a tab: you pick up to fifteen seconds of a recording, and the melody is found in your browser, without uploading anything. It works best on a single instrument or voice, and its result is worth checking by ear before you practice it.',
+    ] },
+  ],
+};
+
+export const INFO_PAGES: readonly InfoPage[] = [GUIDE_PAGE, ABOUT_PAGE, CONTACT_PAGE, PRIVACY_PAGE, TERMS_PAGE];
 
 /** The links every page carries to the information pages. */
 export const INFO_LINKS: readonly { readonly label: string; readonly path: string }[] = [
-  { label: 'About', path: ABOUT_PAGE.path }, { label: 'Privacy', path: PRIVACY_PAGE.path }, { label: 'Terms', path: TERMS_PAGE.path }, { label: 'Contact', path: CONTACT_PAGE.path },
+  { label: 'How to play', path: GUIDE_PAGE.path }, { label: 'About', path: ABOUT_PAGE.path }, { label: 'Privacy', path: PRIVACY_PAGE.path }, { label: 'Terms', path: TERMS_PAGE.path }, { label: 'Contact', path: CONTACT_PAGE.path },
 ];
 
 export function infoLinksHtml(base: string): string {

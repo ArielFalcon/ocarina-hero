@@ -32,3 +32,7 @@ test('the contact link of every page opens its own contact page, which the sitem
   assert.match(infoLinksHtml('/'), /<a href="\/contact\/">Contact<\/a>/);
   assert.ok(INFO_PAGES.includes(CONTACT_PAGE));
 });
+
+test('the footer links every information page, so none is reachable only from the sitemap', () => {
+  assert.deepEqual(INFO_LINKS.map(link => link.path).sort(), INFO_PAGES.map(page => page.path).sort());
+});

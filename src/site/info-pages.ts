@@ -32,7 +32,32 @@ export const ABOUT_PAGE: InfoPage = {
       'The code is open source: <a href="https://github.com/ArielFalcon/ocarina-hero" rel="noopener">source code on GitHub</a>.',
     ] },
     { heading: 'Contact', id: 'contact', paragraphs: [
-      `Song requests, corrections, questions and rights requests: write to ${contact}. Song requests are also welcome in the comments of the Ocarina Hero videos.`,
+      `Song requests, corrections, questions and rights requests: write to ${contact}, or see the <a href="../contact/">contact page</a> for what to include.`,
+    ] },
+  ],
+};
+
+export const CONTACT_PAGE: InfoPage = {
+  path: 'contact/',
+  title: 'Contact Ocarina Hero',
+  h1: 'Contact',
+  description: 'How to reach the person who makes Ocarina Hero: song requests, corrections to a tab, questions about the site and requests from rights holders.',
+  sections: [
+    { heading: 'Email', paragraphs: [
+      `Write to ${contact}. Every message is read by ${SITE_OWNER}, who makes the site alone, so there is no ticket system and no automatic reply.`,
+    ] },
+    { heading: 'Request a song', paragraphs: [
+      'Name the song and where it comes from (the game, series, film or artist), and if you can, link a recording of the exact version you mean: a game often has several tracks with the same name. Say which part you want to play, such as the chorus or the opening theme, when the song is long.',
+      'A song is added only if its melody fits the range of Link\'s ocarina and can be transcribed faithfully, so some requests cannot be made. Requests are also welcome in the comments of the videos on <a href="https://www.tiktok.com/@ocarinahero.app" rel="noopener">TikTok</a> and <a href="https://www.instagram.com/ocarinahero.app/" rel="noopener">Instagram</a>.',
+    ] },
+    { heading: 'Report a wrong note', paragraphs: [
+      'Send the address of the song page, the number of the passage (the Passage selector of the lesson shows it) and what sounds wrong: a missing note, a wrong pitch or a rhythm that does not match the original. Mention whether Use bends was on, because the arrangement changes when it is off.',
+    ] },
+    { heading: 'Rights holders', paragraphs: [
+      'If you hold rights to a melody shown on the site and want it changed or removed, send the address of its page, the work it belongs to and your relation to it. See the <a href="../terms/">terms of use</a> for how the songs are presented.',
+    ] },
+    { heading: 'Problems with the site', paragraphs: [
+      'For a bug, say what you did, what happened and which device and browser you used; for a controller that is not recognized, include its name. The code is public, so you can also open an issue on <a href="https://github.com/ArielFalcon/ocarina-hero/issues" rel="noopener">GitHub</a>.',
     ] },
   ],
 };
@@ -107,11 +132,11 @@ export const TERMS_PAGE: InfoPage = {
   ],
 };
 
-export const INFO_PAGES: readonly InfoPage[] = [ABOUT_PAGE, PRIVACY_PAGE, TERMS_PAGE];
+export const INFO_PAGES: readonly InfoPage[] = [ABOUT_PAGE, CONTACT_PAGE, PRIVACY_PAGE, TERMS_PAGE];
 
-/** The links every page carries to the information pages; Contact points into the about page. */
+/** The links every page carries to the information pages. */
 export const INFO_LINKS: readonly { readonly label: string; readonly path: string }[] = [
-  { label: 'About', path: ABOUT_PAGE.path }, { label: 'Privacy', path: PRIVACY_PAGE.path }, { label: 'Terms', path: TERMS_PAGE.path }, { label: 'Contact', path: `${ABOUT_PAGE.path}#contact` },
+  { label: 'About', path: ABOUT_PAGE.path }, { label: 'Privacy', path: PRIVACY_PAGE.path }, { label: 'Terms', path: TERMS_PAGE.path }, { label: 'Contact', path: CONTACT_PAGE.path },
 ];
 
 export function infoLinksHtml(base: string): string {

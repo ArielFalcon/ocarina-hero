@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { adsTxt, INFO_PAGES, infoHead } from '../src/site/info-pages';
+import { adsTxt, CONTACT_PAGE, INFO_LINKS, INFO_PAGES, infoHead, infoLinksHtml } from '../src/site/info-pages';
 import { sitemapXml } from '../src/site/song-pages';
 
 const SITE = 'https://ocarinahero.app/';
@@ -25,4 +25,10 @@ test('information pages have their own canonical address and no em or en dashes 
     const text = [page.title, page.h1, page.description, ...page.sections.flatMap(section => [section.heading, ...section.paragraphs])].join(' ');
     assert.doesNotMatch(text, /[—–]/, page.path);
   }
+});
+
+test('the contact link of every page opens its own contact page, which the sitemap lists', () => {
+  assert.equal(INFO_LINKS.find(link => link.label === 'Contact')?.path, CONTACT_PAGE.path);
+  assert.match(infoLinksHtml('/'), /<a href="\/contact\/">Contact<\/a>/);
+  assert.ok(INFO_PAGES.includes(CONTACT_PAGE));
 });

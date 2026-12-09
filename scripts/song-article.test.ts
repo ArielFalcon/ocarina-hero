@@ -3,6 +3,7 @@ import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
 import { RELATED_SHOWN, songArticleHtml, songCardsHtml, songSummary, type SongArticle } from '../src/site/song-article';
 import { songGuide } from '../src/site/song-guide';
+import { SONG_INTROS } from '../src/site/song-intros';
 import { relatedSongs, songGroups, songPageOf } from '../src/site/song-pages';
 import { createSongbookEntries } from '../src/ui/songbook';
 
@@ -71,7 +72,7 @@ test('the guide and the curated intro stay open first, escaped', () => {
   const html = songArticleHtml({ ...article, id: 'catalogue-megalovania', guide }, related, '/');
   const [open, folded] = html.split('<details class="song-about">');
   assert.ok(folded !== undefined);
-  assert.ok(open!.startsWith('<section class="song-guide"><h2 class="stitched-label">How to play Song of &quot;Storms&quot; &amp; Rain</h2><p class="song-intro">Megalovania plays during'));
+  assert.ok(open!.startsWith(`<section class="song-guide"><h2 class="stitched-label">How to play Song of &quot;Storms&quot; &amp; Rain</h2><p class="song-intro">${SONG_INTROS['catalogue-megalovania']}</p>`));
   assert.ok(open!.includes('<dt>Bends</dt><dd>D-pad up (1, on Y)</dd>') && open!.includes('<strong>Practice tip:</strong>'));
   assert.ok(!folded.includes('song-guide'));
   assert.match(songArticleHtml({ ...article, id: 'catalogue-megalovania' }, [], '/'), /^<section class="song-guide"><h2 class="stitched-label">About Song of &quot;Storms&quot; &amp; Rain<\/h2><p class="song-intro">/);

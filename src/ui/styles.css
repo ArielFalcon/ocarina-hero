@@ -903,6 +903,10 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
 @media (max-width: 350px) { .catalog-controls.is-floating { margin-inline: -15px; padding-inline: 15px; } }
 @media (prefers-reduced-motion: reduce) { .catalog-controls.is-floating { animation: none; transition: none; } .letter-list { transition: none; } }
 @media (max-width: 380px) {
+  /* Share and Save keep their patch and accessible name, so a long one-word title stays whole. */
+  #share-song .share-label, #save-song > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #save-song, #share-song { min-width: 44px; min-height: 44px; justify-content: center; }
+  #share-song { margin-inline-end: 4px; }
   .mode-switch { flex-basis: 120px; gap: 4px; }
   .mode-switch .action { padding: 4px; font-size: 15px; }
   .passage-controls { gap: 4px; }

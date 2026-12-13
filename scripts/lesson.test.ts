@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Note } from '../src/core/ir';
-import { advancePractice, comboTier, createPassages, FreePlayTake, noteThreadTiming, passageArrangement, playbackSelection, resetPassage, scoreCombo, staffCapacity, staffHasModifiers, staffTransition } from '../src/ui/lesson';
+import { advancePractice, comboTier, createPassages, FreePlayTake, noteThreadTiming, passageArrangement, playbackSelection, resetPassage, scoreCombo, SHEET_GUTTER_PX, SHEET_SLOT_PX, sheetLayout, staffCapacity, staffHasModifiers, staffTransition } from '../src/ui/lesson';
 
 test('desktop staff capacity grows only when a complete slot fits; phones keep five notes', () => {
   assert.equal(staffCapacity(927, true), 11);
@@ -184,4 +184,15 @@ test('the sounding note ring sews about 30 steps a second and never runs shorter
   assert.deepEqual(noteThreadTiming(400), { ms: 400, steps: 12 });
   // A very short note keeps the 120 ms floor and still advances in steps rather than jumping straight to full.
   assert.deepEqual(noteThreadTiming(40), { ms: 120, steps: 4 });
+});
+
+test('the whole-song sheet picks the row width that draws every note largest in its box, never above full size', () => {
+  const sequence: Note[] = Array.from({ length: 40 }, (_, startBeat) => ({ pitch: 'D4', startBeat, durationBeats: 1 }));
+  const tenSlots = SHEET_GUTTER_PX + 10 * SHEET_SLOT_PX;
+  const layout = sheetLayout(sequence, 120, undefined, { width: tenSlots, height: 400 }, 100);
+  assert.deepEqual([layout.columns, layout.scale, layout.passages.length], [10, 1, 4], 'fewer columns need five rows (.8), more overflow the width');
+  assert.deepEqual(layout.passages.flat(), sequence.map((_, index) => index), 'every note once, in order');
+  assert.deepEqual(sheetLayout(sequence.slice(0, 8), 120, undefined, { width: 2000, height: 2000 }, 100), {
+    passages: [[0, 1, 2, 3, 4, 5, 6, 7]], columns: 8, scale: 1,
+  }, 'a short song takes one full-size row instead of several');
 });

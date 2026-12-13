@@ -1,11 +1,11 @@
 import { shareUrl } from '../route';
 import { resetPassage } from '../lesson';
-import { APP_BASE, analysisDownload, bendsInput, fileInput, fileName, nextSongButton, passageSelect, practiceStatus, recorded, preferences, repeatPassage, simplifyInput, songComplete, songHint, state, tab, take } from './state';
+import { APP_BASE, analysisDownload, bendsInput, fileInput, fileName, nextSongButton, passageSelect, practiceStatus, recorded, preferences, repeatPassage, simplifyInput, songHint, state, tab, take } from './state';
 import { must } from './dom';
 import { closeAudioEditor } from './workshop';
 import { clearActive, controls } from './pad';
-import { refreshPracticeStatus, renderSource, renderTab, updateLessonHeading } from './staff';
-import { resetCombo, selectPassage } from './practice';
+import { renderSource, renderTab, updateLessonHeading } from './staff';
+import { jumpToNote, selectPassage } from './practice';
 import { playback, replay, stopPlayback } from './playback';
 import { catalogue } from './songbook';
 import { openSong, showView } from './navigation';
@@ -122,14 +122,7 @@ export function bindLesson(): void {
 
   tab.addEventListener('click', event => {
     const target = (event.target as Element).closest<HTMLElement>('[data-note-index]');
-    if (!target) return;
-    stopPlayback();
-    songComplete.hidden = true;
-    state.practiceCursor = Number(target.dataset.noteIndex);
-    state.playbackCursor = state.practiceCursor;
-    resetCombo();
-    renderTab();
-    refreshPracticeStatus();
+    if (target) jumpToNote(Number(target.dataset.noteIndex));
   });
 
   repeatPassage.addEventListener('change', () => {

@@ -5,7 +5,7 @@ import type { Projection } from '../../core/project';
 import { prepareMelody } from '../../core/prepare';
 import { createPassages, FREE_PLAY_TEMPO_BPM, lessonDetails, staffCapacity, staffHasModifiers, staffTransition } from '../lesson';
 import { swapStaff, timeNoteThread } from '../staff-motion';
-import { staffClef, staffTokenHtml } from '../staff';
+import { songMapHtml, staffClef, staffTokenHtml } from '../staff';
 import { threadIcon } from '../thread-icons';
 import { instruction, platform, tabInstructions } from '../platform';
 import type { SongbookEntry } from '../songbook';
@@ -20,6 +20,7 @@ import { closeAudioEditor, isImporting } from './workshop';
 import { renderCombo } from './practice';
 import { syncScene } from './scenes';
 import { replay, stopPlayback } from './playback';
+import { paintSheet } from './sheet';
 import { catalogue, songOpening } from './songbook';
 
 /** The tab line of the song article; absent on pages that open without a song until one is opened. */
@@ -30,6 +31,10 @@ let tabText = document.querySelector<HTMLParagraphElement>('#tab-text');
  * that markup: free play's would show for a few frames and move the page.
  */
 const awaitingSong = (): boolean => state.current === null && songOpening.pending;
+
+/** The whole song in miniature under the staff; a tap opens the whole-song sheet. */
+const songMap = must<HTMLButtonElement>('#song-map');
+const songMapTrack = must<HTMLSpanElement>('#song-map .song-map-track');
 
 let capacity = 5;
 const desktop = window.matchMedia('(min-width: 800px)');
@@ -70,6 +75,7 @@ export function renderTab(anchor?: number): void {
     must<HTMLButtonElement>('#previous-passage').disabled = true;
     must<HTMLButtonElement>('#next-passage').disabled = true;
     tab.innerHTML = `${staffClef()}<p class="empty">Your notes will appear on this staff.</p>`;
+    renderSongMap();
     updateProgress();
     return;
   }
@@ -80,7 +86,7 @@ export function renderTab(anchor?: number): void {
   must<HTMLButtonElement>('#previous-passage').disabled = state.passageIndex === 0;
   must<HTMLButtonElement>('#next-passage').disabled = state.passageIndex === state.passages.length - 1;
   const indices = state.passages[state.passageIndex]!;
-  const signature = indices.map(index => `${index}:${recorded[index]!.pitch}:${recorded[index]!.bend ?? 0}`).join('|');
+  const signature = notesSignature(indices);
   if (tab.dataset.notes !== signature) {
     const focused = tab.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.noteIndex : undefined;
     const nextWindow = { song: state.songArrangement, indices };
@@ -95,18 +101,52 @@ export function renderTab(anchor?: number): void {
       (tab.querySelector<HTMLButtonElement>(`[data-note-index="${focused}"]`) ?? tab.querySelector<HTMLButtonElement>('.tok'))?.focus({ preventScroll: true });
     }
   }
-  for (const token of tab.querySelectorAll<HTMLElement>('[data-note-index]')) {
+  paintNotes(tab);
+  renderSongMap();
+  paintSheet();
+  updateProgress();
+}
+
+export function notesSignature(indices: readonly number[]): string {
+  return indices.map(index => `${index}:${recorded[index]!.pitch}:${recorded[index]!.bend ?? 0}`).join('|');
+}
+
+/**
+ * Give every drawn note its playing, expected and played state. The whole-song sheet passes the current passage, whose
+ * notes it marks so the player sees where the lesson staff is.
+ */
+export function paintNotes(root: ParentNode, passage?: readonly number[]): void {
+  for (const token of root.querySelectorAll<HTMLElement>('[data-note-index]')) {
     const index = Number(token.dataset.noteIndex);
     const expected = state.practiceMode && !state.isPlaying && state.practiceCursor === index;
     token.classList.toggle('is-playing', state.activeNote === index);
     token.classList.toggle('is-expected', expected);
     token.classList.toggle('is-played', state.practiceMode && index < state.practiceCursor);
     token.classList.toggle('is-past', !state.practiceMode && state.activeNote !== null && index < state.activeNote);
+    if (passage) token.classList.toggle('is-in-passage', passage.includes(index));
     timeNoteThread(token, state.activeNote === index, (recorded[index]!.durationBeats || 1) * state.playbackBeatMs);
     if (state.activeNote === index || expected) token.setAttribute('aria-current', 'true');
     else token.removeAttribute('aria-current');
   }
-  updateProgress();
+}
+
+/** The minimap follows the lesson live: the current passage is framed, sung notes are filled and the sounding or expected note stands out. */
+function renderSongMap(): void {
+  songMap.hidden = state.current === null || recorded.length === 0;
+  if (songMap.hidden) return;
+  const signature = state.passages.map(notesSignature).join('/');
+  if (songMapTrack.dataset.notes !== signature) {
+    songMapTrack.innerHTML = songMapHtml(recorded, state.passages);
+    songMapTrack.dataset.notes = signature;
+  }
+  songMapTrack.querySelectorAll('.map-passage').forEach((segment, passage) => segment.classList.toggle('is-current', passage === state.passageIndex));
+  const position = state.practiceMode ? state.practiceCursor : state.playbackCursor;
+  const now = state.practiceMode && !state.isPlaying ? state.practiceCursor : state.activeNote;
+  for (const note of songMapTrack.querySelectorAll<HTMLElement>('[data-map-note]')) {
+    const index = Number(note.dataset.mapNote);
+    note.classList.toggle('is-done', index < position);
+    note.classList.toggle('is-now', index === now);
+  }
 }
 
 function arrangementLabel(projection: Projection): string {

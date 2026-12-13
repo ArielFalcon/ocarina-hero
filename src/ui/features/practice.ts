@@ -135,3 +135,14 @@ export function selectPassage(index: number): void {
   refreshPracticeStatus();
   if (resume) replay();
 }
+
+/** Put the lesson on one note, as a tap on it in the staff or the whole-song sheet does: playback stops and practice resumes there. */
+export function jumpToNote(index: number): void {
+  stopPlayback();
+  songComplete.hidden = true;
+  state.practiceCursor = index;
+  state.playbackCursor = index;
+  resetCombo();
+  renderTab(index);
+  refreshPracticeStatus();
+}

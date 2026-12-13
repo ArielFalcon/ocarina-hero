@@ -36,6 +36,44 @@ export function createPassages(
   return passages;
 }
 
+/**
+ * Width of one note slot on a whole-song sheet row, tighter than the lesson's 72px so more notes share a row, and of the
+ * clef margin that `staffTokenHtml` keeps; the sheet's CSS uses the same two values.
+ */
+export const SHEET_SLOT_PX = 54;
+export const SHEET_GUTTER_PX = 64;
+/** Widest row the sheet tries; beyond it notes are too small to read on any screen. */
+const SHEET_MAX_COLUMNS = 48;
+
+export interface SheetLayout {
+  /** Rows of note indices: whole phrases packed together while they fit `columns`. */
+  readonly passages: number[][];
+  readonly columns: number;
+  /** Size of the drawing relative to the lesson staff; at most 1. */
+  readonly scale: number;
+}
+
+/**
+ * Lay the whole song out to fit `box` without scrolling: try every row width and keep the one that draws the notes
+ * largest. Equal sizes prefer fewer rows, so a short song reads as one line.
+ */
+export function sheetLayout(
+  notes: readonly Note[],
+  tempoBpm: number,
+  phraseStarts: readonly number[] | undefined,
+  box: { width: number; height: number },
+  rowHeight: number,
+): SheetLayout {
+  let best: SheetLayout = { passages: [], columns: 0, scale: 0 };
+  for (let columns = 1; columns <= Math.min(notes.length, SHEET_MAX_COLUMNS); columns++) {
+    const passages = createPassages(notes, tempoBpm, phraseStarts, columns, true);
+    const scale = Math.min(1, box.width / (SHEET_GUTTER_PX + columns * SHEET_SLOT_PX), box.height / (passages.length * rowHeight));
+    const larger = scale > best.scale + 1e-6;
+    if (larger || (Math.abs(scale - best.scale) <= 1e-6 && passages.length < best.passages.length)) best = { passages, columns, scale };
+  }
+  return best;
+}
+
 /** Advance at most one note when the complete controller gesture matches. */
 export function advancePractice(notes: readonly Note[], cursor: number, button: ControllerButton, bend: number): number {
   const expected = notes[cursor];

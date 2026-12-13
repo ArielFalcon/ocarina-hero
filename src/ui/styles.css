@@ -340,11 +340,29 @@ details[open] summary { color: var(--text); }
 .passage-field select { min-height: 44px; font-size: 15px; padding: 8px 38px 8px 12px; }
 .passage-field .select-chevron { right: 15px; }
 .tab { --staff-shift: 0px; height: 216px; position: relative; margin: 18px 0; border-block: 1px dashed #a2824980; background: #16251b88; box-shadow: inset 0 5px 18px #101b1644; }
-.tab::before { content: ''; position: absolute; top: calc(30px - var(--staff-shift)); left: 30px; right: 18px; height: 90px; background: repeating-linear-gradient(0deg, #c1a36a99 0 1px, #4f492c66 1px 2px, transparent 2px 18px); mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 12px), transparent); }
+.tab::before, .staff-row::before { content: ''; position: absolute; top: calc(30px - var(--staff-shift)); left: 30px; right: 18px; height: 90px; background: repeating-linear-gradient(0deg, #c1a36a99 0 1px, #4f492c66 1px 2px, transparent 2px 18px); mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 12px), transparent); }
 .staff-clef { position: absolute; left: 1px; top: calc(56px - var(--staff-shift)); pointer-events: none; }
 .staff-clef img { display: block; width: 32px; height: 32px; filter: drop-shadow(0 1px 1.5px #110f09b3); }
 .note-order { position: absolute; top: 45px; font: 12px var(--story-font); color: var(--muted); }
 .tab:not(.has-modifiers) { height: 164px; }
+/* The whole song in miniature under the staff: one stitch per note on its line, the current passage framed. */
+.song-map { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: -10px 0 14px; padding: 5px 6px 5px 10px; border: 0; border-block: 1px dashed #a2824959; background: #16251b88; color: inherit; cursor: pointer; }
+.song-map[hidden] { display: none; }
+.song-map:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.song-map .thread-icon { flex-shrink: 0; width: 30px; height: 30px; border-radius: 4px; }
+.song-map:hover .thread-icon { filter: brightness(1.12); }
+.song-map-track { flex: 1; min-width: 0; display: flex; gap: 4px; height: 30px; }
+.map-passage { flex-basis: 0; min-width: 0; display: flex; gap: 1px; padding: 3px 2px; border-radius: 3px; }
+.map-passage.is-current { background: var(--selected-cloth); box-shadow: 0 0 0 1.5px var(--accent); }
+.map-note { position: relative; flex: 1 1 0; min-width: 1px; }
+.map-note::before { content: ''; position: absolute; left: 0; right: 0; max-width: 8px; margin-inline: auto; top: calc(var(--line) * var(--map-step, 5px)); height: 4px; border-radius: 2px; background: var(--muted); opacity: .45; }
+.map-note.is-done::before { background: var(--accent); opacity: 1; }
+.map-note.is-now::before { background: var(--text); opacity: 1; scale: 1.5; }
+@media (forced-colors: active) {
+  .map-note::before { background: CanvasText; }
+  .map-note.is-done::before, .map-note.is-now::before { background: Highlight; }
+  .map-passage.is-current { outline: 2px solid Highlight; }
+}
 .tab .empty { position: absolute; left: 30px; right: 18px; bottom: 12px; margin: 0; padding: 0; text-align: center; font-size: 15px; color: var(--muted); }
 .tok { position: absolute; left: var(--staff-x); top: calc(var(--staff-y) - var(--staff-shift)); transform: translateX(-50%); min-width: 44px; height: 48px; padding: 2px; display: flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 50%; background: transparent; }
 .tok { transition: background-color .16s ease-out, opacity .2s ease-out; }
@@ -603,7 +621,7 @@ progress::-moz-progress-bar { background: transparent; }
   .app.is-lesson .head { display: none; }
   .lesson-view { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; padding: 2px 16px 12px; }
   .lesson-top, .lesson-heading, .lesson-view .lesson-layout, .score-panel { display: contents; }
-  .lesson-view .tab, #song-progress, .practice-line, .song-complete, .playback-controls, .lesson-options, .controller-panel { flex: 1 1 100%; min-width: 0; }
+  .lesson-view .tab, .song-map, #song-progress, .practice-line, .song-complete, .playback-controls, .lesson-options, .controller-panel { flex: 1 1 100%; min-width: 0; }
   .combo-badge { padding: 2px 9px 3px; }
   .combo-count { font-size: 19px; }
   .combo-label { font-size: 13px; }
@@ -626,6 +644,7 @@ progress::-moz-progress-bar { background: transparent; }
   .passage-field select { width: auto; min-height: 44px; padding-right: 34px; }
   .tab { --staff-shift: 18px; height: 190px; margin: 6px 0 4px; }
   .tab:not(.has-modifiers) { height: 146px; }
+  .song-map { margin: 0 0 4px; }
   .progress-heading, #progress-label { display: none; }
   .progress-track { margin-top: 4px; }
   .practice-status { min-height: 22px; margin: 4px 0; font-size: 16px; line-height: 1.35; }
@@ -896,7 +915,13 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
   .diamond { grid-template-rows: repeat(2, 46px); }
   .bend-key { min-height: 56px; }
   .practice-status { margin-block: 2px; }
-  .controller-panel { padding-top: 6px; }
+  .controller-panel { margin-top: 2px; padding-top: 6px; }
+  /* The minimap stands in for the progress bar, which stays for assistive technology. */
+  .song-map:not([hidden]) ~ #song-progress { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tab { margin-block: 2px 0; }
+  .song-map { --map-step: 4px; min-height: 32px; margin-bottom: 0; padding-block: 3px; }
+  .song-map-track { height: 26px; }
+  .song-map .thread-icon { width: 26px; height: 26px; }
 }
 /* Link on his thread: the root is a zero-size pivot at the top edge of the app; only the figure takes pointer input. */
 .hanging-link { --link-h: 96px; --link-cord: 72px; --link-stub: 68px; position: absolute; top: 0; right: calc(clamp(36px, 10vw, 120px) + var(--link-h) * .3); z-index: 8; width: 0; height: 0; pointer-events: none; }
@@ -946,7 +971,7 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
 #main-content::after { content: ''; display: block; height: var(--mini-player-space, 0px); }
 /* Tip card: centred over the dimmed app; it never pauses playback. */
 .support-card { position: fixed; top: 50%; left: 50%; translate: -50% -50%; z-index: 11; width: min(380px, calc(100% - 32px)); padding: 14px 16px 10px; border-radius: 6px; background: var(--bg) var(--cloth) repeat top left / var(--cloth-size); box-shadow: var(--slot-raised), 0 6px 16px #050a0699; }
-.mini-player::before, .support-card::before { content: ''; position: absolute; inset: 0; padding: 2.5px; border-radius: inherit; background: var(--cord); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; pointer-events: none; filter: url('#cord-edge'); }
+.mini-player::before, .support-card::before, .sheet-dialog::before { content: ''; position: absolute; inset: 0; padding: 2.5px; border-radius: inherit; background: var(--cord); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; pointer-events: none; filter: url('#cord-edge'); }
 .support-card[hidden], .support-backdrop[hidden] { display: none; }
 /* Behind the open tip card the app dims and blurs slightly; a tap on it closes the card. */
 .support-backdrop { position: fixed; inset: 0; z-index: 10; background: #0000003d; -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); animation: backdrop-in .2s ease-out; }
@@ -986,7 +1011,7 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
   .mini-staff .tab { zoom: .7; }
   .mini-staff .tab:not(.has-modifiers) { height: 150px; }
 }
-@media (forced-colors: active) { .mini-player, .support-card { border: 2px solid CanvasText; } .mini-player::before, .support-card::before { display: none; } }
+@media (forced-colors: active) { .mini-player, .support-card, .sheet-dialog { border: 2px solid CanvasText; } .mini-player::before, .support-card::before, .sheet-dialog::before { display: none; } }
 @media (forced-colors: active) { .quick-play[data-state='playing'], .quick-play[data-state='paused'], .repeat-toggle:has(input:checked) { outline: 2px solid Highlight; } }
 .thread-icon { forced-color-adjust: none; }
 .mini-player.is-leaving { pointer-events: none; }
@@ -1186,3 +1211,26 @@ html[data-mobile-banner='outside'] .ad-slot--lesson { display: none !important; 
   html:not([data-ads='off']) .app:is(.is-song-lesson, :has(#catalog-view:not([hidden])), :has(#popular-view:not([hidden]))):has(> .ad-slot--rail:not([data-ad-state='unfilled'], [data-ad-state='failed'], [data-ad-state='timed-out'])) > :is(#main-content, .menu-footer) { margin-left: var(--ad-rail-column); }
 }
 @media (forced-colors: active) { .ad-slot { border-color: CanvasText; } }
+
+/* The whole-song sheet: every note at once, its staff rows scaled (zoom) so the dialog never scrolls. */
+.sheet-dialog { width: min(1280px, calc(100vw - 48px)); height: min(900px, calc(100dvh - 48px)); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; border-radius: 6px; overflow: hidden; color: var(--text); background: var(--bg) var(--cloth) repeat top left / var(--cloth-size); box-shadow: var(--slot-raised), 0 6px 16px #050a0699; }
+.sheet-dialog[open] { display: flex; flex-direction: column; }
+.sheet-dialog::backdrop { background: #0000003d; -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); }
+.sheet-head { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 14px 64px 6px 20px; }
+.sheet-title { margin: 0; font-size: 24px; line-height: 1.2; }
+.sheet-meta { margin: 0; color: var(--muted); font-size: 15px; }
+.sheet-close { position: absolute; top: 8px; right: 10px; }
+.sheet-body { flex: 1; min-height: 0; display: grid; place-items: center; padding: 6px 16px 18px; overflow: hidden; }
+.sheet { --staff-shift: 18px; --row-h: 190px; zoom: var(--sheet-scale, 1); border-block: 1px dashed #a2824980; background: #16251b88; }
+.sheet:not(.has-modifiers) { --row-h: 146px; }
+/* Slot and clef widths match SHEET_SLOT_PX and SHEET_GUTTER_PX in src/ui/lesson.ts. */
+.staff-row { position: relative; width: calc(64px + var(--columns) * 54px); height: var(--row-h); --staff-step: 54px; }
+.staff-row + .staff-row { border-top: 1px dashed #a2824933; }
+.sheet .tok.is-in-passage:not(.is-playing, .is-expected) { background-color: #e5c99324; }
+@media (max-width: 799px) {
+  .sheet-dialog { width: 100vw; height: 100dvh; border-radius: 0; }
+  .sheet-head { padding: 10px 60px 4px 16px; }
+  .sheet-title { font-size: 20px; }
+  .sheet-meta { font-size: 14px; }
+  .sheet-body { padding: 4px 8px 12px; }
+}

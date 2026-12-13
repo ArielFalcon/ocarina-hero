@@ -143,7 +143,7 @@ export const GUIDE_PAGE: InfoPage = {
   description: 'A guide to the button tabs of Ocarina Hero: the five notes of Link’s ocarina on each version of Ocarina of Time, how bends reach the notes in between, how to read a tab and how to practice a song until you can play it in the game.',
   sections: [
     { heading: 'The five notes', paragraphs: [
-      'The ocarina in The Legend of Zelda: Ocarina of Time has five note buttons, which play D, F, A, B and the D above it. Each version of the game puts them on different buttons: L, R, A, Y and X on the 2026 Switch 2 remake and on the 2011 Nintendo 3DS version, and A, C-Down, C-Right, C-Left and C-Up on the 1998 Nintendo 64 original, in that order from the lowest note to the highest.',
+      'The ocarina in The Legend of Zelda: Ocarina of Time has five note buttons, which play D, F, A, B and the D above it. Each version of the game puts them on different buttons: L, R, A, Y and X on the 2026 Switch 2 remake, L, R, Y, X and A on the 2011 Nintendo 3DS version, and A, C-Down, C-Right, C-Left and C-Up on the 1998 Nintendo 64 original, in that order from the lowest note to the highest.',
       'The Look setting shows the lessons with the buttons of the version you play, so the buttons you learn here are the ones you press in the game. On a computer keyboard the five notes start on Q, E, D, A and W, and any of them can be moved to another key in Settings.',
     ] },
     { heading: 'Bends: the notes in between', paragraphs: [

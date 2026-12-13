@@ -20,8 +20,8 @@ export const N64_CONTROLS: ControlScheme = {
   bendLabels: { [-2]: 'Stick down', [-1]: 'Z', 1: 'R', 2: 'Stick up' },
 };
 
-/** The 3DS release: the Switch 2 buttons, with the Circle Pad bending a tone. */
+/** The 3DS release: L and R play the low notes like the remake, but the face buttons sit one note apart (A4 = Y, B4 = X, D5 = A); the Circle Pad bends a tone. */
 export const THREEDS_CONTROLS: ControlScheme = {
-  buttonLabels: SWITCH_CONTROLS.buttonLabels,
+  buttonLabels: { L: 'L', R: 'R', A: 'Y', Y: 'X', X: 'A' },
   bendLabels: { [-2]: 'Circle Pad down', [-1]: 'D-pad down', 1: 'D-pad up', 2: 'Circle Pad up' },
 };

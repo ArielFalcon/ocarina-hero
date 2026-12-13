@@ -22,7 +22,7 @@ export interface Platform {
   readonly gamepad: { readonly layout: PadLayout; readonly help: string };
   /** On-screen pad: the shoulder row, then the diamond read left to right, top to bottom. */
   readonly pad: { readonly shoulders: readonly ControllerButton[]; readonly diamond: readonly PadSlot[] };
-  /** Controller glyph file per remake glyph name; a missing name keeps the remake's file. */
+  /** Controller glyph file per remake glyph name; a missing name keeps the remake's file. Must agree with `controls.buttonLabels`. */
   readonly glyphs: Readonly<Record<string, string>>;
   /** Whether shoulder buttons draw as shoulders or as round face buttons. */
   readonly shoulderKind: 'shoulder' | 'button';
@@ -69,9 +69,15 @@ const THREEDS: Platform = {
   id: '3ds',
   controls: THREEDS_CONTROLS,
   tuning: THREEDS_TUNING,
-  gamepad: TAPESTRY.gamepad,
-  pad: TAPESTRY.pad,
-  glyphs: {},
+  gamepad: {
+    /** By position, as on the 3DS: the right face button A plays D5, the left one Y plays A4 and the top one X plays B4. */
+    layout: { noteButtons: [[4, 'L'], [5, 'R'], [1, 'X'], [2, 'A'], [3, 'Y']], bendButtons: TAPESTRY.gamepad.layout.bendButtons, bendAxes: TAPESTRY.gamepad.layout.bendAxes },
+    help: TAPESTRY.gamepad.help,
+  },
+  /** The stored notes placed where the 3DS puts their face buttons: X on top, Y left, A right. */
+  pad: { shoulders: ['L', 'R'], diamond: ['cell', 'Y', 'cell', 'A', { ghost: 'B' }, 'X'] },
+  /** Stored remake buttons drawn as the 3DS face buttons that play the same notes. */
+  glyphs: { a: 'y', y: 'x', x: 'a' },
   shoulderKind: 'shoulder',
   assets: { controller: 'icons/controller-3ds/', patchIcons: 'art/icons-3ds/', patchIconExtension: 'svg', clef: 'art/3ds/clef.svg', hangingFigure: 'art/3ds/link-hanging.svg' },
   art: { brand: 'art/3ds/ocarina.svg', ornament: 'art/3ds/sword-triforce.svg', rupeeGreen: 'art/3ds/rupee-green.svg', rupeeBlue: 'art/3ds/rupee-blue.svg', rupeeRed: 'art/3ds/rupee-red.svg', thanksHeart: 'art/3ds/heart-thanks.svg' },

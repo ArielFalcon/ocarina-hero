@@ -49,3 +49,22 @@ test('every console offers each note exactly once on its on-screen pad', () => {
     assert.deepEqual(shown.sort(), buttons, platform.id);
   }
 });
+
+/** A Nintendo face diamond: each letter's slot in the on-screen diamond and its standard-gamepad index. */
+const NINTENDO_FACE = { X: { slot: 1, pad: 3 }, Y: { slot: 3, pad: 2 }, A: { slot: 5, pad: 1 } } as const;
+
+test('the 3DS shows each note on the button the 3DS game plays it with, everywhere the note appears', () => {
+  // Verified on hardware (github.com/fabricioply/ocarina-3ds): D4 = L, F4 = R, A4 = Y, B4 = X, D5 = A.
+  const threeDs = PLATFORMS.find(platform => platform.id === '3ds')!;
+  const expected = { D4: 'L', F4: 'R', A4: 'Y', B4: 'X', D5: 'A' } as const;
+  for (const pitch of PITCHES) {
+    const label = expected[pitch.id];
+    assert.equal(threeDs.controls.buttonLabels[pitch.button], label, pitch.id);
+    const stored = pitch.button.toLowerCase();
+    assert.equal(threeDs.glyphs[stored] ?? stored, label.toLowerCase(), `${pitch.id} glyph`);
+    if (label === 'L' || label === 'R') continue;
+    const face = NINTENDO_FACE[label];
+    assert.equal(threeDs.pad.diamond[face.slot], pitch.button, `${pitch.id} on-screen slot`);
+    assert.deepEqual(threeDs.gamepad.layout.noteButtons.find(([index]) => index === face.pad)?.[1], pitch.button, `${pitch.id} gamepad`);
+  }
+});

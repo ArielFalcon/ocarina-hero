@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Note } from '../src/core/ir';
 import { SWITCH2_TUNING, THREEDS_TUNING, frequencyOf } from '../src/core/pitches';
-import { advancePractice, advancePracticeByEar, comboTier, createPassages, FreePlayTake, noteThreadTiming, passageArrangement, playbackSelection, resetPassage, scoreCombo, SHEET_GUTTER_PX, SHEET_SLOT_PX, sheetLayout, staffCapacity, staffHasModifiers, staffTransition } from '../src/ui/lesson';
+import { advancePractice, advancePracticeByEar, comboTier, createPassages, FreePlayTake, noteThreadTiming, passageArrangement, playbackSelection, resetPassage, nearestNote, scoreCombo, SHEET_GUTTER_PX, SHEET_SLOT_PX, sheetLayout, staffCapacity, staffHasModifiers, staffTransition } from '../src/ui/lesson';
 
 test('desktop staff capacity grows only when a complete slot fits; phones keep five notes', () => {
   assert.equal(staffCapacity(927, true), 11);
@@ -213,4 +213,13 @@ test('the whole-song sheet picks the row width that draws every note largest in 
   assert.deepEqual(sheetLayout(sequence.slice(0, 8), 120, undefined, { width: 2000, height: 2000 }, 100), {
     passages: [[0, 1, 2, 3, 4, 5, 6, 7]], columns: 8, scale: 1,
   }, 'a short song takes one full-size row instead of several');
+});
+
+test('dragging over the song map picks the note whose stitch is nearest the finger, clamped to the first and last', () => {
+  const centers = [10, 20, 30, 50];
+  assert.equal(nearestNote(24, centers), 1);
+  assert.equal(nearestNote(26, centers), 2);
+  assert.equal(nearestNote(41, centers), 3);
+  assert.equal(nearestNote(-80, centers), 0);
+  assert.equal(nearestNote(900, centers), 3);
 });

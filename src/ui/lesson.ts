@@ -74,6 +74,13 @@ export function sheetLayout(
   return best;
 }
 
+/** The note whose song-map stitch, centred at `centers[note]`, is nearest the pointer; beyond either end it is that end's note. */
+export function nearestNote(x: number, centers: readonly number[]): number {
+  let nearest = 0;
+  centers.forEach((center, note) => { if (Math.abs(center - x) < Math.abs(centers[nearest]! - x)) nearest = note; });
+  return nearest;
+}
+
 /** Advance at most one note when the complete controller gesture matches. */
 export function advancePractice(notes: readonly Note[], cursor: number, button: ControllerButton, bend: number): number {
   const expected = notes[cursor];

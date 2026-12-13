@@ -40,7 +40,7 @@ export function paintSheet(): void {
   if (dialog.open) paintNotes(sheet, state.passages[state.passageIndex]);
 }
 
-function openSheet(): void {
+export function openSheet(): void {
   if (!state.current || !recorded.length) return;
   must('#sheet-title').textContent = state.selectedEntry?.title ?? state.current.title;
   must('#sheet-meta').textContent = `${recorded.length} notes · tap one to start there`;
@@ -50,7 +50,6 @@ function openSheet(): void {
 }
 
 export function bindSheet(): void {
-  must('#song-map').addEventListener('click', openSheet);
   must('#sheet-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   sheet.addEventListener('click', event => {

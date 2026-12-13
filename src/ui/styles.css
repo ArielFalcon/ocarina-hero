@@ -346,7 +346,7 @@ details[open] summary { color: var(--text); }
 .note-order { position: absolute; top: 45px; font: 12px var(--story-font); color: var(--muted); }
 .tab:not(.has-modifiers) { height: 164px; }
 /* The whole song in miniature under the staff: one stitch per note on its line, the current passage framed. */
-.song-map { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: -10px 0 14px; padding: 5px 6px 5px 10px; border: 0; border-block: 1px dashed #a2824959; background: #16251b88; color: inherit; cursor: pointer; }
+.song-map { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: -10px 0 14px; padding: 5px 6px 5px 10px; border: 0; border-block: 1px dashed #a2824959; background: #16251b88; color: inherit; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .song-map[hidden] { display: none; }
 .song-map:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .song-map .thread-icon { flex-shrink: 0; width: 30px; height: 30px; border-radius: 4px; }

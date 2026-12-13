@@ -1,5 +1,5 @@
 import type { Arrangement, Note } from '../core/ir';
-import { pitchById, type ControllerButton, type PitchId } from '../core/pitches';
+import { frequencyOf, pitchById, type ControllerButton, type PitchId, type TuningProfile } from '../core/pitches';
 import { toTabPhrases, toTabRestGroups } from '../core/tab';
 
 /** Desktop slots leave room for the 48px token and its animated stitch ring. */
@@ -80,6 +80,20 @@ export function advancePractice(notes: readonly Note[], cursor: number, button: 
   return expected && pitchById(expected.pitch).button === button && (expected.bend ?? 0) === bend
     ? cursor + 1
     : cursor;
+}
+
+/** How far, in cents, a heard note may sit from the expected pitch and still be that note: half way to the next semitone. */
+const EAR_MATCH_CENTS = 50;
+
+/**
+ * Advance at most one note when the microphone hears the expected note. The ear judges the pitch, not the gesture:
+ * a note sounded by another button and bend at the same pitch counts, and the pitch is the one the chosen console plays.
+ */
+export function advancePracticeByEar(notes: readonly Note[], cursor: number, hz: number, tuning: TuningProfile): number {
+  const expected = notes[cursor];
+  if (!expected) return cursor;
+  const cents = 1200 * Math.log2(hz / frequencyOf(expected.pitch, expected.bend ?? 0, tuning));
+  return Math.abs(cents) <= EAR_MATCH_CENTS ? cursor + 1 : cursor;
 }
 
 /** The staff keeps room for bend marks and the pad shows its bend keys when the notes bend, and always in free play (`null`), where a bend can come at any time. */

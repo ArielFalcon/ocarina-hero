@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Note } from '../src/core/ir';
-import { advancePractice, comboTier, createPassages, FreePlayTake, noteThreadTiming, passageArrangement, playbackSelection, resetPassage, scoreCombo, SHEET_GUTTER_PX, SHEET_SLOT_PX, sheetLayout, staffCapacity, staffHasModifiers, staffTransition } from '../src/ui/lesson';
+import { SWITCH2_TUNING, THREEDS_TUNING, frequencyOf } from '../src/core/pitches';
+import { advancePractice, advancePracticeByEar, comboTier, createPassages, FreePlayTake, noteThreadTiming, passageArrangement, playbackSelection, resetPassage, scoreCombo, SHEET_GUTTER_PX, SHEET_SLOT_PX, sheetLayout, staffCapacity, staffHasModifiers, staffTransition } from '../src/ui/lesson';
 
 test('desktop staff capacity grows only when a complete slot fits; phones keep five notes', () => {
   assert.equal(staffCapacity(927, true), 11);
@@ -56,6 +57,23 @@ test('practice advances only for the expected button and modifier and stops at t
   assert.equal(advancePractice(sequence, 1, 'R', 0), 1);
   assert.equal(advancePractice(sequence, 1, 'R', -1), 2);
   assert.equal(advancePractice(sequence, 2, 'R', -1), 2);
+});
+
+test('practice by ear advances when the expected note sounds, within a quarter tone, on the chosen console, whatever gesture made it', () => {
+  const sequence: Note[] = [{ ...notes[0]!, pitch: 'A4', bend: 2 }];
+  const expected = frequencyOf('A4', 2, SWITCH2_TUNING);
+  const cents = (value: number) => expected * 2 ** (value / 1200);
+  assert.equal(advancePracticeByEar(sequence, 0, cents(45), SWITCH2_TUNING), 1);
+  assert.equal(advancePracticeByEar(sequence, 0, cents(-45), SWITCH2_TUNING), 1);
+  assert.equal(advancePracticeByEar(sequence, 0, cents(55), SWITCH2_TUNING), 0);
+  assert.equal(advancePracticeByEar(sequence, 0, cents(-100), SWITCH2_TUNING), 0, 'a semitone off is another note');
+  // Y without a bend sounds the same pitch as A with the stick up: the ear cannot and need not tell them apart.
+  assert.equal(advancePracticeByEar(sequence, 0, frequencyOf('B4', 0, SWITCH2_TUNING), SWITCH2_TUNING), 1);
+  // The 3DS plays A about 24 cents lower than the Switch 2, so the same sound is judged against the console in use.
+  const threeDs = frequencyOf('A4', 0, THREEDS_TUNING) * 2 ** (-30 / 1200);
+  assert.equal(advancePracticeByEar([{ ...notes[0]!, pitch: 'A4' }], 0, threeDs, THREEDS_TUNING), 1);
+  assert.equal(advancePracticeByEar([{ ...notes[0]!, pitch: 'A4' }], 0, threeDs, SWITCH2_TUNING), 0);
+  assert.equal(advancePracticeByEar(sequence, 1, expected, SWITCH2_TUNING), 1, 'nothing is left to hear after the last note');
 });
 
 test('passage playback rebases onsets without compressing rests or changing note data', () => {

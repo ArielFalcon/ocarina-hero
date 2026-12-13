@@ -70,10 +70,13 @@ export const PRIVACY_PAGE: InfoPage = {
   description: 'What data Ocarina Hero keeps, what it sends, which services it uses (Cloudflare, Stripe, Google AdSense) and the choices you have.',
   sections: [
     { heading: 'Summary', paragraphs: [
-      `Ocarina Hero has no accounts and asks for no personal data. Your progress stays in your browser. The site counts plays and time on screen anonymously to improve the songbook. This policy was last updated on 2 December 2026. The site is run by ${SITE_OWNER}, who you can reach at ${contact}.`,
+      `Ocarina Hero has no accounts and asks for no personal data. Your progress stays in your browser. The site counts plays and time on screen anonymously to improve the songbook. This policy was last updated on 13 December 2026. The site is run by ${SITE_OWNER}, who you can reach at ${contact}.`,
     ] },
     { heading: 'Data kept in your browser', paragraphs: [
       'Your progress per song, saved songs, settings, theme, songs played that are waiting to be counted and, if you tipped, the date of your tip are kept in your browser\'s local storage. While you browse, the current visit (the songs opened in it and a random number used to vary suggestions) is kept in session storage and is deleted when you close the tab. This data never leaves your device except as described below. You can delete it at any time with "Clear local data" in Settings.',
+    ] },
+    { heading: 'Microphone', paragraphs: [
+      'Practice can listen to your own game through your microphone when you switch on Listen to my game. The browser asks your permission first. The sound is analysed in your browser to recognise the note you play; it is never recorded, stored or sent anywhere, and the microphone is released as soon as you switch it off, leave Practice or leave the page.',
     ] },
     { heading: 'Anonymous usage counts', paragraphs: [
       'To rank the most played songs, decide which songs to add and improve the song suggestions, the site sends: a count of plays per song; the text of searches that found no song (emails and long numbers are discarded); for each screen you view, a random identifier made for that screen alone, the kind of screen and its song, the screen width as one of three ranges (under 800, 800 to 1099, or 1100 and above CSS pixels), how it was reached (from another site or from a page of this one), how many seconds it stayed visible, how far it was scrolled, the suggestion test group of the visit, the mobile banner test group and whether playback or practice began on that screen, and the day; and daily totals per song and test group of the suggestions shown and followed, how far a followed song was played, the moves from one song to another, and per visit the songs viewed, played, practiced and completed. None of this includes your name, your IP address or any identifier of you or your device. Screen records are deleted after 35 days and the daily totals after 120 days; play counts and searches are kept as totals.',
@@ -152,7 +155,7 @@ export const GUIDE_PAGE: InfoPage = {
       'The lesson splits each song into passages of a few notes, breaking where the melody rests, and the guide on each song page names the passage that asks for the most actions per second. The same guide says which buttons and bends the song uses most, its range and its tempo, all measured from its notes.',
     ] },
     { heading: 'Practicing a song', paragraphs: [
-      'Listen plays the melody from the current note, so you can hear it before you try it. Practice then waits for you: it moves to the next note only when you play the right button with the right bend, so you can go as slowly as you need. Repeat passage loops one passage, and the speed can drop to 75% or 50% until the hard spots are clean.',
+      'Listen plays the melody from the current note, so you can hear it before you try it. Practice then waits for you: it moves to the next note only when you play the right button with the right bend, so you can go as slowly as you need. Repeat passage loops one passage, and the speed can drop to 75% or 50% until the hard spots are clean. With Listen to my game switched on, Practice hears the notes you play on your console through the microphone instead, and follows you as you go.',
       'A good order is to listen to the whole song once, practice it passage by passage at 75% speed, loop the passage the guide calls the hardest, and only then play it straight through at full speed. Free play opens the same ocarina with no song, for working out a melody by ear.',
     ] },
     { heading: 'Choosing a first song', paragraphs: [

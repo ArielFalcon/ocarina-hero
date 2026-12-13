@@ -1,10 +1,10 @@
 import { pitchById, type ControllerButton } from '../../core/pitches';
-import { advancePractice, comboTier, scoreCombo, type ComboMilestone } from '../lesson';
+import { advancePractice, advancePracticeByEar, comboTier, scoreCombo, type ComboMilestone } from '../lesson';
 import { centreIn, haptic, retrigger, ribbon, sparkBurst, stitchRipple } from '../practice-fx';
-import { instruction } from '../platform';
+import { instruction, platform } from '../platform';
 import { markPractice, PROGRESS_STORAGE, type Progress } from '../progress';
 import { writeStored } from '../storage';
-import { bends, comboBadge, pad, practiceLine, practiceStatus, progressTrack, recorded, repeatPassage, songComplete, state, statusSlot, tab } from './state';
+import { bends, comboBadge, engine, pad, practiceLine, practiceStatus, progressTrack, recorded, repeatPassage, songComplete, state, statusSlot, tab } from './state';
 import { clearActive, controls } from './pad';
 import { refreshPracticeStatus, renderLessonMeta, renderTab } from './staff';
 import { playback, replay, stopPlayback } from './playback';
@@ -87,14 +87,29 @@ function recordPractice(finished: boolean): void {
   renderLessonMeta();
 }
 
+/** A note played on the pad, keyboard or a gamepad: judged on the button and bend pressed. */
 export function practiceNote(button: ControllerButton): void {
-  const expected = recorded[state.practiceCursor];
-  if (!expected) return;
-  const next = advancePractice(recorded, state.practiceCursor, button, state.bend);
+  if (!recorded[state.practiceCursor]) return;
+  judgePractice(advancePractice(recorded, state.practiceCursor, button, state.bend), button);
+}
+
+/**
+ * A note the microphone heard from the player's own game: judged on its pitch for the console chosen in Settings.
+ * Ignored outside practice, and while the app is sounding itself, so it never takes its own playback for the player.
+ */
+export function practiceHeard(hz: number): void {
+  if (!state.practiceMode || state.isPlaying || engine.isSounding() || !recorded[state.practiceCursor]) return;
+  judgePractice(advancePracticeByEar(recorded, state.practiceCursor, hz, platform().tuning), null);
+}
+
+/** Apply one practice attempt: `pressed` is the key the player pressed, or null when the note was heard. */
+function judgePractice(next: number, pressed: ControllerButton | null): void {
+  const expected = recorded[state.practiceCursor]!;
+  const button = pressed ?? pitchById(expected.pitch).button;
   const result = scoreCombo(state.combo, next !== state.practiceCursor);
   state.combo = result.combo;
   if (next === state.practiceCursor) {
-    retrigger(pad.querySelector(`[data-button="${button}"]`), 'is-miss');
+    if (pressed) retrigger(pad.querySelector(`[data-button="${pressed}"]`), 'is-miss');
     if (result.broken) haptic(24);
     renderCombo(result.broken);
     sceneOnPracticeNote({ hit: false, milestone: false, cleared: false, finished: false });

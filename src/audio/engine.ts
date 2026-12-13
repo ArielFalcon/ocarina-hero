@@ -40,6 +40,9 @@ const SLOW_RATE = 8000;
 /** Rate the breath buffers are prepared at before a context exists; most devices run at it. */
 const USUAL_RATE = 48000;
 
+/** How long the room keeps echoing the app's sound after it stops, for a microphone in the same room. */
+const ROOM_ECHO_SECONDS = 0.3;
+
 /** Sample data of the breath buffers, computed once without an AudioContext. */
 interface BreathData {
   readonly rate: number;
@@ -89,6 +92,8 @@ export class OcarinaEngine {
   private pending = false;
   private playback: ScheduledNote[] = [];
   private playbackEnd = 0;
+  /** AudioContext time at which the last released voice has faded out. */
+  private releasedUntil = 0;
 
   /** Creates the audio graph lazily; browsers only allow it after a gesture. */
   private ensure(): { ctx: AudioContext; master: AudioNode } {
@@ -227,6 +232,13 @@ export class OcarinaEngine {
     return { playing: true, noteIndex: note?.noteIndex ?? null };
   }
 
+  /** Whether the app itself can be heard: a held key, a playing arrangement, or the tail and room echo of either. */
+  isSounding(): boolean {
+    const now = this.ctx?.currentTime;
+    if (now === undefined) return false;
+    return this.live !== null || this.pending || now < Math.max(this.releasedUntil, this.playbackEnd) + ROOM_ECHO_SECONDS;
+  }
+
   stopAll(): void {
     this.generation += 1;
     this.pending = false;
@@ -259,6 +271,7 @@ export class OcarinaEngine {
     voice.gate.gain.setTargetAtTime(0, now, VOICE.release / 4.6);
     for (const partial of voice.partials) partial.detune.setTargetAtTime(VOICE.releaseFallCents, now, VOICE.release / 3);
     for (const partial of voice.partials) partial.stop(now + VOICE.release * 3);
+    this.releasedUntil = Math.max(this.releasedUntil, now + VOICE.release * 3);
   }
 
   /**

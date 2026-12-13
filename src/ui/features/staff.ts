@@ -18,6 +18,7 @@ import { APP_BASE, type Source, analysisDownload, bends, bendsInput, fileName, p
 import { must } from './dom';
 import { closeAudioEditor, isImporting } from './workshop';
 import { renderCombo } from './practice';
+import { syncListening } from './listen';
 import { syncScene } from './scenes';
 import { replay, stopPlayback } from './playback';
 import { paintSheet } from './sheet';
@@ -297,6 +298,7 @@ export function updateLessonHeading(): void {
   must('.app').classList.toggle('has-song', state.current !== null);
   must('#listen-mode').setAttribute('aria-pressed', String(!state.practiceMode));
   must('#practice-mode').setAttribute('aria-pressed', String(state.practiceMode));
+  syncListening();
   must<HTMLButtonElement>('#open-import').disabled = state.current === null || state.selectedEntry !== null || isImporting();
   renderSongArticle();
   renderUpNext();

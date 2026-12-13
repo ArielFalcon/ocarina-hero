@@ -17,6 +17,7 @@ import { clearActive, controls, watchGamepads } from './pad';
 import { cancelBinding } from './keyboard';
 import { renderTab, runDemo, updateLessonHeading } from './staff';
 import { saveProgress } from './practice';
+import { syncListening } from './listen';
 import { stopPlayback } from './playback';
 import { catalogue, miniPlayer, refreshPopular, songOpening, trackLoader } from './songbook';
 
@@ -85,6 +86,7 @@ export function showView(next: AppView, pushHistory = true): void {
   document.title = next === 'popular' ? POPULAR_TITLE : next !== 'lesson' || !state.current ? 'Ocarina Hero' : state.selectedEntry ? songDocumentTitle(state.selectedEntry.title, songTitleQualifier(state.selectedEntry)) : `${state.current.title} · Ocarina Hero`;
   if (place) catalogue.showPlace(place.anchor);
   else scroller.scrollTop = 0;
+  syncListening();
   viewShown = true;
 }
 

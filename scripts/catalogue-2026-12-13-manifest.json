@@ -1,0 +1,78 @@
+[
+  {
+    "id": "naruto-wind",
+    "title": "Wind",
+    "category": "anime",
+    "hook": "Wind: the piano introduction riff, one complete 4-bar (5/4) statement, G-Ab-G-F-G-Bb then D-C-D-F, repeated with the closing C-D resolution",
+    "source": {
+      "file": "out/catalogue-2026-12-13/anime/wind/sources/naruto-wind-bitmidi-79361.mid",
+      "page": "https://bitmidi.com/naruto-wind-mid",
+      "url": "https://bitmidi.com/uploads/79361.mid",
+      "sha256": "57ed1b720125fee5be7e5d1e6f7bb5b15cf753207d2b2c60aa13f040fd610827"
+    },
+    "trackIndex": 0,
+    "indices": [
+      71,
+      77,
+      78,
+      79,
+      80,
+      81,
+      87,
+      93,
+      94,
+      95,
+      101,
+      107,
+      108,
+      109,
+      110,
+      111,
+      117,
+      123,
+      124
+    ],
+    "phraseStarts": [
+      0
+    ],
+    "beatsPerBar": 5,
+    "evidence": {
+      "level": "single-voice-score-frames-event-level (pitch and rhythm); source ancestry uncertain",
+      "summary": "Piano arrangement 'Naruto Wind' (BitMidi upload 79361, 1 track, PPQ 1024, 121 BPM, 5/4, C minor). The right-hand riff is selected by explicit event indices (track 0 also holds the left-hand chords): notes 71..124 at source beats 50..70 (24.79 s), 19 notes, monophonic and non-overlapping. Corroboration: the separate flute staff of Musica Secundaria's MuseScore score 'Wind (Naruto Ending). Akeboshi. Partitura.' (YouTube Ngv1uVq4bvg, 5/4, three flats), frame at t=8 s, bars 1-4. All 19 pitches (G5 Ab5 G5 F5 G5 Bb5 | D5 C5 D5 F5 | G5 Ab5 G5 F5 G5 Bb5 | D5 C5 D5) and every written duration (dotted quarter, 16th pair, 8th pair, half | half, 8th pair, half | ... | half, quarter, half) agree with the MIDI; max duration difference 0 beats at the MIDI tempo. Discrepancies: the first 40 beats of the MIDI play the same riff without the Ab-G 16th ornament; the selection starts at the ornamented statement that the score shows. The score staff also continues into the vocal line (bars 6 onward), which is not part of this selection. Ancestry: both sources share 5/4, key and voicing and may derive from one sequence; this is symbolic corroboration only, not listening or original-recording validation. Two other notation videos (ExNn6wfP6VE, KFwc4FgT96E) show the same riff in other arrangements with different rhythmic grouping and were not used.",
+      "urls": [
+        "https://bitmidi.com/naruto-wind-mid",
+        "https://www.youtube.com/watch?v=Ngv1uVq4bvg"
+      ]
+    },
+    "reference": {
+      "scorePitches": [
+        79,
+        80,
+        79,
+        77,
+        79,
+        82,
+        74,
+        72,
+        74,
+        77,
+        79,
+        80,
+        79,
+        77,
+        79,
+        82,
+        74,
+        72,
+        74
+      ],
+      "pitchShift": 0
+    },
+    "corpus": {
+      "clip": null,
+      "alignmentValidated": false,
+      "originalRecordingAudited": false,
+      "notes": "No original clip retained; the Akeboshi recording has not been localized or aligned."
+    }
+  }
+]

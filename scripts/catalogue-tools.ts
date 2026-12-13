@@ -75,6 +75,7 @@ export const CATALOGUE_MANIFESTS = [
   'catalogue-2026-12-01-christmas-manifest.json',
   'catalogue-2026-12-01m-manifest.json',
   'catalogue-2026-12-06-manifest.json',
+  'catalogue-2026-12-13-manifest.json',
 ] as const;
 
 /** The manifests the catalogue launched with; they carry no day, so their songs are never shown as new. */

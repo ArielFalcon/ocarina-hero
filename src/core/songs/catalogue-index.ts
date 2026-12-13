@@ -4160,5 +4160,17 @@ export const CATALOGUE_INDEX: readonly (TrackSummary & { readonly beatsPerBar: n
       "level": "hard"
     },
     "added": "2026-12-06"
+  },
+  {
+    "id": "catalogue-naruto-wind",
+    "title": "Wind",
+    "subtitle": "Wind: the piano introduction riff, one complete 4-bar (5/4) statement, G-Ab-G-F-G-Bb then D-C-D-F, repeated with the closing C-D resolution",
+    "tempoBpm": 120.99969951741286,
+    "beatsPerBar": 5,
+    "difficulty": {
+      "score": 4.69,
+      "level": "medium"
+    },
+    "added": "2026-12-13"
   }
 ];

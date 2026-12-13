@@ -249,6 +249,7 @@ group('Naruto', ['Anime'], 'konohaLeaf', [
   ['catalogue-naruto-afternoon-of-konoha', 'Afternoon of Konoha', { aliases: ['Konoha no Gogo', '木ノ葉の午後', 'Toshio Masuda', 'MUSASHI PROJECT', 'Naruto filler theme', 'Naruto filler music'] }],
   ['catalogue-naruto-silhouette', 'Silhouette', { version: 'Shippuden opening 16', aliases: ['KANA-BOON'] }],
   ['catalogue-naruto-kanashimi-wo-yasashisa-ni', 'Kanashimi wo Yasashisa ni', { version: 'Opening 3', aliases: ['little by little', 'Turning Sadness Into Kindness', '悲しみをやさしさに'] }],
+  ['catalogue-naruto-wind', 'Wind', { version: 'Ending 1', aliases: ['Akeboshi', 'Naruto ending 1'] }],
 ]);
 group('Neon Genesis Evangelion', ['Anime'], 'unit', [['catalogue-evangelion', 'A Cruel Angel’s Thesis', { aliases: ['Evangelion'] }]]);
 group('Elfen Lied', ['Anime'], 'lily', [['catalogue-lilium', 'Lilium']]);

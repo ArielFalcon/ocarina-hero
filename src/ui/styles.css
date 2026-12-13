@@ -650,12 +650,13 @@ progress::-moz-progress-bar { background: transparent; }
   .practice-status { min-height: 22px; margin: 4px 0; font-size: 16px; line-height: 1.35; }
   .playback-controls .action { min-height: 44px; }
   .rate-field select { min-height: 44px; }
-  .controller-panel { order: 1; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 14px; margin: 6px -16px 0; padding: 8px 16px 4px; }
+  .controller-panel { order: 1; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: min(14px, 3.5vw); margin: 6px -16px 0; padding: 8px 16px 4px; }
   .controller-panel h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .controller-panel .hint { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13px; }
   .app.has-song .controller-panel .hint { display: none; }
   .key { min-height: 48px; }
-  .diamond { grid-template-columns: repeat(3, clamp(56px, 16.5vw, 72px)); grid-template-rows: repeat(2, 48px); gap: 6px; }
+  /* The face buttons, the bend keys and the gap between them fit 320px phones: three 52.8px keys, two 48px bend columns and an 11px gap in 288px. */
+  .diamond { grid-template-columns: repeat(3, clamp(50px, 16.5vw, 72px)); grid-template-rows: repeat(2, 48px); gap: 6px; }
   .shoulders { grid-template-columns: repeat(2, clamp(60px, 18vw, 76px)); gap: 12px; }
   .bends { display: grid; grid-template-columns: repeat(2, 48px); gap: 8px; margin: 0; }
   .bend-key { min-width: 48px; min-height: 62px; }
@@ -849,7 +850,7 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
   .song-seal { flex-basis: 35px; width: 35px; height: 43px; }
   .song-meta { font-size: 15px; }
   .lesson-view { padding-inline: 13px; }
-  .diamond { grid-template-columns: repeat(3, 65px); }
+  .controller-panel { margin-inline: -13px; padding-inline: 13px; }
   .bends { gap: 8px; }
   .bend-key { min-width: 48px; }
   .playback-controls { gap: 6px; }

@@ -1,7 +1,8 @@
 ---
-import { guideHubs } from '../../site/hubs';
+import { guideHubs, ZELDA_UNIVERSE } from '../../site/hubs';
 import { assetUrl } from '../../site/site';
-import { hubs } from '../../site/songs';
+import { hubs, songbook } from '../../site/songs';
+import type { SongCategory } from '../../ui/songbook';
 import { ADS, adSlotHtml } from '../../site/ads';
 interface Props {
   hidden?: boolean;
@@ -12,6 +13,9 @@ const { hidden = false, rows = '' } = Astro.props;
 /** The page's one H1 is the heading of the view it opens on; the other views keep theirs as H2 of the same look. */
 const Title = hidden ? 'h2' : 'h1';
 const hubLinks = guideHubs(hubs).map(hub => ({ path: hub.path, label: hub.name }));
+/** What the songbook holds as of this build, for the home's introduction. */
+const inCategory = (category: SongCategory) => songbook.filter(song => song.categories.some(own => own === category)).length;
+const zeldaSongs = songbook.filter(song => song.universe === ZELDA_UNIVERSE).length;
 ---
 <section id="catalog-view" class="view" aria-labelledby="catalog-title" hidden={hidden}>
   <div class="catalog-hero">
@@ -55,6 +59,15 @@ const hubLinks = guideHubs(hubs).map(hub => ({ path: hub.path, label: hub.name }
     </div>
     </div>
     </div>
+    {rows && (
+      <section class="song-article home-intro" aria-labelledby="home-intro-title">
+        <h2 id="home-intro-title" class="stitched-label">What Ocarina Hero is</h2>
+        <p>Ocarina Hero is a free songbook for the ocarina that Link plays in The Legend of Zelda: Ocarina of Time. Each of its {songbook.length} songs is written as a tab, the list of buttons to press in order, and opens in a lesson that plays the melody and then waits for each note while you practice it.</p>
+        <p>The ocarina has five note buttons, and every version of the game puts them somewhere else: A and the four C buttons on the 1998 Nintendo 64 original, L, R, Y, X and A on the 2011 Nintendo 3DS version, and L, R, A, Y and X on the 2026 Switch 2 remake. On a computer keyboard they start on Q, E, D, A and W. A plus sign joins a button to the bend held with it, the control that moves the note a semitone or a whole tone, and the tabs show the buttons of the version you pick in Settings.</p>
+        <p>Every melody starts from an existing transcription, a MIDI file or a score, and its notes and rhythm are compared with a second, independent source before it is published. It is then moved up or down as a whole to fit the ocarina, which reaches sixteen half steps with its bends, so every interval stays as in the original. A song whose melody does not fit that range is left out.</p>
+        <p>The songbook holds {inCategory('Games')} video game songs, {inCategory('Film')} from films and television, {inCategory('Anime')} from anime, {inCategory('Pop')} pop songs and {inCategory('Classics')} classics, with some songs in more than one group. Of all of them, {zeldaSongs} come from The Legend of Zelda itself, led by the songs of Ocarina of Time and Majora’s Mask.</p>
+      </section>
+    )}
     <div class="catalog-layout">
       <div>
         <div class="catalog-count"><p id="catalog-count" role="status" aria-live="polite"></p><button id="reset-search" type="button" class="text-button" hidden>Clear filters</button></div>

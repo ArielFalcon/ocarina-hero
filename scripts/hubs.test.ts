@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
 import { DESCRIPTION_LIMIT, TITLE_LIMIT } from '../src/ui/route';
-import { buildHubs, CATEGORY_HUBS, guideHubs, songHomeHub, COLLECTIONS, hubHead, hubPath, MIN_INDEXED_SONGS, NEW_HUB_MIN_SONGS, newHubByPlays, OCARINA_GAMES, OPENING_NOTES, universeSlug, ZELDA_UNIVERSE } from '../src/site/hubs';
+import { buildHubs, CATEGORY_HUBS, guideHubs, songHomeHub, COLLECTIONS, hubHead, hubPath, hubRedirects, MIN_HUB_SONGS, NEW_HUB_MIN_SONGS, newHubByPlays, OCARINA_GAMES, OPENING_NOTES, universeSlug, ZELDA_UNIVERSE } from '../src/site/hubs';
 import { llmsTxt, sitemapXml, songGroups, songHead, songPageOf } from '../src/site/song-pages';
 import { songArticleHtml } from '../src/site/song-article';
 import { createSongbookEntries } from '../src/ui/songbook';
@@ -32,7 +32,9 @@ test('the one Zelda hub lists every Zelda song, the ocarina games first, and the
   assert.equal(hubOf('zelda').path, 'zelda-ocarina-songs/');
   assert.equal(hubs.filter(hub => hub.kind === 'zelda').length, 1);
   assert.ok(!hubs.some(hub => hub.path === 'songs/the-legend-of-zelda/' || hub.path === 'zelda-songs/'));
-  assert.equal(hubs.filter(hub => hub.kind === 'universe').length, new Set(entries.map(entry => entry.universe)).size - 1);
+  const sizes = new Map<string, number>();
+  for (const entry of entries) sizes.set(entry.universe, (sizes.get(entry.universe) ?? 0) + 1);
+  assert.deepEqual(hubs.filter(hub => hub.kind === 'universe').map(hub => hub.path).sort(), [...sizes].filter(([universe, size]) => universe !== ZELDA_UNIVERSE && size >= MIN_HUB_SONGS).map(([universe]) => hubPath(universe)).sort());
 });
 
 test('the Zelda hub shows each song\'s own tab, cut after the opening notes only when it is longer', () => {
@@ -64,16 +66,31 @@ test('two universes that share a slug fail the build instead of overwriting each
   assert.throws(() => buildHubs([page('Pokémon'), page('Pokemon')]), /share the address/);
 });
 
-test('a hub of fewer than three songs is noindex and stays out of the sitemap; the others are indexable and listed', () => {
-  const small = hubs.filter(hub => hub.songIds.length < MIN_INDEXED_SONGS);
-  const large = hubs.filter(hub => hub.songIds.length >= MIN_INDEXED_SONGS);
-  assert.ok(small.length > 0 && large.length > 0);
-  const urls = locs(sitemapXml(SITE, pages.map(page => page.id), new Map(), hubs));
-  for (const hub of small) {
-    assert.equal(hubHead(hub, SITE).robots, 'noindex,follow', hub.path);
-    assert.ok(!urls.includes(SITE + hub.path), hub.path);
+test('a universe of fewer than three songs gets no hub and its address redirects to the hub its songs live in; one of three keeps its page', () => {
+  const page = (id: string, universe: string, categories: SongPage['categories']) => ({ ...pages[0]!, id, universe, categories, collections: [], added: undefined });
+  const few = [
+    page('a1', 'Alpha', ['Games']), page('a2', 'Alpha', ['Games']), page('a3', 'Alpha', ['Games']),
+    page('b1', 'Beta', ['Anime']), page('b2', 'Beta', ['Anime']), page('c1', 'Gamma', ['Film', 'Games']), page('d1', 'Delta', ['Pop']),
+  ];
+  const built = buildHubs(few);
+  assert.deepEqual(built.map(hub => hub.path), ['songs/video-games/', 'songs/alpha/'], 'Alpha has three songs; no other grouping does');
+  assert.deepEqual(hubRedirects(few), [
+    { from: 'songs/beta/', to: '' }, { from: 'songs/delta/', to: '' }, { from: 'songs/gamma/', to: 'songs/video-games/' },
+  ], 'a retired address leads to a hub that is built, or home when its songs have none');
+
+  const redirects = hubRedirects(pages);
+  const paths = new Set(hubs.map(hub => hub.path));
+  const urls = locs(sitemapXml(SITE, pages.map(entry => entry.id), new Map(), hubs));
+  assert.ok(redirects.length > 0);
+  for (const { from, to } of redirects) {
+    assert.ok(!paths.has(from) && !urls.includes(SITE + from), `${from} is not a page`);
+    assert.ok(paths.has(to), `${from} leads to the built hub ${to}`);
+    const songs = pages.filter(entry => hubPath(entry.universe) === from);
+    assert.ok(songs.length > 0 && songs.length < MIN_HUB_SONGS && songs.every(song => hubs.find(hub => hub.path === to)!.songIds.includes(song.id)), `${to} lists every song of ${from}`);
   }
-  for (const hub of large) {
+  assert.equal(redirects.length + hubs.filter(hub => hub.kind === 'universe' || hub.kind === 'zelda').length, new Set(pages.map(entry => entry.universe)).size, 'every universe has a hub or a redirect');
+  for (const hub of hubs) {
+    assert.ok(hub.songIds.length >= MIN_HUB_SONGS, hub.path);
     assert.equal(hubHead(hub, SITE).robots, undefined, hub.path);
     assert.ok(urls.includes(SITE + hub.path), hub.path);
   }
@@ -86,7 +103,7 @@ test('a song page breadcrumb goes home, then to its home hub, then to the song',
     const graph = (songHead(page, SITE, undefined, home).structuredData as { '@graph': { '@type': string; itemListElement?: { name: string; item: string }[] }[] })['@graph'];
     const crumbs = graph.find(item => item['@type'] === 'BreadcrumbList')!.itemListElement!;
     assert.deepEqual(crumbs.map(crumb => crumb.item), [SITE, SITE + home.path, `${SITE}song/${id}/`]);
-    assert.ok(hubs.some(hub => hub.indexable && hub.path === home.path && hub.songIds.includes(id)));
+    assert.ok(hubs.some(hub => hub.path === home.path && hub.songIds.includes(id)));
   }
   assert.equal(hubPath(ZELDA_UNIVERSE), 'zelda-ocarina-songs/');
 });
@@ -117,25 +134,24 @@ test('the sitemap, llms.txt and home directory keep every earlier entry and add 
   const before = locs(sitemapXml(SITE, ids));
   const after = locs(sitemapXml(SITE, ids, new Map(), hubs));
   assert.deepEqual(after.slice(0, before.length), before);
-  assert.equal(after.length, before.length + hubs.filter(hub => hub.indexable).length);
+  assert.equal(after.length, before.length + hubs.length);
 
   const groups = songGroups(entries);
   const old = llmsTxt(SITE, groups);
   const text = llmsTxt(SITE, groups, hubs);
   assert.equal(text.replace(/## Hubs\n\n(?:- .*\n)+\n/, ''), old);
   assert.ok(text.includes(`(${SITE}zelda-ocarina-songs/)`) && !text.includes('zelda-songs/'));
-  const hidden = hubs.find(hub => !hub.indexable)!;
-  assert.ok(!text.includes(`](${SITE}${hidden.path})`));
+  assert.deepEqual(hubRedirects(pages).filter(({ from }) => text.includes(`](${SITE}${from})`)), [], 'no retired hub address is listed');
 
   const reached = new Set(guideHubs(hubs).map(hub => hub.path));
   for (const hub of hubs.filter(hub => hub.kind === 'category')) for (const section of hub.sections) if (section.path) reached.add(section.path);
-  assert.deepEqual(hubs.filter(hub => hub.indexable && !reached.has(hub.path)).map(hub => hub.path), [], 'every indexable hub is linked from the home or a category hub');
+  assert.deepEqual(hubs.filter(hub => !reached.has(hub.path)).map(hub => hub.path), [], 'every hub is linked from the home or a category hub');
 });
 
-test('a category hub links each series to its own hub only when that hub is indexed', () => {
+test('a category hub links each series to its own hub only when that hub is built', () => {
   for (const hub of hubs.filter(hub => hub.kind === 'category')) for (const section of hub.sections) {
     const own = hubs.find(candidate => (candidate.kind === 'universe' || candidate.kind === 'zelda') && section.songs.every(song => candidate.songIds.includes(song.id)));
-    assert.equal(section.path, own?.indexable ? own.path : undefined, `${hub.path} ${section.heading}`);
+    assert.equal(section.path, own?.path, `${hub.path} ${section.heading}`);
   }
 });
 
@@ -148,24 +164,21 @@ test('a song listed under its game heading does not repeat the game beside its n
 test('a collection hub lists exactly the songs that declare it, across universes, at songs/<slug>/, and leaves universe hubs alone', () => {
   const hub = hubOf('collection');
   const members = entries.filter(entry => entry.collections?.includes('christmas')).map(entry => entry.id);
-  assert.ok(members.length >= MIN_INDEXED_SONGS && new Set(entries.filter(entry => members.includes(entry.id)).map(entry => entry.universe)).size > 1);
+  assert.ok(members.length >= MIN_HUB_SONGS && new Set(entries.filter(entry => members.includes(entry.id)).map(entry => entry.universe)).size > 1);
   assert.equal(hub.path, 'songs/christmas/');
-  assert.equal(hub.indexable, true);
   assert.deepEqual([...hub.songIds].sort(), [...members].sort());
   const titles = hub.sections.flatMap(section => section.songs.map(song => song.title));
   assert.deepEqual(titles, [...titles].sort((a, b) => a.localeCompare(b, 'en')));
   assert.ok(hub.sections[0]!.songs.every(song => song.detail.length > 0 && song.tab === undefined));
-  // Membership never changes the universe hubs: a member still sits in its own universe hub.
-  for (const id of members) assert.ok(hubs.some(other => other.kind === 'universe' && other.songIds.includes(id)), id);
+  // Membership never changes the universe hubs: a member still sits in the hub its universe gives it.
+  for (const id of members) assert.ok(hubs.find(other => other.path === songHomeHub(entries, entries.find(entry => entry.id === id)!)?.path)?.songIds.includes(id), id);
   assert.deepEqual(Object.keys(COLLECTIONS), hubs.filter(other => other.kind === 'collection').map(other => other.path.replace(/^songs\/|\/$/g, '')));
 });
 
-test('a collection below the threshold is noindex; an unknown collection or a universe on its address fails the build', () => {
+test('a collection below the threshold gets no hub; an unknown collection or a universe on its address fails the build', () => {
   const page = (id: string, extra: object = {}) => ({ ...pages[0]!, id, universe: `U${id}`, collections: ['christmas'], ...extra });
-  const small = buildHubs([page('a'), page('b')]).find(hub => hub.kind === 'collection')!;
-  assert.equal(small.indexable, false);
-  assert.equal(hubHead(small, SITE).robots, 'noindex,follow');
-  assert.equal(buildHubs([page('a'), page('b'), page('c')]).find(hub => hub.kind === 'collection')!.indexable, true);
+  assert.equal(buildHubs([page('a'), page('b')]).some(hub => hub.kind === 'collection'), false);
+  assert.equal(buildHubs([page('a'), page('b'), page('c')]).filter(hub => hub.kind === 'collection').length, 1);
   assert.equal(buildHubs([page('a', { collections: [] })]).some(hub => hub.kind === 'collection'), false);
   assert.throws(() => buildHubs([page('a', { collections: ['easter'] })]), /unknown collection "easter"/);
   assert.throws(() => buildHubs([page('a', { universe: 'Christmas' })]), /share the address songs\/christmas\//);
@@ -217,16 +230,15 @@ test('hub titles and descriptions carry the Ocarina of Time keywords, no brand, 
   assert.match(hubOf('zelda').description, /remake/);
 });
 
-test('every song is listed by at least one indexable hub, and its home hub is the first such hub', () => {
-  const indexable = hubs.filter(hub => hub.indexable);
-  assert.deepEqual(entries.filter(entry => !indexable.some(hub => hub.songIds.includes(entry.id))).map(entry => entry.id), []);
+test('every song is listed by at least one hub, and its home hub is the first such hub', () => {
+  assert.deepEqual(entries.filter(entry => !hubs.some(hub => hub.songIds.includes(entry.id))).map(entry => entry.id), []);
   for (const entry of entries) {
     const home = songHomeHub(entries, entry);
-    const hub = indexable.find(candidate => candidate.path === home?.path);
+    const hub = hubs.find(candidate => candidate.path === home?.path);
     assert.ok(hub?.songIds.includes(entry.id), `${entry.id} -> ${home?.path}`);
     assert.equal(home!.name, hub!.name, entry.id);
   }
-  const small = entries.find(entry => entries.filter(other => other.universe === entry.universe).length < MIN_INDEXED_SONGS && entry.categories[0] === 'Anime')!;
+  const small = entries.find(entry => entries.filter(other => other.universe === entry.universe).length < MIN_HUB_SONGS && entry.categories[0] === 'Anime')!;
   assert.equal(songHomeHub(entries, small)?.path, 'songs/anime/', 'a song of a small universe lives in its category hub');
   assert.equal(songHomeHub(entries, entries.find(entry => entry.universe === ZELDA_UNIVERSE)!)?.path, 'zelda-ocarina-songs/');
 });
@@ -244,20 +256,23 @@ test('a category hub lists every song of its category grouped by universe, the l
 
 test('a franchise hub carries its curated introduction, and every introduction names a hub that exists', () => {
   const universes = new Set(entries.map(entry => entry.universe));
-  for (const [universe, about] of Object.entries(UNIVERSE_INTROS)) {
+  for (const [universe, intro] of Object.entries(UNIVERSE_INTROS)) {
+    const about = [intro].flat();
     assert.ok(universes.has(universe), universe);
-    assert.equal(hubs.find(hub => hub.path === hubPath(universe))?.about, about, universe);
-    const sentences = about.split(/(?<=[.!?])\s+(?=[A-Z])/).length;
-    assert.ok(sentences >= 2 && sentences <= 5, `${universe}: ${sentences} sentences`);
-    assert.doesNotMatch(about, /[–—]/, universe);
+    assert.deepEqual(hubs.find(hub => hub.path === hubPath(universe))?.about, about, universe);
+    for (const paragraph of about) {
+      const sentences = paragraph.split(/(?<=[.!?])\s+(?=[A-Z])/).length;
+      assert.ok(sentences >= 2 && sentences <= 6, `${universe}: ${sentences} sentences`);
+      assert.doesNotMatch(paragraph, /[–—]/, universe);
+    }
   }
   assert.equal(hubOf('new').about, undefined);
 });
 
-test('every indexable hub but New songs carries a curated paragraph beyond its generated intro', () => {
-  const bare = hubs.filter(hub => hub.indexable && hub.kind !== 'new' && !hub.about).map(hub => hub.path);
+test('every hub but New songs carries a curated paragraph beyond its generated intro', () => {
+  const bare = hubs.filter(hub => hub.kind !== 'new' && !hub.about?.length).map(hub => hub.path);
   assert.deepEqual(bare, []);
-  for (const hub of hubs.filter(hub => hub.kind === 'category' || hub.kind === 'collection')) assert.doesNotMatch(hub.about ?? '', /[–—']/, hub.path);
+  for (const hub of hubs.filter(hub => hub.kind === 'category' || hub.kind === 'collection')) assert.doesNotMatch(hub.about!.join(' '), /[–—']/, hub.path);
 });
 
 test('a hub names its easiest and hardest songs from their measured difficulty, or says they all share one level', () => {

@@ -11,8 +11,8 @@ import { DIFFICULTY_LEVELS, difficultyName, type DifficultyLevel } from '../core
 export const ZELDA_UNIVERSE = 'The Legend of Zelda';
 /** The games whose songs lead the Zelda hub, in this order (names as the songbook spells them). */
 export const OCARINA_GAMES = ['Ocarina of Time', 'Majora’s Mask'] as const;
-/** A hub with fewer songs is too thin to rank: it is linked but kept out of the index and the sitemap. */
-export const MIN_INDEXED_SONGS = 3;
+/** A hub with fewer songs is too thin to be a page: it is not built, and a universe's address redirects to its category hub (`hubRedirects`). */
+export const MIN_HUB_SONGS = 3;
 /** The notes of a song's tab the Zelda hub shows before it sends the reader to the lesson. */
 export const OPENING_NOTES = 12;
 
@@ -63,7 +63,7 @@ export const COLLECTIONS: Readonly<Record<string, Collection>> = {
 
 /**
  * The categories whose songs mostly come from franchises too small for a hub of their own: each gets a hub at
- * `songs/<slug>/` grouping its songs by universe, so every song is listed by an indexable page.
+ * `songs/<slug>/` grouping its songs by universe, so every song is listed by a hub.
  */
 export const CATEGORY_HUBS = {
   Games: { slug: 'video-games', name: 'Video game songs', title: 'Video Game Songs on Ocarina of Time: Tabs & Notes', h1: 'Video game songs for Ocarina of Time', noun: 'video game song',
@@ -80,12 +80,12 @@ const isHubCategory = (category: string): category is HubCategory => category in
 export interface HubLink { readonly name: string; readonly path: string }
 
 /**
- * The indexable hub a song belongs to first: its universe's own hub when the universe has enough songs to be indexed,
+ * The hub a song belongs to first: its universe's own hub when the universe has enough songs for one,
  * else the hub of its first category that has one; null when neither exists. `entries` is the whole songbook.
  */
-export function songHomeHub(entries: readonly { readonly universe: string }[], song: { readonly universe: string; readonly categories: readonly string[] }): HubLink | null {
-  if (entries.filter(entry => entry.universe === song.universe).length >= MIN_INDEXED_SONGS) return { name: hubName(song.universe), path: hubPath(song.universe) };
-  const category = song.categories.find(isHubCategory);
+export function songHomeHub(entries: readonly { readonly universe: string; readonly categories: readonly string[] }[], song: { readonly universe: string; readonly categories: readonly string[] }): HubLink | null {
+  if (entries.filter(entry => entry.universe === song.universe).length >= MIN_HUB_SONGS) return { name: hubName(song.universe), path: hubPath(song.universe) };
+  const category = song.categories.filter(isHubCategory).find(own => entries.filter(entry => entry.categories.includes(own)).length >= MIN_HUB_SONGS);
   return category ? { name: CATEGORY_HUBS[category].name, path: `songs/${CATEGORY_HUBS[category].slug}/` } : null;
 }
 
@@ -101,7 +101,7 @@ export interface HubSong {
 export interface HubSection {
   readonly heading: string;
   readonly songs: readonly HubSong[];
-  /** The section's own indexable hub, which its heading links. */
+  /** The section’s own hub, which its heading links. */
   readonly path?: string;
 }
 export interface Hub {
@@ -113,13 +113,12 @@ export interface Hub {
   readonly h1: string;
   readonly description: string;
   readonly intro: string;
-  /** The curated paragraph under the intro: the franchise's (`UNIVERSE_INTROS`), the collection's or the category's. */
-  readonly about?: string;
+  /** The curated paragraphs under the intro: the franchise's (`UNIVERSE_INTROS`), the collection's or the category's. */
+  readonly about?: readonly string[];
   /** Where to start: the easiest and hardest songs of the hub, by their measured difficulty. */
   readonly start: string;
   readonly sections: readonly HubSection[];
   readonly songIds: readonly string[];
-  readonly indexable: boolean;
 }
 
 export const plural = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? '' : 's'}`;
@@ -132,7 +131,7 @@ function describe(lead: string, titles: readonly string[]): string {
 }
 const byTitle = (a: { title: string }, b: { title: string }): number => a.title.localeCompare(b.title, 'en');
 
-const aboutOf = (universe: string): { about?: string } => UNIVERSE_INTROS[universe] ? { about: UNIVERSE_INTROS[universe] } : {};
+const aboutOf = (universe: string): { about?: readonly string[] } => UNIVERSE_INTROS[universe] ? { about: [UNIVERSE_INTROS[universe]].flat() } : {};
 
 /** "A", "A and B", "A, B and C". */
 const listed = (titles: readonly string[]): string => titles.length > 1 ? `${titles.slice(0, -1).join(', ')} and ${titles.at(-1)}` : titles[0] ?? '';
@@ -190,7 +189,7 @@ function zeldaHub(zelda: readonly SongPage[]): Hub {
     description: describe('Every Zelda ocarina song as Ocarina of Time tabs and notes, original and remake', GAME_SONG_IDS.flatMap(id => zelda.find(song => song.id === id)?.title ?? [])),
     intro: `${plural(zelda.length, 'song')} from The Legend of Zelda to play on the ocarina of Ocarina of Time and its remake, grouped by game: ${split} and more. Each one lists the controller buttons of its melody in order; a plus sign joins buttons held together. Long songs show their opening notes here and the whole melody in the lesson.`,
     ...aboutOf(ZELDA_UNIVERSE), start: startLine(zelda),
-    sections, songIds: idsOf(sections), indexable: zelda.length >= MIN_INDEXED_SONGS,
+    sections, songIds: idsOf(sections),
   };
 }
 
@@ -204,7 +203,7 @@ function universeHub(universe: string, songs: readonly SongPage[]): Hub {
     description: describe(`${plural(songs.length, `${name} song`)} as ocarina tabs and notes for Ocarina of Time and the remake`, songs.map(song => song.title)),
     intro: `${plural(songs.length, `${name} song`)} as button tabs for the ocarina of The Legend of Zelda: Ocarina of Time. Open one to listen to it and practice it one passage at a time.`,
     ...aboutOf(universe), start: startLine(songs),
-    sections, songIds: idsOf(sections), indexable: songs.length >= MIN_INDEXED_SONGS,
+    sections, songIds: idsOf(sections),
   };
 }
 
@@ -213,8 +212,8 @@ function collectionHub(slug: string, songs: readonly SongPage[]): Hub {
   const sections = [{ heading: collection.name, songs: songs.map(song => hubSong(song, false)).sort(byTitle) }];
   return {
     kind: 'collection', path: `songs/${slug}/`, name: collection.name,
-    title: collection.title, h1: collection.h1, description: collection.description, intro: collection.intro, about: collection.about, start: startLine(songs),
-    sections, songIds: idsOf(sections), indexable: songs.length >= MIN_INDEXED_SONGS,
+    title: collection.title, h1: collection.h1, description: collection.description, intro: collection.intro, about: [collection.about], start: startLine(songs),
+    sections, songIds: idsOf(sections),
   };
 }
 
@@ -230,9 +229,9 @@ function categoryHub(category: HubCategory, songs: readonly SongPage[], pages: r
   return {
     kind: 'category', path: `songs/${copy.slug}/`, name: copy.name, title: copy.title, h1: copy.h1,
     description: describe(`${plural(songs.length, copy.noun)} as ocarina tabs and notes for Ocarina of Time and the remake`, songs.map(song => song.title)),
-    about: copy.about, start: startLine(songs),
+    about: [copy.about], start: startLine(songs),
     intro: `${plural(songs.length, copy.noun)} grouped by series, as button tabs for the ocarina of The Legend of Zelda: Ocarina of Time and its remake. Open one to listen to it and practice it one passage at a time.`,
-    sections, songIds: idsOf(sections), indexable: songs.length >= MIN_INDEXED_SONGS,
+    sections, songIds: idsOf(sections),
   };
 }
 
@@ -259,7 +258,7 @@ function newSongsHub(pages: readonly SongPage[]): Hub | null {
     description: describe(`The latest ${plural(count, 'song')} added as ocarina tabs and notes for Ocarina of Time and the remake`, sections.flatMap(section => section.songs.map(song => song.title))),
     intro: 'The songs most recently added to Ocarina Hero, grouped by the day they arrived, the most played first. Open one to listen to it and practice it one passage at a time.',
     start: startLine(listedSongs),
-    sections, songIds: idsOf(sections), indexable: count >= MIN_INDEXED_SONGS,
+    sections, songIds: idsOf(sections),
   };
 }
 
@@ -269,8 +268,8 @@ export function newHubByPlays(hub: Hub, plays: ReadonlyMap<string, number>): Hub
   return { ...hub, sections, songIds: idsOf(sections) };
 }
 
-/** Every hub of the site, built from the songbook's pages: the Zelda hub first, then a hub per collection a song declares, the New songs hub and the category hubs, then a hub per other universe. Throws when a song names an unknown collection or two hubs would share an address. */
-export function buildHubs(pages: readonly SongPage[]): Hub[] {
+/** A hub for every grouping of the songbook, whatever its size. Throws when a song names an unknown collection or two groupings would share an address. */
+function candidateHubs(pages: readonly SongPage[]): Hub[] {
   const universes = new Map<string, SongPage[]>();
   for (const page of pages) universes.set(page.universe, [...universes.get(page.universe) ?? [], page]);
   const zelda = universes.get(ZELDA_UNIVERSE) ?? [];
@@ -297,20 +296,35 @@ export function buildHubs(pages: readonly SongPage[]): Hub[] {
   return hubs;
 }
 
-/** The guide hubs the home links, in site order: every indexable hub that is not a single franchise's (Pop and Classics are groups, not franchises). */
+const isBuilt = (hub: Hub): boolean => hub.songIds.length >= MIN_HUB_SONGS;
+
+/** Every hub of the site, built from the songbook's pages: the Zelda hub first, then a hub per collection a song declares, the New songs hub and the category hubs, then a hub per other universe. A grouping of fewer than MIN_HUB_SONGS songs gets no hub. */
+export function buildHubs(pages: readonly SongPage[]): Hub[] {
+  return candidateHubs(pages).filter(isBuilt);
+}
+
+/** A permanent redirect between two addresses below the site root. */
+export interface HubRedirect { readonly from: string; readonly to: string }
+
+/** Where the address of each universe too small for a hub leads: the hub its songs live in (`songHomeHub`), or the home when they have none. */
+export function hubRedirects(pages: readonly SongPage[]): HubRedirect[] {
+  return candidateHubs(pages).filter(hub => hub.kind === 'universe' && !isBuilt(hub))
+    .map(hub => ({ from: hub.path, to: songHomeHub(pages, pages.find(page => page.id === hub.songIds[0])!)?.path ?? '' }));
+}
+
+/** The guide hubs the home links, in site order: every hub that is not a single franchise's (Pop and Classics are groups, not franchises). */
 export function guideHubs(hubs: readonly Hub[]): Hub[] {
   const groups = new Set([...GENERIC_UNIVERSES].map(hubPath));
-  return hubs.filter(hub => hub.indexable && (hub.kind !== 'universe' || groups.has(hub.path)));
+  return hubs.filter(hub => hub.kind !== 'universe' || groups.has(hub.path));
 }
 
 export const hubUrl = (siteUrl: string, hub: Pick<Hub, 'path'>): string => new URL(hub.path, siteUrl).href;
 
-/** What a hub tells search engines and link previews: title, description, canonical address, robots and structured data. */
+/** What a hub tells search engines and link previews: title, description, canonical address and structured data. */
 export function hubHead(hub: Hub, siteUrl: string): PageHead {
   const url = hubUrl(siteUrl, hub);
   return {
     title: hub.title, description: hub.description, url, shareTitle: hub.title,
-    ...!hub.indexable && { robots: 'noindex,follow' },
     structuredData: {
       '@context': 'https://schema.org',
       '@graph': [

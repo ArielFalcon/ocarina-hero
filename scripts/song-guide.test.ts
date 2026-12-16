@@ -4,7 +4,7 @@ import { DEMOS } from './catalogue-loader';
 import { N64_CONTROLS } from '../src/core/control-schemes';
 import type { Note } from '../src/core/ir';
 import type { PitchId } from '../src/core/pitches';
-import { guideText, practiceTip, repeatsText, songGuide, type SongGuide } from '../src/site/song-guide';
+import { guideFacts, repeatsText, songGuide, type SongGuide } from '../src/site/song-guide';
 import { SONG_INTROS } from '../src/site/song-intros';
 import { songPageOf } from '../src/site/song-pages';
 import { createSongbookEntries } from '../src/ui/songbook';
@@ -26,26 +26,25 @@ test('the guide counts buttons and bends, names the range and the widest leap by
   assert.deepEqual(guide.buttons, [{ label: 'A', count: 3 }, { label: 'L', count: 1 }, { label: 'Y', count: 1 }, { label: 'X', count: 1 }]);
   assert.deepEqual(guide.unusedButtons, ['R']);
   assert.equal(guide.bentCount, 4);
-  assert.deepEqual(guide.bends.map(bend => [bend.label, bend.count, bend.buttons, bend.size]),
-    [['D-pad up', 2, ['A', 'Y'], 1], ['Stick down', 1, ['L'], 2], ['Stick up', 1, ['X'], 2]]);
+  assert.deepEqual(guide.bends, [{ label: 'D-pad up', count: 2, buttons: ['A', 'Y'] }, { label: 'Stick down', count: 1, buttons: ['L'] }, { label: 'Stick up', count: 1, buttons: ['X'] }]);
   // C (D4 bent down a tone) to E (D5 bent up a tone): 16 semitones, and the jump between them is the widest.
   assert.deepEqual(guide.range, { semitones: 16, low: 'L + Stick down', high: 'X + Stick up' });
   assert.deepEqual(guide.leap, { semitones: 16, from: 'L + Stick down', to: 'X + Stick up', passage: 2 });
   assert.equal(guide.seconds, 6);
   assert.equal(songGuide({ notes, tempoBpm: 60, passages: [indices(0, 6)], scheme: N64_CONTROLS })!.range.high, 'C-Up + Stick up');
-  // A gesture lists the buttons it bends most first: that pair is the one a drill names.
+  // A gesture lists the buttons it bends most first.
   assert.deepEqual(songGuide({ notes: line(['A4', 1], ['B4', 1], ['B4', 1]), tempoBpm: 60, passages: [indices(0, 3)] })!.bends[0]!.buttons, ['Y', 'A']);
   assert.equal(songGuide({ notes: [], tempoBpm: 60, passages: [] }), undefined);
 });
 
-test('the hardest passage has the most actions per second, a closing held note counts one beat, and short passages are skipped', () => {
+test('the busiest passage has the most actions per second, a closing held note counts one beat, and short passages are skipped', () => {
   const notes = line(['A4', 0], ['A4', 0], ['A4', 0, 8], ['A4', 0], ['A4', 0], ['A4', 0, 1.5], ['A4', 0, 0.25], ['A4', 0, 0.25]);
   const guide = songGuide({ notes, tempoBpm: 60, passages: [indices(0, 3), indices(3, 3), indices(6, 2)] })!;
   // Passage 1 lasts 2 beats + 1 capped beat; passage 2 lasts 2 + 1 too, so the tie keeps the first.
-  assert.deepEqual(guide.hardest, { passage: 1, notes: 3, seconds: 3, rate: 1, bendChanges: 0 });
+  assert.deepEqual(guide.busiest, { passage: 1, notes: 3, seconds: 3, rate: 1 });
   const bent = line(['A4', 0], ['A4', 0], ['A4', 0], ['A4', 0], ['A4', 1], ['A4', 0]);
-  assert.equal(songGuide({ notes: bent, tempoBpm: 60, passages: [indices(0, 3), indices(3, 3)] })!.hardest?.passage, 2);
-  assert.equal(songGuide({ notes: bent, tempoBpm: 60, passages: [indices(0, 6)] })!.hardest, undefined);
+  assert.equal(songGuide({ notes: bent, tempoBpm: 60, passages: [indices(0, 3), indices(3, 3)] })!.busiest?.passage, 2);
+  assert.equal(songGuide({ notes: bent, tempoBpm: 60, passages: [indices(0, 6)] })!.busiest, undefined);
 });
 
 test('a later passage with the same gestures as an earlier one is a repeat, from three notes up', () => {
@@ -63,47 +62,33 @@ test('repeats read as ranges for consecutive runs and are named together when th
 });
 
 const base: SongGuide = {
-  noteCount: 20, passageCount: 4, tempoBpm: 120, seconds: 10, rate: 2,
-  buttons: [{ label: 'A', count: 8 }, { label: 'R', count: 6 }, { label: 'L', count: 6 }], unusedButtons: ['Y', 'X'],
-  bentCount: 0, bends: [], range: { semitones: 7, low: 'L', high: 'A' },
+  noteCount: 20, passageCount: 4, tempoBpm: 120, seconds: 75,
+  buttons: [{ label: 'A', count: 8 }, { label: 'R', count: 7 }, { label: 'L', count: 5 }], unusedButtons: ['Y', 'X'],
+  bentCount: 11, bends: [{ label: 'Stick down', count: 9, buttons: ['L', 'A'] }, { label: 'D-pad up', count: 2, buttons: ['R'] }],
+  range: { semitones: 7, low: 'L + Stick down', high: 'A' },
   leap: { semitones: 4, from: 'L', to: 'A', passage: 2 },
-  hardest: { passage: 3, notes: 5, seconds: 1, rate: 2.5, bendChanges: 0 }, repeats: [],
+  busiest: { passage: 3, notes: 5, seconds: 1.26, rate: 2.5 }, repeats: [{ passage: 4, of: 1 }],
 };
-const stickDown = { label: 'Stick down', count: 9, buttons: ['L', 'A'], size: 2 } as const;
 
-test('the tip follows the strongest fact: repeats, a fast passage, a dominant bend, a bend-heavy passage, a wide leap, then pace', () => {
-  const fast = { ...base.hardest!, rate: 5 };
-  const tip = (guide: Partial<SongGuide>) => practiceTip({ ...base, ...guide });
-  assert.match(tip({ repeats: [{ passage: 4, of: 1 }], hardest: fast }), /^Passage 4 repeats passage 1 .* 3 passages of 4 to learn/);
-  assert.match(tip({ hardest: fast, bentCount: 10, bends: [stickDown] }), /^Open passage 3, turn on Repeat passage and loop it at 75% speed/);
-  assert.match(tip({ hardest: { ...fast, rate: 7 } }), /at 50% speed/);
-  assert.match(tip({ hardest: { ...fast, bendChanges: 4 }, bentCount: 10, bends: [stickDown] }), /^Drill L \+ Stick down .* comes back 9 times/);
-  const mixed = [stickDown, { ...stickDown, label: 'D-pad up', size: 1 }] as const;
-  assert.match(tip({ hardest: { ...fast, bendChanges: 4 }, bentCount: 18, bends: mixed }), /^Slow passage 3 down to 50%/);
-  assert.match(tip({ hardest: { ...fast, bendChanges: 3 }, bentCount: 18, bends: mixed }), /^Open passage 3/);
-  assert.match(tip({ hardest: { ...fast, rate: 3 }, leap: { ...base.leap!, semitones: 9 } }), /^Slow down for the jump from L to A in passage 2/);
-  assert.match(tip({ noteCount: 30 }), /^Start in Practice mode at 75% speed/);
-  assert.match(tip({}), /^Listen to it once/);
+test('the facts table states each measurement as a label and its value, in reading order', () => {
+  assert.deepEqual(guideFacts(base), [
+    ['Tempo', '120 BPM'],
+    ['Length', '1 minute 15 seconds'],
+    ['Buttons used', 'A (8), R (7), L (5)'],
+    ['Most used button', 'A, 8 of 20 notes'],
+    ['Buttons not used', 'Y, X'],
+    ['Bent notes', '11 of 20'],
+    ['Bends', 'Stick down (9, on L and A), D-pad up (2, on R)'],
+    ['Range', '7 semitones, from L + Stick down to A'],
+    ['Widest leap', '4 semitones, from L to A, in passage 2'],
+    ['Busiest passage', 'Passage 3, 5 notes in 1.3 seconds'],
+    ['Repeated passages', 'Passage 4 repeats passage 1'],
+  ]);
 });
 
-test('the paragraph changes with the data, not only the names', () => {
-  const paragraph = (guide: Partial<SongGuide>) => guideText({ ...base, ...guide }).paragraph;
-  assert.match(paragraph({}), /^It uses three of the five buttons, mostly A and R, and never touches Y or X\. Every note is a plain press/);
-  assert.match(paragraph({ buttons: [{ label: 'A', count: 12 }, { label: 'R', count: 8 }] }), /^Only two buttons carry the whole melody: A for 12 notes and R for 8\./);
-  assert.match(paragraph({ buttons: [{ label: 'A', count: 9 }, ...base.buttons.slice(1)] }), /^A does most of the work, with 9 of the 20 notes/);
-  assert.match(paragraph({ bentCount: 18, bends: [stickDown] }), /Almost every note is bent, 18 of the 20/);
-  assert.match(paragraph({ bentCount: 9, bends: [stickDown] }), /9 notes are bent, and every one of them with Stick down, on L and A\./);
-  assert.match(paragraph({ bentCount: 12, bends: [stickDown, { ...stickDown, label: 'D-pad up', count: 3, size: 1 }] }), /Stick down is the bend to master: 9 of the 12 bent notes/);
-  assert.match(paragraph({ bentCount: 16, bends: [stickDown, { ...stickDown, label: 'D-pad up', count: 7, size: 1 }] }), /It mixes 7 semitone bends \(D-pad up\) with 9 whole-tone bends \(Stick down\)\./);
-  assert.match(paragraph({ bentCount: 1, bends: [{ ...stickDown, count: 1, buttons: ['A'] }] }), /Just one note needs a bend: A \+ Stick down\./);
-  assert.match(paragraph({ leap: { ...base.leap!, semitones: 9 } }), /The widest leap, 9 semitones from L to A in passage 2/);
-  assert.match(paragraph({ leap: { ...base.leap!, semitones: 3 } }), /It moves in small steps, never more than 3 semitones at a time/);
-  assert.match(paragraph({ range: { ...base.range, semitones: 12 } }), /It spans exactly one octave, from L up to A\./);
-  assert.match(paragraph({ hardest: { ...base.hardest!, rate: 5 } }), /Most of it keeps an even pace, but passage 3 packs 5 notes in 1 second\./);
-  assert.match(paragraph({ hardest: { ...base.hardest!, rate: 5, passage: 1 } }), /It opens with its busiest passage, 5 notes in 1 second\./);
-  assert.match(paragraph({ hardest: { ...base.hardest!, rate: 5, passage: 4 } }), /It saves the busiest passage for last: passage 4/);
-  assert.match(paragraph({ hardest: { ...base.hardest!, rate: 5, bendChanges: 5 } }), /Passage 3 is the tricky one: the bend changes on all 5 notes in 1 second\./);
-  assert.match(paragraph({ seconds: 20 }), /At 120 BPM it is unhurried, 20 notes over about 20 seconds\./);
+test('a fact the song lacks leaves no row, and a song without bends or with one note says so', () => {
+  const plain = guideFacts({ ...base, buttons: [{ label: 'A', count: 20 }], unusedButtons: [], bentCount: 0, bends: [], range: { semitones: 0, low: 'A', high: 'A' }, leap: undefined, busiest: undefined, repeats: [] });
+  assert.deepEqual(plain, [['Tempo', '120 BPM'], ['Length', '1 minute 15 seconds'], ['Buttons used', 'A (20)'], ['Bent notes', 'None'], ['Range', 'One note, A']]);
 });
 
 test('every song gets its own guide, written without dashes, and its passages match the page', () => {
@@ -111,8 +96,7 @@ test('every song gets its own guide, written without dashes, and its passages ma
   const texts = pages.map(page => {
     assert.ok(page.guide, page.id);
     assert.equal(page.guide.passageCount, page.passageCount, page.id);
-    const { paragraph, facts, tip } = guideText(page.guide);
-    return [paragraph, ...facts.flat(), tip].join(' ');
+    return guideFacts(page.guide).flat().join(' ');
   });
   assert.ok(texts.every(text => !/[–—]/.test(text)));
   assert.equal(new Set(texts).size, texts.length);

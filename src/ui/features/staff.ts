@@ -9,7 +9,7 @@ import { songMapHtml, staffClef, staffTokenHtml } from '../staff';
 import { threadIcon } from '../thread-icons';
 import { instruction, platform, tabInstructions } from '../platform';
 import type { SongbookEntry } from '../songbook';
-import { songArticleHtml } from '../../site/song-article';
+import { songArticleHtml, songIntroHtml } from '../../site/song-article';
 import { songGuide } from '../../site/song-guide';
 import { songHomeHub } from '../../site/hubs';
 import { rankedVisit, renderUpNext } from './suggestions';
@@ -258,11 +258,34 @@ function articleLinks(entry: SongbookEntry): ArticleLinks {
   return pageLinksCache.links;
 }
 
+let introHtml = '';
+
+/** The curated introduction under the title, written by the renderer the page is built with; a new song starts folded again. */
+function renderSongIntro(): void {
+  const intro = must('#song-intro');
+  const html = state.selectedEntry && state.current ? songIntroHtml(state.selectedEntry.id) : '';
+  intro.hidden = !html;
+  if (html === introHtml) return;
+  introHtml = html;
+  intro.innerHTML = html;
+  syncIntroToggle();
+}
+
+/** "Read more" shows only while the folded introduction is cut short: a text that fits whole has nothing to unfold. */
+function syncIntroToggle(): void {
+  const text = document.querySelector('.song-intro-text');
+  const more = document.querySelector<HTMLElement>('.song-intro-more');
+  if (!text || !more || more.querySelector('input')!.checked) return;
+  more.hidden = text.scrollHeight <= text.clientHeight;
+}
+new ResizeObserver(syncIntroToggle).observe(must('#song-intro'));
+
 let articleHtml = '';
 
-/** The text under the player (summary, tab, related songs): written by the same renderer the page is built with, only for a song of the songbook. */
+/** The text around the player (introduction, facts, tab, related songs): written by the same renderer the page is built with, only for a song of the songbook. */
 function renderSongArticle(): void {
   if (awaitingSong()) return;
+  renderSongIntro();
   const article = must('#song-article');
   article.hidden = !state.selectedEntry || !state.current;
   if (!state.selectedEntry || !state.current) return;
@@ -274,10 +297,7 @@ function renderSongArticle(): void {
   }, links.related, APP_BASE, links.alsoLike, links.home);
   if (html === articleHtml) return;
   articleHtml = html;
-  // A new arrangement rewrites the text; the disclosures the player opened stay open.
-  const opened = [...article.querySelectorAll('details')].map(details => details.open);
   article.innerHTML = html;
-  article.querySelectorAll('details').forEach((details, index) => { details.open = opened[index] ?? false; });
   tabText = must<HTMLParagraphElement>('#tab-text');
 }
 

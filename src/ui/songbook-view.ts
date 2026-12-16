@@ -13,6 +13,7 @@ import { SAVED_STORAGE } from './local-data';
 import { readStored, writeStored } from './storage';
 import { anchoredScrollTop, songbookAnchor, type ListView, type SongbookAnchor, type SongbookFilters } from './arrival';
 import { songPath } from './route';
+import { must } from './features/dom';
 import { feedAdPositions } from '../site/ads';
 import { DIFFICULTY_NAMES, escapeHtml, newTagHtml, playsHtml, rankHtml, sealMarkup, shelfTitleHtml, songRowHtml } from '../site/song-row';
 
@@ -130,13 +131,13 @@ export class SongbookView {
   private difficultyFold: Fold;
   private list: HTMLElement;
   private journey: HTMLElement;
-  private popular: readonly PopularEntry[] = builtRanking(document.querySelector('#popular-list'));
+  private popular: readonly PopularEntry[] = builtRanking(must('#popular-list'));
   /** The ranking on screen is the one the page was built with: a live ranking that comes back empty (API down) does not replace it. */
   private builtRankingShown = this.popular.length > 0;
   private filterFrame = 0;
   private readonly noteSearch = missedSearchNoter(reportMissedSearch);
   /** The phone "Popular" view's list; it shares the row markup and actions with the Songbook list. */
-  private popularList: HTMLElement | null = document.querySelector('#popular-list');
+  private popularList: HTMLElement = must('#popular-list');
   private categories: HTMLElement;
   private count: HTMLElement;
   private rail: HTMLElement;
@@ -207,7 +208,8 @@ export class SongbookView {
     this.count = root.querySelector('#catalog-count')!;
     this.rail = root.querySelector('#letter-rail')!;
     this.bubble = root.querySelector('#letter-bubble')!;
-    this.scroller = root.closest<HTMLElement>('main') ?? document.documentElement;
+    // Not `root.closest`: on a page that opens on another view the Songbook is not in the page yet (`mountView`).
+    this.scroller = must('#main-content');
     this.reset = root.querySelector('#reset-search')!;
     this.filters = root.querySelector('#catalog-filters')!;
     this.controls = root.querySelector('#catalog-controls')!;
@@ -295,7 +297,7 @@ export class SongbookView {
       this.touch(entry.id);
     };
     this.list.addEventListener('click', onRowClick);
-    this.popularList?.addEventListener('click', onRowClick);
+    this.popularList.addEventListener('click', onRowClick);
     // Pointing at a row, pressing it or tabbing to it is the strongest hint that its song opens next.
     const onRowIntent = (event: Event) => {
       const id = (event.target as Element).closest<HTMLElement>('[data-song], [data-quick-play]')?.dataset;
@@ -303,7 +305,7 @@ export class SongbookView {
       if (entry) this.callbacks.intent(entry);
     };
     for (const list of [this.list, this.popularList, this.journey]) {
-      for (const type of ['pointerover', 'pointerdown', 'focusin']) list?.addEventListener(type, onRowIntent);
+      for (const type of ['pointerover', 'pointerdown', 'focusin']) list.addEventListener(type, onRowIntent);
     }
     this.filterChanged();
   }
@@ -420,7 +422,7 @@ export class SongbookView {
 
   private paintQuickPlays(): void {
     for (const list of [this.list, this.popularList]) {
-      for (const button of list?.querySelectorAll<HTMLButtonElement>('[data-quick-play]') ?? []) this.paintQuickPlay(button);
+      for (const button of list.querySelectorAll<HTMLButtonElement>('[data-quick-play]')) this.paintQuickPlay(button);
     }
   }
 
@@ -588,7 +590,7 @@ export class SongbookView {
     if (!this.visibility) return;
     this.visibility.disconnect();
     for (const list of [this.list, this.popularList]) {
-      for (const row of list?.querySelectorAll('[data-song]') ?? []) this.visibility.observe(row);
+      for (const row of list.querySelectorAll('[data-song]')) this.visibility.observe(row);
     }
   }
 
@@ -608,7 +610,6 @@ export class SongbookView {
 
   /** The phone "Popular" view: the same ranking as full Songbook rows, with quick play and save. */
   private renderPopularView(progress: Progress, completed: ReadonlySet<string>): void {
-    if (!this.popularList) return;
     const { popular } = journey(this.entries, progress, this.popular);
     this.popularList.innerHTML = popular.map(({ entry, plays }, index) => this.rowHtml(entry, completed, undefined, { rank: index + 1, plays })).join('');
     this.paintQuickPlays();

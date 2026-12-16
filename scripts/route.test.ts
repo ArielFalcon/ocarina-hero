@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseLocation, parseRoute, popularPath, shareUrl, songPath } from '../src/ui/route';
+import { readFileSync } from 'node:fs';
+import { APP_VIEWS, heldViews, parseLocation, parseRoute, popularPath, shareUrl, songPath } from '../src/ui/route';
 
 test('earlier hash links to a song still parse, including ids that need encoding', () => {
   for (const id of ['zelda-lullaby', 'pokémon/route 1']) {
@@ -63,4 +64,15 @@ test('Popular lives at its own path under the app base, and the old #popular lin
     assert.deepEqual(parseLocation(base, popularPath(base), '#catalog'), { view: 'catalog' });
   }
   assert.deepEqual(parseLocation('/app/', '/popular/', ''), { view: 'catalog' });
+});
+
+test('a page holds every view it does not open on out of its document, except the lesson the script builds at start', () => {
+  assert.deepEqual(heldViews('lesson'), ['catalog', 'popular', 'workshop', 'settings'], 'a song page');
+  assert.deepEqual(heldViews('catalog'), ['popular', 'workshop', 'settings'], 'the home');
+  assert.deepEqual(heldViews('popular'), ['catalog', 'workshop', 'settings'], 'the Popular page');
+  // Wiring: the shell puts each view through the holder, and showing a view is what puts it on the page.
+  const source = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
+  const views = [...source('layouts/AppShell.astro').split('<main')[1]!.matchAll(/^\s*(<ViewHolder view="(\w+)" opensOn=\{opensOn\}>)?<\w+View\b/gm)];
+  assert.deepEqual(views.map(view => view[2]).sort(), [...APP_VIEWS].sort());
+  assert.match(source('ui/features/navigation.ts'), /mountView\(next\);\n\s+for \(const name of APP_VIEWS\) must\(`#\$\{name\}-view`\)\.hidden = next !== name;/);
 });

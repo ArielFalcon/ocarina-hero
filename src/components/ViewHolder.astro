@@ -1,0 +1,11 @@
+---
+import { heldViews, type AppView } from '../ui/route';
+
+/**
+ * One view of the app shell. A view the page does not open on is held in a `<template>`, out of the document, so its
+ * text is not part of the page; the script puts it on the page when it first shows (`mountView`, src/ui/features/dom.ts).
+ */
+interface Props { view: AppView; opensOn: AppView }
+const { view, opensOn } = Astro.props;
+---
+{heldViews(opensOn).includes(view) ? <template data-view={view}><slot /></template> : <slot />}

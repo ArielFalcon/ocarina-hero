@@ -1,4 +1,5 @@
 import type { Note } from '../core/ir';
+import { everywhere } from './features/dom';
 import type { ControllerButton } from '../core/pitches';
 import { buttonLabel, noteInstruction, schemeBendLabel, toTabText } from '../core/tab';
 import { DEFAULT_PLATFORM, PLATFORM_STORAGE, patchIconPath, platformById, type Platform } from './platforms';
@@ -36,7 +37,7 @@ export function onPlatformChange(listener: () => void): void {
 export function syncStaticArt(): void {
   const { art, themeColor } = platform();
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor);
-  for (const image of document.querySelectorAll<HTMLImageElement>('img[data-art]')) {
+  for (const image of everywhere<HTMLImageElement>('img[data-art]')) {
     image.setAttribute('src', base() + art[image.dataset.art as keyof typeof art]);
   }
 }

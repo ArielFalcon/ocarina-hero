@@ -1,5 +1,5 @@
 import type { DemoTrack } from '../../core/demo';
-import { parseLocation, popularPath, songDocumentTitle, songPath } from '../route';
+import { APP_VIEWS, parseLocation, popularPath, songDocumentTitle, songPath } from '../route';
 import { POPULAR_TITLE } from '../../site/popular';
 import { songTitleQualifier, type SongbookEntry } from '../songbook';
 import { reportPlay } from '../popularity';
@@ -10,7 +10,7 @@ import { countsAsOpen, documentArrival, readSongbookPlace, restoresSongbookPlace
 import { readStored, sessionStore, writeStored } from '../storage';
 import { markOpened } from '../progress';
 import { APP_BASE, type AppView, state } from './state';
-import { must } from './dom';
+import { mountView, must } from './dom';
 import { isImporting, loadWorkshopTools, setWorkshopStatus } from './workshop';
 import { clearActive, controls, watchGamepads } from './pad';
 import { cancelBinding } from './keyboard';
@@ -73,9 +73,8 @@ export function showView(next: AppView, pushHistory = true): void {
   if (next === 'workshop') void loadWorkshopTools();
   must('.app').classList.toggle('is-lesson', next === 'lesson');
   must('.app').classList.toggle('is-song-lesson', next === 'lesson' && state.selectedEntry !== null);
-  for (const name of ['catalog', 'popular', 'lesson', 'workshop', 'settings'] as const) {
-    must(`#${name}-view`).hidden = next !== name;
-  }
+  mountView(next);
+  for (const name of APP_VIEWS) must(`#${name}-view`).hidden = next !== name;
   syncRoute(pushHistory);
   if (next === 'lesson') updateLessonHeading();
   if (next === 'lesson') watchGamepads();
@@ -176,7 +175,7 @@ export function bindNavigation(): void {
       if (settingsFromAnchorSong) history.back();
       else showView(settingsReturn);
     }
-    else if (['catalog', 'popular', 'lesson', 'workshop', 'settings'].includes(next)) {
+    else if ((APP_VIEWS as readonly string[]).includes(next)) {
       if (next === 'catalog' && link.closest('.app-nav')) catalogue.showSaved(false);
       showView(next as AppView);
     }

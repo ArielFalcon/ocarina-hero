@@ -11,6 +11,7 @@ import { PROGRESS_STORAGE, readProgress, type Progress } from '../progress';
 import { createPreferenceStore, PREFERENCES_STORAGE, readPreferences } from '../preferences';
 import { readStored, writeStored } from '../storage';
 import { must } from './dom';
+import type { AppView } from '../route';
 
 export interface Source {
   readonly title: string;
@@ -24,7 +25,7 @@ export interface Source {
   readonly analysis?: AudioSourceAnalysis;
 }
 
-export type AppView = 'catalog' | 'popular' | 'lesson' | 'workshop' | 'settings';
+export type { AppView } from '../route';
 
 export const APP_BASE = import.meta.env.BASE_URL;
 

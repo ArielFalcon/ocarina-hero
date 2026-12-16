@@ -8,7 +8,7 @@
 import { ADS, MOBILE_BANNER, mobileBannerArm, AD_FILL_TIMEOUT_MS, AD_REQUEST_MARGINS, adRequestBudget, adRequestObserverInit, adsLoaderUrl, adSlotHtml, adSlotState, adWithinReach, type AdPlacement } from '../site/ads';
 import { readStored, sessionStore, writeStored, type StorageLike } from './storage';
 import { parseLocation } from './route';
-import { must } from './features/dom';
+import { everywhere, must } from './features/dom';
 
 declare global {
   interface Window { adsbygoogle?: unknown[] }
@@ -56,7 +56,7 @@ export function anchorDocument(): boolean {
 
 /** Twins of a spent placement (the other list-top or song banner) leave the page instead of showing an empty frame. */
 function hideUnrequestable(placement: AdPlacement): void {
-  for (const unit of document.querySelectorAll<HTMLElement>(`ins[data-ad-placement="${placement}"]:not([data-ad-requested])`)) unit.closest<HTMLElement>('.ad-slot')!.dataset.adSpent = 'true';
+  for (const unit of everywhere<HTMLElement>(`ins[data-ad-placement="${placement}"]:not([data-ad-requested])`)) unit.closest<HTMLElement>('.ad-slot')!.dataset.adSpent = 'true';
 }
 
 /** Writes a slot's `adSlotState` from its unit's request time and AdSense status, at `now`. */
@@ -71,7 +71,7 @@ let answers: MutationObserver | undefined;
 /** The loader failed or an ad blocker stopped it: every slot on the page collapses, and none is requested again. */
 function loaderFailure(): void {
   loaderFailed = true;
-  for (const unit of document.querySelectorAll('ins.ad-unit')) settle(unit);
+  for (const unit of everywhere('ins.ad-unit')) settle(unit);
 }
 
 function addLoader(): void {
@@ -149,12 +149,12 @@ export function startAds(): void {
     observers.set(placement, observer);
     return observer;
   };
-  const watch = (root: ParentNode) => {
-    for (const unit of root.querySelectorAll<HTMLElement>('ins.ad-unit:not([data-ad-requested])')) {
-      observerFor(unit.dataset.adPlacement as AdPlacement).observe(unit.closest('.feed-ad') ?? unit);
-    }
+  const pending = 'ins.ad-unit:not([data-ad-requested])';
+  const watch = (units: Iterable<HTMLElement>) => {
+    for (const unit of units) observerFor(unit.dataset.adPlacement as AdPlacement).observe(unit.closest('.feed-ad') ?? unit);
   };
-  watch(document);
+  // Units of the views not on the page yet are watched too: they cannot intersect until their view shows.
+  watch(everywhere<HTMLElement>(pending));
   const songList = must('#demos');
-  new MutationObserver(() => watch(songList)).observe(songList, { childList: true });
+  new MutationObserver(() => watch(songList.querySelectorAll<HTMLElement>(pending))).observe(songList, { childList: true });
 }

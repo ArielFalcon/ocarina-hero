@@ -5,6 +5,7 @@ import PopularView from '../components/views/PopularView.astro';
 import SettingsView from '../components/views/SettingsView.astro';
 import WorkshopView from '../components/views/WorkshopView.astro';
 import ThreadFilters from '../components/ThreadFilters.astro';
+import ViewHolder from '../components/ViewHolder.astro';
 import Head from '../components/Head.astro';
 import { assetUrl, type PageHead } from '../site/site';
 import { DEFAULT_PLATFORM } from '../ui/platforms';
@@ -27,6 +28,7 @@ interface Props {
   songbookRows?: string;
 }
 const { page, song, links, popular, songbookRows } = Astro.props;
+const opensOn = song ? 'lesson' : popular ? 'popular' : 'catalog';
 ---
 <!doctype html>
 <html lang="en">
@@ -51,11 +53,11 @@ const { page, song, links, popular, songbookRows } = Astro.props;
           <span class="link-anchor"><a class="action settings-link" href="#settings" data-view-link="settings" aria-label="Settings"><span data-thread-icon="settings"></span></a></span>
           </span>
         </header>
-        <CatalogView hidden={!!song || !!popular} rows={songbookRows} />
-        <LessonView song={song} links={links} />
-        <PopularView active={!!popular} rows={popular?.rows} ranking={popular?.ranking} />
-        <WorkshopView />
-        <SettingsView />
+        <ViewHolder view="catalog" opensOn={opensOn}><CatalogView hidden={opensOn !== 'catalog'} rows={songbookRows} /></ViewHolder>
+        <ViewHolder view="lesson" opensOn={opensOn}><LessonView song={song} links={links} /></ViewHolder>
+        <ViewHolder view="popular" opensOn={opensOn}><PopularView active={opensOn === 'popular'} rows={popular?.rows} ranking={popular?.ranking} /></ViewHolder>
+        <ViewHolder view="workshop" opensOn={opensOn}><WorkshopView /></ViewHolder>
+        <ViewHolder view="settings" opensOn={opensOn}><SettingsView /></ViewHolder>
         <Fragment set:html={siteFooterHtml(import.meta.env.BASE_URL)} />
       </main>
       <Fragment set:html={adSlotHtml('rail')} />

@@ -14,6 +14,7 @@ import { bindStaff, renderTab } from './features/staff';
 import { bindScenes } from './features/scenes';
 import { startCampaign } from './campaign';
 import { startAds } from './ads';
+import { everywhere } from './features/dom';
 
 /** The app's entry: the features own their parts of the page; this wires them in order. */
 startCampaign();
@@ -29,7 +30,7 @@ bindPlayback();
 bindWorkshop();
 bindSongbook();
 bindNavigation();
-for (const icon of document.querySelectorAll<HTMLElement>('[data-thread-icon]')) {
+for (const icon of everywhere('[data-thread-icon]')) {
   icon.innerHTML = threadIcon(icon.dataset.threadIcon as ThreadIcon);
 }
 bindSettings();

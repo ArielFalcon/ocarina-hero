@@ -7,6 +7,17 @@ export type Route =
   | { view: 'catalog' | 'saved' | 'popular' | 'lesson' | 'free' | 'workshop' | 'settings' }
   | { view: 'song'; songId: string };
 
+export const APP_VIEWS = ['catalog', 'popular', 'lesson', 'workshop', 'settings'] as const;
+export type AppView = typeof APP_VIEWS[number];
+
+/**
+ * The views a page holds out of its document until they first show (`ViewHolder.astro`, `mountView`), so every page's
+ * text is its own: all but the one it opens on and the lesson, whose pad and staff the script builds as it starts.
+ */
+export function heldViews(opensOn: AppView): AppView[] {
+  return APP_VIEWS.filter(view => view !== opensOn && view !== 'lesson');
+}
+
 const SONG_PREFIX = 'song/';
 const POPULAR_SEGMENT = 'popular';
 

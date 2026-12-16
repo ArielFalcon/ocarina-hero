@@ -1,4 +1,5 @@
 import { patchIconUrl } from './platform';
+import { everywhere } from './features/dom';
 
 /** Patch icons, one file per name in each console's set (see `assets.patchIcons` in platforms.ts); the tapestry WebP files are rendered from their SVG by scripts/rasterize-icons.ts. */
 export const THREAD_ICONS = [
@@ -75,7 +76,7 @@ export function threadIcon(name: ThreadIcon, extraClass = ''): string {
 
 /** Point every rendered patch icon at the active console's set. */
 export function refreshThreadIcons(): void {
-  for (const image of document.querySelectorAll<HTMLImageElement>('img.thread-icon[data-icon]')) {
+  for (const image of everywhere<HTMLImageElement>('img.thread-icon[data-icon]')) {
     image.src = patchIconUrl(image.dataset.icon!);
   }
 }

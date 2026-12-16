@@ -1,6 +1,6 @@
 import { MAX_BATCH_PLAYS, type PopularityAction } from '../server/popularity';
 import { browserStore, createPlayBatch, type SendResult } from './play-batch';
-import { createPlayThrottle } from './play-throttle';
+import { createPlayThrottle, PLAY_WINDOW_MS } from './play-throttle';
 import { createRankingCache } from './ranking-cache';
 
 export interface PopularEntry { id: string; plays: number }
@@ -10,8 +10,6 @@ const REFRESH_MS = 60_000;
 /** The Vite dev server has no Functions; only built pages (production or `wrangler pages dev`) talk to the API. */
 const enabled = import.meta.env.PROD;
 
-/** A play counts once per song and action in this window. */
-const PLAY_WINDOW_MS = 5 * 60_000;
 const allowPlay = createPlayThrottle(PLAY_WINDOW_MS);
 
 /** Offline, rate limited (429) and server errors are worth retrying; any other refusal is final. */

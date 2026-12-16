@@ -202,6 +202,11 @@ test('the New songs hub lists whole days of additions, newest first, until it ho
   assert.ok(total >= NEW_HUB_MIN_SONGS && total - sizes.at(-1)! < NEW_HUB_MIN_SONGS, 'the last day is the one that reaches the minimum');
   assert.ok(hub.sections.every(section => section.songs.every(song => song.detail === pages.find(page => page.id === song.id)!.meta)), 'a mixed list names each song\'s universe');
   assert.ok(!hub.songIds.some(id => !pages.find(page => page.id === id)!.added), 'launch songs never appear');
+  // The page says how it is built with the figures of this build, never fixed ones.
+  const day = (heading: string) => heading.replace('Added ', '');
+  assert.ok(hub.about![0]!.includes(`at least ${NEW_HUB_MIN_SONGS} songs`));
+  assert.ok(hub.about![0]!.includes(`right now that is ${total} songs added on ${hub.sections.length} days, from ${day(hub.sections.at(-1)!.heading)} to ${day(hub.sections[0]!.heading)}.`));
+  assert.doesNotMatch(hub.about!.join(' '), /[–—]/);
 });
 
 test('the New songs page ranks each day by plays, then title, and lists its songs in that order', () => {
@@ -266,11 +271,10 @@ test('a franchise hub carries its curated introduction, and every introduction n
       assert.doesNotMatch(paragraph, /[–—]/, universe);
     }
   }
-  assert.equal(hubOf('new').about, undefined);
 });
 
-test('every hub but New songs carries a curated paragraph beyond its generated intro', () => {
-  const bare = hubs.filter(hub => hub.kind !== 'new' && !hub.about?.length).map(hub => hub.path);
+test('every hub carries a paragraph beyond its generated intro', () => {
+  const bare = hubs.filter(hub => !hub.about?.length).map(hub => hub.path);
   assert.deepEqual(bare, []);
   for (const hub of hubs.filter(hub => hub.kind === 'category' || hub.kind === 'collection')) assert.doesNotMatch(hub.about!.join(' '), /[–—']/, hub.path);
 });

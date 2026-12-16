@@ -1,6 +1,7 @@
 ---
 import { guideHubs, ZELDA_UNIVERSE } from '../../site/hubs';
 import { assetUrl } from '../../site/site';
+import { infoLinksHtml } from '../../site/info-pages';
 import { hubs, songbook } from '../../site/songs';
 import type { SongCategory } from '../../ui/songbook';
 import { ADS, adSlotHtml } from '../../site/ads';
@@ -66,6 +67,8 @@ const zeldaSongs = songbook.filter(song => song.universe === ZELDA_UNIVERSE).len
         <p>The ocarina has five note buttons, and every version of the game puts them somewhere else: A and the four C buttons on the 1998 Nintendo 64 original, L, R, Y, X and A on the 2011 Nintendo 3DS version, and L, R, A, Y and X on the 2026 Switch 2 remake. On a computer keyboard they start on Q, E, D, A and W. A plus sign joins a button to the bend held with it, the control that moves the note a semitone or a whole tone, and the tabs show the buttons of the version you pick in Settings.</p>
         <p>Every melody is worked out note by note and checked against a second, independent source before it is published. It is then moved up or down as a whole to fit the ocarina, which reaches sixteen half steps with its bends, so every interval stays as in the original. A song whose melody does not fit that range is left out.</p>
         <p>The songbook holds {inCategory('Games')} video game songs, {inCategory('Film')} from films and television, {inCategory('Anime')} from anime, {inCategory('Pop')} pop songs and {inCategory('Classics')} classics, with some songs in more than one group. Of all of them, {zeldaSongs} come from The Legend of Zelda itself, led by the songs of Ocarina of Time and Majora’s Mask.</p>
+        {/* The site footer follows the whole song list; these links keep the information pages on the first screens. */}
+        <nav class="site-links home-links" aria-label="About this site" set:html={infoLinksHtml(import.meta.env.BASE_URL)} />
       </section>
     )}
     <div class="catalog-layout">

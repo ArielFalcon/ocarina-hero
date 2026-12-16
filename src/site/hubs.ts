@@ -113,7 +113,7 @@ export interface Hub {
   readonly h1: string;
   readonly description: string;
   readonly intro: string;
-  /** The curated paragraphs under the intro: the franchise's (`UNIVERSE_INTROS`), the collection's or the category's. */
+  /** The paragraphs under the intro: the franchise's curated ones (`UNIVERSE_INTROS`), the collection's or the category's, or how the New songs list is built. */
   readonly about?: readonly string[];
   /** Where to start: the easiest and hardest songs of the hub, by their measured difficulty. */
   readonly start: string;
@@ -251,12 +251,18 @@ function newSongsHub(pages: readonly SongPage[]): Hub | null {
     count += songs.length;
   }
   if (!sections.length) return null;
+  const day = (heading: string): string => heading.replace(/^Added /, '');
+  const span = sections.length === 1 ? `on ${day(sections[0]!.heading)}` : `on ${sections.length} days, from ${day(sections.at(-1)!.heading)} to ${day(sections[0]!.heading)}`;
   return {
     kind: 'new', path: NEW_PATH, name: 'New songs',
     title: 'New Ocarina of Time Songs: Latest Ocarina Tabs & Notes',
     h1: 'New songs for Ocarina of Time',
     description: describe(`The latest ${plural(count, 'song')} added as ocarina tabs and notes for Ocarina of Time and the remake`, sections.flatMap(section => section.songs.map(song => song.title))),
     intro: 'The songs most recently added to Ocarina Hero, grouped by the day they arrived, the most played first. Open one to listen to it and practice it one passage at a time.',
+    about: [
+      `The list starts from the latest day a song was published and goes back one whole day at a time until it holds at least ${NEW_HUB_MIN_SONGS} songs, so a day is never cut short: right now that is ${plural(count, 'song')} added ${span}. Within a day, the songs played most on Ocarina Hero come first, by the same play counts as the Most popular ranking, and songs with equal counts follow by title.`,
+      'The songs the songbook opened with carry no date and never appear here. A song is published only with its whole melody, worked out note by note and checked against a second, independent source, so every title below opens a complete lesson. Each line names where the song comes from: its franchise, and its artist or version when the songbook lists one.',
+    ],
     start: startLine(listedSongs),
     sections, songIds: idsOf(sections),
   };

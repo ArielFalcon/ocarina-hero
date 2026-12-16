@@ -11,7 +11,7 @@ export interface InfoPage {
 }
 
 const contact = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
-const UPDATED = '1 December 2026';
+const UPDATED = '16 December 2026';
 
 export const ABOUT_PAGE: InfoPage = {
   path: 'about/',
@@ -24,9 +24,13 @@ export const ABOUT_PAGE: InfoPage = {
       'The songbook holds hundreds of melodies: the songs of the game itself, other video game and anime themes, film music, classics and pop hits that fit the ocarina\'s range.',
     ] },
     { heading: 'How the songs are made', paragraphs: [
-      'Each melody starts from an existing transcription, a MIDI file or a score, from which the melody line is selected note by note, apart from the harmony and accompaniment. Its notes and rhythm are then compared with a second, independent source, such as another score or the game\'s own music data, and disagreements are resolved before it is published.',
-      'The melody is then moved up or down as a whole to fit the ocarina, or section by section where the original changes key, so every interval stays as in the original. A song whose recognizable phrase does not fit the ocarina\'s range is left out rather than rewritten note by note.',
-      'The melodies belong to their composers and publishers. Ocarina Hero shows short note sequences so players can practice them; it does not host or sell recordings.',
+      'Every song on Ocarina Hero is an original button arrangement of the song\'s main melody for the ocarina of Ocarina of Time. It starts from an existing transcription, a MIDI file or a score, from which the melody line is selected note by note, apart from the harmony and accompaniment. Its notes and rhythm are then compared with a second, independent source, such as another score or the game\'s own music data, and disagreements are resolved before it is published.',
+      'The arrangement holds the complete melody of the section chosen, such as a main theme, a verse or a chorus, not a short excerpt of it. That melody is moved up or down as a whole to fit the ocarina, or section by section where the original changes key, so every interval stays as in the original. A song whose recognizable phrase does not fit the ocarina\'s range is left out rather than rewritten note by note.',
+      'An arrangement is a list of buttons to press, not a recording. Ocarina Hero hosts no audio of the original songs: the sound of a lesson is generated in your browser from the notes of the tab.',
+    ] },
+    { heading: 'Song rights and removal requests', id: 'rights', paragraphs: [
+      'The songs belong to their composers and publishers, and the names of games, series and characters to their owners. Ocarina Hero is a free fan resource for learning to play them on a video game instrument, with no accounts and nothing to buy.',
+      `If you hold rights to a song and want its arrangement changed or removed, write to ${contact} with the address of its page and the work it belongs to. Valid requests are handled promptly and the content is removed.`,
     ] },
     { heading: 'Who makes it', paragraphs: [
       `Ocarina Hero is an independent project made by ${SITE_OWNER}. It is not affiliated with, endorsed by or sponsored by Nintendo. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo.`,
@@ -118,8 +122,8 @@ export const TERMS_PAGE: InfoPage = {
       `Ocarina Hero is free to use for personal practice and entertainment. You may not copy the songbook in bulk, resell it, or use automated tools to load the site in a way that harms it. These terms were last updated on ${UPDATED}.`,
     ] },
     { heading: 'Songs and rights', paragraphs: [
-      'The melodies shown on Ocarina Hero belong to their composers and publishers. The site presents short, simplified note sequences of them as button tabs for practice on a video game instrument, and does not host or sell recordings.',
-      `If you hold rights to a song and want it changed or removed, write to ${contact} with the song's page address and the reason. Valid requests are handled promptly.`,
+      'The songs shown on Ocarina Hero belong to their composers and publishers. Each one appears as an original button arrangement of its main melody for practice on a video game instrument: the complete melody of the section chosen, written as the buttons to press. The site hosts no recordings of the songs and sells nothing; the sound of a lesson is generated in your browser from the notes of the tab.',
+      `If you hold rights to a song and want its arrangement changed or removed, write to ${contact} with the address of its page and the work it belongs to. Valid requests are handled promptly and the content is removed.`,
     ] },
     { heading: 'Trademarks', paragraphs: [
       'Ocarina Hero is not affiliated with, endorsed by or sponsored by Nintendo. The Legend of Zelda, Ocarina of Time and other names are trademarks of their owners, used only to say which game the tabs are for.',

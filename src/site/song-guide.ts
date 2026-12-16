@@ -3,7 +3,7 @@ import { noteCost } from '../core/difficulty';
 import type { Note } from '../core/ir';
 import { PITCHES, pitchById } from '../core/pitches';
 import { buttonLabel, noteInstruction, schemeBendLabel } from '../core/tab';
-import { plural } from './hubs';
+import { listed, plural } from './hubs';
 
 /** The arrangement a guide describes, split into the passages the lesson shows. */
 export interface GuideInput {
@@ -27,7 +27,6 @@ export interface BendTally extends Tally {
  */
 export interface SongGuide {
   readonly noteCount: number;
-  readonly passageCount: number;
   /** First and last note of each passage, counted from 1 in playing order. */
   readonly spans: readonly (readonly [first: number, last: number])[];
   readonly tempoBpm: number;
@@ -108,7 +107,7 @@ export function songGuide({ notes, tempoBpm, passages, scheme = SWITCH_CONTROLS 
   });
 
   return {
-    noteCount: notes.length, passageCount: passages.length,
+    noteCount: notes.length,
     spans: passages.map(indices => { const at = indices.map(index => positionOf.get(index)!); return [Math.min(...at), Math.max(...at)] as const; }),
     tempoBpm: Math.round(tempoBpm), seconds,
     buttons: buttons.filter(button => button.count).sort(byCount), unusedButtons: buttons.filter(button => !button.count).map(button => button.label),
@@ -119,11 +118,6 @@ export function songGuide({ notes, tempoBpm, passages, scheme = SWITCH_CONTROLS 
 }
 
 const sentence = (text: string): string => text[0]!.toUpperCase() + text.slice(1);
-
-/** "A", "A and B", "A, B and C". */
-function listed(items: readonly string[]): string {
-  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
-}
 
 type Repeat = SongGuide['repeats'][number];
 

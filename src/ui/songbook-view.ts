@@ -208,7 +208,6 @@ export class SongbookView {
     this.count = root.querySelector('#catalog-count')!;
     this.rail = root.querySelector('#letter-rail')!;
     this.bubble = root.querySelector('#letter-bubble')!;
-    // Not `root.closest`: on a page that opens on another view the Songbook is not in the page yet (`mountView`).
     this.scroller = must('#main-content');
     this.reset = root.querySelector('#reset-search')!;
     this.filters = root.querySelector('#catalog-filters')!;

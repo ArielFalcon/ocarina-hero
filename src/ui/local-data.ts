@@ -11,8 +11,8 @@ export const SAVED_STORAGE = 'ocarina.saved.v1';
 export const LOCAL_DATA_KEYS = [SAVED_STORAGE, PROGRESS_STORAGE, KEY_BINDINGS_STORAGE, PREFERENCES_STORAGE, PLATFORM_STORAGE, PENDING_PLAYS_STORAGE, NEW_SONGS_STORAGE] as const;
 
 /**
- * Keys an earlier version wrote and nothing reads any more (the donation system, removed on 16 Dec 2026): the
- * supporter state in local storage and the session's support meter in session storage.
+ * Keys an earlier version wrote and nothing reads any more: the supporter state in local storage and the session's
+ * support meter in session storage.
  */
 const RETIRED_LOCAL_KEYS = ['ocarina.supporter.v1'] as const;
 const RETIRED_SESSION_KEYS = ['ocarina.support-session.v1'] as const;

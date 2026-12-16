@@ -1,14 +1,13 @@
 ---
 import { songArticleHtml, songCardsHtml, songIntroHtml } from '../../site/song-article';
 import type { SongPage, SongPageLinks } from '../../site/song-pages';
-import { adSlotHtml, pageAds } from '../../site/ads';
+import { ADS, adSlotHtml, type AdsConfig } from '../../site/ads';
 import { serverPatchIcon } from '../../site/site';
 
-interface Props { song?: SongPage; links?: SongPageLinks }
-const { song, links } = Astro.props;
+interface Props { song?: SongPage; links?: SongPageLinks; /** The ad configuration of the page (`pageAds`). */ ads?: AdsConfig }
+const { song, links, ads = ADS } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const Title = song ? 'h1' : 'h2';
-const ads = pageAds({ songId: song?.id });
 const intro = song ? songIntroHtml(song) : '';
 ---
 <section id="lesson-view" class="view lesson-view" data-scene-stage aria-labelledby="lesson-title" hidden={!song}>

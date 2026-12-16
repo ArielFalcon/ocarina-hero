@@ -55,7 +55,7 @@ const ads = pageAds({ songId: song?.id });
           </span>
         </header>
         <ViewHolder view="catalog" opensOn={opensOn}><CatalogView hidden={opensOn !== 'catalog'} rows={songbookRows} ads={ads} /></ViewHolder>
-        <ViewHolder view="lesson" opensOn={opensOn}><LessonView song={song} links={links} /></ViewHolder>
+        <ViewHolder view="lesson" opensOn={opensOn}><LessonView song={song} links={links} ads={ads} /></ViewHolder>
         <ViewHolder view="popular" opensOn={opensOn}><PopularView active={opensOn === 'popular'} rows={popular?.rows} ranking={popular?.ranking} ads={ads} /></ViewHolder>
         <ViewHolder view="workshop" opensOn={opensOn}><WorkshopView /></ViewHolder>
         <ViewHolder view="settings" opensOn={opensOn}><SettingsView /></ViewHolder>

@@ -3,9 +3,8 @@ import { beaconBodies, createUsageLog, type FollowedSuggestion, type MoveVia, ty
 import { arrivalEntry, BANNER_ARMS, createViewTimer, DAY_MS, handoffFor, measuredView, songOfView, widthBand } from '../core/view-time';
 import { MAX_BATCH_VIEWS } from '../server/view-time';
 import { documentArrival } from './arrival';
-import { parseLocation } from './route';
+import { parseLocation, type AppView } from './route';
 import { currentVisit, handOff, takeHandoff } from './session-history';
-import type { AppView } from './features/state';
 
 const ENDPOINT = '/api/view-time';
 /** The Vite dev server has no Functions; only built pages talk to the API. */

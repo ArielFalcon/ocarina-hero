@@ -134,7 +134,7 @@ const byTitle = (a: { title: string }, b: { title: string }): number => a.title.
 const aboutOf = (universe: string): { about?: readonly string[] } => UNIVERSE_INTROS[universe] ? { about: [UNIVERSE_INTROS[universe]].flat() } : {};
 
 /** "A", "A and B", "A, B and C". */
-const listed = (titles: readonly string[]): string => titles.length > 1 ? `${titles.slice(0, -1).join(', ')} and ${titles.at(-1)}` : titles[0] ?? '';
+export const listed = (titles: readonly string[]): string => titles.length > 1 ? `${titles.slice(0, -1).join(', ')} and ${titles.at(-1)}` : titles[0] ?? '';
 
 /** How many songs of each end of the difficulty range a hub names. */
 const START_SONGS = 3;

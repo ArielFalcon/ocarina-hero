@@ -25,8 +25,6 @@ export interface Source {
   readonly analysis?: AudioSourceAnalysis;
 }
 
-export type { AppView } from '../route';
-
 export const APP_BASE = import.meta.env.BASE_URL;
 
 export const engine = new OcarinaEngine(() => platform().tuning);

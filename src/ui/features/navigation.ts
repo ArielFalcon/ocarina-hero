@@ -1,5 +1,5 @@
 import type { DemoTrack } from '../../core/demo';
-import { APP_VIEWS, parseLocation, popularPath, songDocumentTitle, songPath } from '../route';
+import { APP_VIEWS, type AppView, parseLocation, popularPath, songDocumentTitle, songPath } from '../route';
 import { POPULAR_TITLE } from '../../site/popular';
 import { songTitleQualifier, type SongbookEntry } from '../songbook';
 import { reportPlay } from '../popularity';
@@ -9,7 +9,7 @@ import { MOBILE_BANNER } from '../../site/ads';
 import { countsAsOpen, documentArrival, readSongbookPlace, restoresSongbookPlace, SONGBOOK_PLACE_STORAGE, type SongbookPlace } from '../arrival';
 import { readStored, sessionStore, writeStored } from '../storage';
 import { markOpened } from '../progress';
-import { APP_BASE, type AppView, state } from './state';
+import { APP_BASE, state } from './state';
 import { mountView, must } from './dom';
 import { isImporting, loadWorkshopTools, setWorkshopStatus } from './workshop';
 import { clearActive, controls, watchGamepads } from './pad';

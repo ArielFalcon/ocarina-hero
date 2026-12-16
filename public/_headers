@@ -37,8 +37,6 @@ https://:project.pages.dev/*
 # before turning ad units on, and whenever the console shows a blocked Google address, test and
 # extend it (docs/project-notes.md, "Ads (AdSense)"). frame-ancestors and X-Frame-Options decide who
 # may frame this site, not which frames it shows, so they stay closed.
-# Permissions-Policy no longer names browsing-topics: Chrome 159 reports it as an unrecognised feature,
-# so the entry restricted nothing there and only logged a warning on every page.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.gstatic.com; media-src 'self' blob:; connect-src 'self' https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; frame-src 'self' https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload

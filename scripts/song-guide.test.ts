@@ -64,7 +64,7 @@ test('repeats name each passage by the notes it spans, read consecutive runs as 
 });
 
 const base: SongGuide = {
-  noteCount: 20, passageCount: 4, spans: [[1, 5], [6, 10], [11, 15], [16, 20]], tempoBpm: 120, seconds: 75,
+  noteCount: 20, spans: [[1, 5], [6, 10], [11, 15], [16, 20]], tempoBpm: 120, seconds: 75,
   buttons: [{ label: 'A', count: 8 }, { label: 'R', count: 7 }, { label: 'L', count: 5 }], unusedButtons: ['Y', 'X'],
   bentCount: 11, bends: [{ label: 'Stick down', count: 9, buttons: ['L', 'A'] }, { label: 'D-pad up', count: 2, buttons: ['R'] }],
   range: { semitones: 7, low: 'L + Stick down', high: 'A' },
@@ -97,7 +97,7 @@ test('every song gets its own guide, written without dashes, and its passages ma
   const pages = createSongbookEntries(DEMOS).map(songPageOf);
   const texts = pages.map(page => {
     assert.ok(page.guide, page.id);
-    assert.equal(page.guide.passageCount, page.passageCount, page.id);
+    assert.equal(page.guide.spans.length, page.passageCount, page.id);
     return guideFacts(page.guide).flat().join(' ');
   });
   assert.ok(texts.every(text => !/[–—]/.test(text)));

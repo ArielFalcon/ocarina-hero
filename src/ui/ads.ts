@@ -5,7 +5,7 @@
  * collapse the empty ones. Play views get none. Every function is a no-op unless the build has ads on
  * (`__ADS__`), so with ads off the minifier drops this module's ad code from the bundles.
  */
-import { ADS, MOBILE_BANNER, mobileBannerArm, AD_FILL_TIMEOUT_MS, AD_REQUEST_MARGINS, adRequestBudget, adRequestObserverInit, adsLoaderUrl, adSlotHtml, loaderInHead, adSlotState, adWithinReach, type AdPlacement } from '../site/ads';
+import { ADS, MOBILE_BANNER, pageHasAds, mobileBannerArm, AD_FILL_TIMEOUT_MS, AD_REQUEST_MARGINS, adRequestBudget, adRequestObserverInit, adsLoaderUrl, adSlotHtml, loaderInHead, adSlotState, adWithinReach, type AdPlacement } from '../site/ads';
 import { readStored, sessionStore, writeStored, type StorageLike } from './storage';
 import { parseLocation } from './route';
 import { everywhere, must } from './features/dom';
@@ -22,6 +22,19 @@ const requestedAt = new Map<Element, number>();
 let loaderAdded = false;
 let loaderFailed = false;
 let songDocument = false;
+
+let pageAllowsAds: boolean | undefined;
+/**
+ * Whether the document may request ads: the one built for an ad-free song (`AD_FREE_SONGS`) carries no loader and
+ * never asks for an ad, whatever view it shows later. Read from the address the document loaded at.
+ */
+function documentHasAds(): boolean {
+  if (pageAllowsAds === undefined) {
+    const route = parseLocation(import.meta.env.BASE_URL, location.pathname, location.hash);
+    pageAllowsAds = pageHasAds({ songId: route.view === 'song' ? route.songId : null });
+  }
+  return pageAllowsAds;
+}
 
 export function chooseMobileBanner(storage: StorageLike | null = sessionStore() ?? null, random = Math.random): 'fixed' | 'responsive' | null {
   const key = 'ocarina.mobile-banner.v1';
@@ -128,7 +141,7 @@ function request(unit: HTMLElement): void {
  * it is on the page; once a redraw has removed it, its place stays empty rather than ask for another ad.
  */
 export function feedAdHtml(index: number): string | null {
-  if (!__ADS__) return null;
+  if (!__ADS__ || !documentHasAds()) return null;
   if (requestedFeed.get(index)?.isConnected === false) return null;
   const slot = adSlotHtml('feed', ADS);
   return slot && `<div class="feed-ad" data-feed-ad="${index}">${slot}</div>`;
@@ -136,7 +149,7 @@ export function feedAdHtml(index: number): string | null {
 
 /** Start the slots: each is requested as it nears the screen. */
 export function startAds(): void {
-  if (!__ADS__) return;
+  if (!__ADS__ || !documentHasAds()) return;
   configureMobileBanner();
   // Hidden slots (another view, a phone or wide layout's twin, the rail below its threshold) never intersect; an empty
   // in-feed place is watched by its own box.

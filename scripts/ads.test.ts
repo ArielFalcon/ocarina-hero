@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { AD_FILL_TIMEOUT_MS, AD_PLACEMENTS, AD_RAIL, AD_REQUEST_LIMITS, AD_REQUEST_MARGINS, AD_SIZES, mobileBannerArm, adRequestBudget, adRequestObserverInit, adsLoaderHtml, adsLoaderUrl, adSlotHtml, adSlotState, type AdsConfig, adWithinReach, feedAdPositions, loaderInHead } from '../src/site/ads';
+import { AD_FILL_TIMEOUT_MS, AD_PLACEMENTS, AD_RAIL, AD_REQUEST_LIMITS, AD_REQUEST_MARGINS, AD_SIZES, mobileBannerArm, adRequestBudget, adRequestObserverInit, adsLoaderHtml, adsLoaderUrl, AD_FREE_SONGS, pageAds, adSlotHtml, adSlotState, type AdsConfig, adWithinReach, feedAdPositions, loaderInHead } from '../src/site/ads';
 import { chooseMobileBanner } from '../src/ui/ads';
+import { DEMOS } from './catalogue-loader';
 
 const SLOTS = { 'song-banner': '1111111111', 'song-rect': '2222222222', 'list-top': '3333333333', feed: '4444444444', rail: '5555555555' };
 const ON: AdsConfig = { enabled: true, siteCode: true, client: 'ca-pub-0000000000000001', slots: SLOTS };
@@ -140,6 +141,26 @@ test('the AdSense code goes in the head once, with or without ad units, and only
     assert.equal(adsLoaderHtml(off), '');
     assert.equal(loaderInHead(off), false);
   }
+});
+
+test('the page of an ad-free song carries no AdSense code and no ad unit; every other page keeps its own', () => {
+  const [song] = [...AD_FREE_SONGS];
+  assert.ok(song, 'the fixture needs an ad-free song');
+  const quiet = pageAds({ songId: song }, ON);
+  assert.equal(adsLoaderHtml(quiet), '');
+  for (const placement of AD_PLACEMENTS) assert.equal(adSlotHtml(placement, quiet), '', placement);
+  for (const page of [{ songId: 'song-of-storms' }, { songId: undefined }, {}]) assert.equal(pageAds(page, ON), ON);
+  assert.equal(adsLoaderHtml(pageAds({ noindex: true }, ON)), '', 'a page kept out of search has no ad code either');
+  // A renamed or removed song must not leave a stale id that silently protects nothing.
+  const ids = new Set(DEMOS.map(demo => demo.id));
+  assert.deepEqual([...AD_FREE_SONGS].filter(id => !ids.has(id)), []);
+  // Every loader and slot a page builds takes the page's configuration, never the site's directly.
+  for (const file of ['components/Head.astro', 'layouts/AppShell.astro', 'components/views/LessonView.astro', 'components/views/CatalogView.astro', 'components/views/PopularView.astro']) {
+    const markup = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8').split('---').slice(2).join('---');
+    assert.doesNotMatch(markup, /adsLoaderHtml\(\)|adSlotHtml\('[a-z-]+'\)|\bADS\b/, file);
+  }
+  const page = readFileSync(new URL('../src/ui/ads.ts', import.meta.url), 'utf8');
+  assert.match(page, /export function startAds\(\): void \{\n  if \(!__ADS__ \|\| !documentHasAds\(\)\) return;/, 'the page script requests nothing on that document');
 });
 
 test('the Content-Security-Policy lets the AdSense loader, its requests and its frames through and opens nothing else', () => {

@@ -1,13 +1,14 @@
 ---
 import { songArticleHtml, songCardsHtml, songIntroHtml } from '../../site/song-article';
 import type { SongPage, SongPageLinks } from '../../site/song-pages';
-import { ADS, adSlotHtml } from '../../site/ads';
+import { adSlotHtml, pageAds } from '../../site/ads';
 import { serverPatchIcon } from '../../site/site';
 
 interface Props { song?: SongPage; links?: SongPageLinks }
 const { song, links } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const Title = song ? 'h1' : 'h2';
+const ads = pageAds({ songId: song?.id });
 const intro = song ? songIntroHtml(song) : '';
 ---
 <section id="lesson-view" class="view lesson-view" data-scene-stage aria-labelledby="lesson-title" hidden={!song}>
@@ -24,7 +25,7 @@ const intro = song ? songIntroHtml(song) : '';
         <div class="field passage-field"><label for="passage">Passage</label><span class="input-frame select-frame"><select id="passage"></select><span class="select-chevron" aria-hidden="true"></span></span></div>
         <button id="next-passage" class="action passage-arrow" type="button" aria-label="Next passage"><span class="stitched-label">Next</span><span data-thread-icon="next"></span></button>
       </div>
-      {song && <Fragment set:html={adSlotHtml('song-banner', ADS, 'lesson')} />}
+      {song && <Fragment set:html={adSlotHtml('song-banner', ads, 'lesson')} />}
       <div id="tab" class:list={['tab', { 'has-modifiers': song?.staffModifiers ?? true }]}></div>
       <button id="song-map" class="song-map" type="button" aria-haspopup="dialog" aria-controls="sheet-dialog" aria-label="See every note of the song" hidden={!song}><span class="song-map-track" aria-hidden="true"></span><span data-thread-icon="notebook"></span></button>
       <div id="song-progress" hidden={!song}><div class="progress-heading"><span id="progress-caption" class="stitched-label">Song progress</span><span id="progress-percent">0%</span></div><div class="progress-track"><progress id="progress" value="0" max="1" aria-label="Song position"></progress></div><p id="progress-label" class="meta">{song && `0 / ${song.noteCount} notes`}</p></div>
@@ -46,7 +47,7 @@ const intro = song ? songIntroHtml(song) : '';
         <h2 id="up-next-title" class="stitched-label">Up next</h2>
         <div id="up-next-cards" set:html={songCardsHtml(links?.upNext ?? [], base)} />
       </section>
-      {song && <Fragment set:html={adSlotHtml('song-rect')} />}
+      {song && <Fragment set:html={adSlotHtml('song-rect', ads)} />}
       <div class="scene-slot scene-band" data-scene-slot="band" aria-hidden="true"></div>
       <details class="lesson-options">
         <summary>Arrangement</summary>

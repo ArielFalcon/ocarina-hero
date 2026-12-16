@@ -4,7 +4,8 @@
  * nothing refreshes them.
  * While `enabled` is false the build carries no ad unit, no ad markup and no reserved space. The AdSense code of every
  * page's `<head>` is a separate switch (`siteCode`): it lets AdSense review and recognise the site and places no ad by
- * itself while Auto ads are off in the AdSense account. Activation steps (slot ids, Content-Security-Policy, consent)
+ * itself while Auto ads are off in the AdSense account. A page takes its configuration from `pageAds`, which turns both
+ * off on the pages of `AD_FREE_SONGS`. Activation steps (slot ids, Content-Security-Policy, consent)
  * are in docs/project-notes.md, "Ads (AdSense)".
  */
 import { ADSENSE_CLIENT } from './config';
@@ -43,6 +44,22 @@ export const ADS: AdsConfig = {
   client: ADSENSE_CLIENT,
   slots: { 'song-banner': '3309166839', 'song-rect': '', 'list-top': '', feed: '', rail: '' },
 };
+
+/**
+ * Songs whose pages carry no ad code and no ad unit, by id. They stay in the songbook, but their subject is one that
+ * Google's Publisher Policies keep ads away from (sensitive events), so nothing of AdSense loads on their pages.
+ */
+export const AD_FREE_SONGS: ReadonlySet<string> = new Set(['catalogue-we-are-charlie-kirk']);
+
+/** Whether a page may carry ads: not one kept out of search (it has no content of its own), not the page of an ad-free song. */
+export function pageHasAds(page: { readonly songId?: string | null; readonly noindex?: boolean }): boolean {
+  return !page.noindex && !(page.songId && AD_FREE_SONGS.has(page.songId));
+}
+
+/** The ad configuration a page is built with: `config`, or everything off where `pageHasAds` says no. Every loader and slot of a page takes it. */
+export function pageAds(page: Parameters<typeof pageHasAds>[0], config: AdsConfig = ADS): AdsConfig {
+  return pageHasAds(page) ? config : { ...config, enabled: false, siteCode: false };
+}
 
 /** The active stage and its independently reportable units determine the format for this tab. */
 export function mobileBannerArm(stage: MobileBannerStage, fixedSlot: string, responsiveSlot: string, choose: () => 'fixed' | 'responsive' | null) {

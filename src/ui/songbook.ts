@@ -637,10 +637,17 @@ export function letterAnchors(entries: readonly SongbookEntry[]): LetterAnchor[]
   return anchors;
 }
 
-export function filterSongbook(entries: readonly SongbookEntry[], options: {
+export interface SongbookFilter {
   query?: string; category?: SongCategory; universe?: string; savedIds?: ReadonlySet<string>; onlySaved?: boolean;
   difficulty?: DifficultyLevel;
-}): SongbookEntry[] {
+}
+
+/** Whether the filter narrows the list at all: a typed search, a category, Saved, a universe or a difficulty. */
+export function narrowsSongbook(filter: SongbookFilter): boolean {
+  return !!filter.query?.trim() || (!!filter.category && filter.category !== 'All') || !!filter.universe || !!filter.onlySaved || !!filter.difficulty;
+}
+
+export function filterSongbook(entries: readonly SongbookEntry[], options: SongbookFilter): SongbookEntry[] {
   const attempts = searchAttempts(options.query ?? '');
   const candidates = entries.filter((entry) => {
     if (options.category && options.category !== 'All' && !entry.categories.includes(options.category)) return false;

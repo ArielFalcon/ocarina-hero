@@ -990,7 +990,8 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
 /* The home's introduction: under the search and filters, above the list; it steps aside while a search is typed. */
 .home-intro { margin: 4px 0 22px; }
 .home-intro p { max-width: 70ch; }
-.has-query .home-intro { display: none; }
+/* A narrowed list starts right under the filters: the introduction belongs to the whole songbook. */
+.is-narrowed .home-intro { display: none; }
 @media (min-width: 800px) {
   .home-intro { columns: 2; column-gap: 32px; }
   .home-intro :is(h2, .home-links) { column-span: all; }

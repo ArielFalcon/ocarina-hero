@@ -1,5 +1,5 @@
 import { threadIcon, type ThreadIcon } from './thread-icons';
-import { createSongbookEntries, sortSongbook, filterSongbook, letterAnchors, listPatch, listUniverses, songMeta, universeLabel, type ListMarkup, type SongbookEntry, type SongCategory } from './songbook';
+import { createSongbookEntries, sortSongbook, filterSongbook, letterAnchors, listPatch, listUniverses, narrowsSongbook, songMeta, universeLabel, type ListMarkup, type SongbookEntry, type SongbookFilter, type SongCategory } from './songbook';
 import type { DemoTrack, TrackSummary } from '../core/demo';
 import { DIFFICULTY_LEVELS, type DifficultyLevel } from '../core/difficulty';
 import { gameSongs } from './featured';
@@ -527,23 +527,26 @@ export class SongbookView {
     const focused = this.list.contains(document.activeElement) ? document.activeElement as HTMLElement : null;
     const focusedIndex = focused ? [...this.list.querySelectorAll(FOCUSABLE_ROW_CONTROLS)].indexOf(focused) : -1;
     const focusedId = focused?.dataset.save ?? focused?.dataset.quickPlay ?? focused?.dataset.song;
-    this.root.classList.toggle('has-query', !!this.search.value.trim());
     const step = DIFFICULTY_STEPS.indexOf(this.difficulty);
     this.difficultyRange.value = String(step);
     this.difficultyRange.setAttribute('aria-valuetext', this.difficulty ? DIFFICULTY_NAMES[this.difficulty] : 'Any difficulty');
     for (const element of this.root.querySelectorAll<HTMLElement>('.difficulty-step')) element.classList.toggle('is-current', Number(element.dataset.step) === step);
     const name = DIFFICULTY_NAMES[this.difficulty];
     this.difficultyFold.toggle.innerHTML = `${sealHtml(this.difficulty ? 'music' : 'songbook', this.difficulty, 'mini-seal')}<span class="universe-name">${this.difficulty ? name : 'Any difficulty'}</span><span class="universe-chevron" aria-hidden="true"></span><span class="visually-hidden">, change difficulty</span>`;
-    const result = filterSongbook(this.entries, { query: this.search.value, category: this.category, universe: this.universe, onlySaved: this.onlySaved, savedIds: this.saved, difficulty: this.difficulty || undefined });
+    const filter: SongbookFilter = { query: this.search.value, category: this.category, universe: this.universe, onlySaved: this.onlySaved, savedIds: this.saved, difficulty: this.difficulty || undefined };
+    const narrowed = narrowsSongbook(filter);
+    this.root.classList.toggle('has-query', !!this.search.value.trim());
+    this.root.classList.toggle('is-narrowed', narrowed);
+    const result = filterSongbook(this.entries, filter);
     this.noteSearch(this.search.value, !result.length && !this.universe && !this.onlySaved && this.category === 'All' && !this.difficulty);
     this.count.textContent = `${result.length} ${result.length === 1 ? 'melody' : 'melodies'}${this.sessionOnly ? ' · Saves last for this session only' : ''}`;
-    this.reset.hidden = !this.search.value && !this.universe && !this.onlySaved && this.category === 'All' && !this.difficulty;
+    this.reset.hidden = !narrowed;
     const anchors = new Map(letterAnchors(result).map(anchor => [anchor.id, anchor.letter]));
     const progress = this.callbacks.progress();
     const completed = completedIds(progress);
     this.fresh = newSongIds(this.entries, this.newState, progress, localDay(Date.now()));
     this.requestNewPlays();
-    const shelves = this.reset.hidden && result.length > 0;
+    const shelves = !narrowed && result.length > 0;
     this.writeList({
       resume: shelves ? this.resumeShelfHtml(progress, completed) : null,
       rows: result.length ? [...shelves ? this.featuredShelvesHtml(completed) : [], ...this.withFeedAds(result.map(entry => this.rowHtml(entry, completed, anchors.get(entry.id))), shelves ? result.map(entry => anchors.get(entry.id)) : [])] : [`<p class="empty">${this.onlySaved && !this.savedCount() ? `No saved songs yet. Tap ${threadIcon('heart-empty', 'inline-icon')}<span class="visually-hidden">the heart</span> next to a song to keep it here.` : 'No melodies found. Try another title or clear your filters.'}</p>`],

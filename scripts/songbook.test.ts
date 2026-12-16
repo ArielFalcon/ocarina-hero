@@ -3,7 +3,7 @@ import test from 'node:test';
 import type { DemoTrack } from '../src/core/demo';
 import { DEMOS } from './catalogue-loader';
 import { searchForm, withinOneEdit } from '../src/core/search-text';
-import { createSongbookEntries, filterSongbook, letterAnchors, listPatch, listUniverses, songMeta } from '../src/ui/songbook';
+import { createSongbookEntries, filterSongbook, letterAnchors, listPatch, listUniverses, narrowsSongbook, songMeta } from '../src/ui/songbook';
 
 const entries = createSongbookEntries(DEMOS);
 const ids = (result: ReturnType<typeof filterSongbook>) => result.map((entry) => entry.id);
@@ -17,6 +17,13 @@ test('search ignores spaces between title words and forgives one wrong letter on
   assert.deepEqual(ids(filterSongbook(entries, { query: 'gerudo valley' })), ['catalogue-gerudo-valley']);
   // A loose word cannot rescue a query whose other word matches nothing.
   assert.deepEqual(ids(filterSongbook(entries, { query: 'zelsa xyzzy' })), []);
+});
+
+test('a list is narrowed by a typed search, a category, Saved, a universe or a difficulty, and by nothing else', () => {
+  for (const filter of [{ query: 'storms' }, { category: 'Pop' }, { onlySaved: true }, { universe: 'Naruto' }, { difficulty: 'easy' }] as const) {
+    assert.equal(narrowsSongbook(filter), true, JSON.stringify(filter));
+  }
+  assert.equal(narrowsSongbook({ query: '  ', category: 'All', universe: '', onlySaved: false, savedIds: new Set(['saved-but-not-filtered']), difficulty: undefined }), false);
 });
 
 test('search folds apostrophes and punctuation the same way on both sides', () => {

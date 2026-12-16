@@ -78,7 +78,9 @@ test('songs players may also like come first as cards', () => {
 test('the curated intro is its own block for the title, whole in the markup with a native toggle, and the article does not repeat it', () => {
   const intro = SONG_INTROS['catalogue-megalovania']!;
   const html = songIntroHtml('catalogue-megalovania');
-  assert.ok(html.startsWith(`<p class="song-intro-text">${escapeHtml(intro)}</p>`));
+  const paragraphs = intro.split('\n\n');
+  assert.ok(paragraphs.length > 1, 'fixture needs a multi-paragraph intro');
+  assert.ok(html.startsWith(`<div class="song-intro-text">${paragraphs.map(text => `<p>${escapeHtml(text)}</p>`).join('')}</div>`));
   assert.match(html, /<label class="song-intro-more"><input type="checkbox"[^>]*><span>Read more<\/span><\/label>$/);
   assert.equal(songIntroHtml('no-intro'), '');
   assert.ok(!songArticleHtml({ ...article, id: 'catalogue-megalovania' }, related, '/').includes(escapeHtml(intro).slice(0, 40)));

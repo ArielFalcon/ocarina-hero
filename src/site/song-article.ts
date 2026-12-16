@@ -23,7 +23,8 @@ export interface SongArticle {
 /** The song's curated introduction for under its title, whole in the markup; its checkbox only lifts the line clamp. Empty when the song has none. */
 export function songIntroHtml(id: string): string {
   const intro = SONG_INTROS[id];
-  return intro ? `<p class="song-intro-text">${escapeHtml(intro)}</p><label class="song-intro-more"><input type="checkbox" autocomplete="off" /><span>Read more</span></label>` : '';
+  const paragraphs = intro?.split(/\n\n+/).map(text => `<p>${escapeHtml(text)}</p>`).join('');
+  return intro ? `<div class="song-intro-text">${paragraphs}</div><label class="song-intro-more"><input type="checkbox" autocomplete="off" /><span>Read more</span></label>` : '';
 }
 
 /** What the song is, then how its arrangement is played, measured from its notes. */

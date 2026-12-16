@@ -102,12 +102,13 @@ test('every song gets its own guide, written without dashes, and its passages ma
   assert.equal(new Set(texts).size, texts.length);
 });
 
-test('every curated intro belongs to a song of the catalogue and is two to four plain sentences', () => {
-  const ids = new Set(createSongbookEntries(DEMOS).map(entry => entry.id));
+test('every song of the catalogue has a curated intro of 90 to 230 words in at most three plain paragraphs', () => {
+  const ids = createSongbookEntries(DEMOS).map(entry => entry.id);
+  assert.deepEqual(Object.keys(SONG_INTROS).sort(), [...ids].sort());
   for (const [id, intro] of Object.entries(SONG_INTROS)) {
-    assert.ok(ids.has(id), id);
-    const sentences = intro.split(/(?<=[.!?])\s+(?=[A-Z])/).length;
-    assert.ok(sentences >= 2 && sentences <= 4, `${id}: ${sentences} sentences`);
-    assert.doesNotMatch(intro, /[–—]/, id);
+    const words = intro.split(/\s+/).length;
+    assert.ok(words >= 90 && words <= 230, `${id}: ${words} words`);
+    assert.ok(intro.split('\n\n').length <= 3, id);
+    assert.doesNotMatch(intro, /[–—<>]|(?<!\n)\n(?!\n)|\n\n\n/, id);
   }
 });

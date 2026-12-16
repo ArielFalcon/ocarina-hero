@@ -1,24 +1,29 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
-import { RELATED_SHOWN, songArticleHtml, songCardsHtml, songSummary, type SongArticle } from '../src/site/song-article';
+import { RELATED_SHOWN, songArticleHtml, songCardsHtml, songFacts, type SongArticle } from '../src/site/song-article';
 import { songGuide } from '../src/site/song-guide';
-import { SONG_INTROS } from '../src/site/song-intros';
 import { relatedSongs, songGroups, songPageOf } from '../src/site/song-pages';
 import { createSongbookEntries } from '../src/ui/songbook';
 
 const article: SongArticle = { id: 'song-of-storms', title: 'Song of "Storms" & Rain', universe: 'The Legend of <Zelda>', version: 'Ocarina of Time', noteCount: 23, passageCount: 1, difficulty: 'medium', tab: 'L + D-pad up, R <b>' };
 const related = [{ id: 'zeldas-lullaby', title: 'Zelda’s <Lullaby>', meta: 'Zelda · Ocarina of Time' }];
 
-test('the summary states the song, its version, size and difficulty from its own data', () => {
-  assert.equal(songSummary(article), 'Song of "Storms" & Rain (Ocarina of Time) from The Legend of <Zelda>: 23 notes in 1 passage, Medium difficulty.');
-  assert.equal(songSummary({ ...article, version: undefined, noteCount: 1, passageCount: 3 }), 'Song of "Storms" & Rain from The Legend of <Zelda>: 1 note in 3 passages, Medium difficulty.');
+const links = (count: number, prefix: string) => Array.from({ length: count }, (_, index) => ({ id: `${prefix}-${index}`, title: `Song ${index}`, meta: 'Zelda' }));
+const linked = (html: string) => [...html.matchAll(/data-song-link="([^"]+)"/g)].map(match => match[1]);
+
+test('the facts open with what the song is, leave out a version it lacks, then add what its notes measure', () => {
+  assert.deepEqual(songFacts(article), [['Universe', 'The Legend of <Zelda>'], ['Version', 'Ocarina of Time'], ['Difficulty', 'Medium'], ['Notes', '23'], ['Passages', '1']]);
+  const guide = songGuide({ notes: [{ pitch: 'A4', startBeat: 0, durationBeats: 1 }, { pitch: 'B4', bend: 1, startBeat: 1, durationBeats: 1 }], tempoBpm: 60, passages: [[0, 1]] });
+  const facts = songFacts({ ...article, version: undefined, guide });
+  assert.deepEqual(facts.slice(0, 5), [['Universe', 'The Legend of <Zelda>'], ['Difficulty', 'Medium'], ['Notes', '23'], ['Passages', '1'], ['Tempo', '60 BPM']]);
+  assert.deepEqual(facts.find(([label]) => label === 'Bends'), ['Bends', 'D-pad up (1, on Y)']);
 });
 
-test('the article shows the tab and the summary as text, escaped', () => {
+test('the article shows the facts as a table and the tab as text, escaped', () => {
   const html = songArticleHtml(article, related, '/');
+  assert.ok(html.includes('<dl class="song-guide-facts"><div><dt>Universe</dt><dd>The Legend of &lt;Zelda&gt;</dd></div><div><dt>Version</dt><dd>Ocarina of Time</dd></div>'));
   assert.ok(html.includes('<p id="tab-text" class="tab-text">L + D-pad up, R &lt;b&gt;</p>'));
-  assert.ok(html.includes('Song of &quot;Storms&quot; &amp; Rain (Ocarina of Time) from The Legend of &lt;Zelda&gt;'));
   assert.doesNotMatch(html, /<b>|<Zelda>/);
 });
 
@@ -36,48 +41,37 @@ test('a bundled song page feeds the article with its opening arrangement and nev
   const page = pages.find(candidate => candidate.id === 'lullaby-trigger')!;
   const others = relatedSongs(songGroups(entries), page);
   const html = songArticleHtml(page, others, '/');
-  assert.ok(html.includes(`${page.noteCount} notes in ${page.passageCount} passages`));
+  assert.ok(html.includes(`<dt>Notes</dt><dd>${page.noteCount}</dd>`) && html.includes(`<dt>Passages</dt><dd>${page.passageCount}</dd>`));
   assert.ok(html.includes(page.tab.replace(/&/g, '&amp;')));
-  assert.ok(!others.some(link => link.id === page.id) && others.every(link => html.includes(`href="/song/${link.id}/"`)));
+  assert.ok(others.length > RELATED_SHOWN && !others.some(link => link.id === page.id));
+  assert.deepEqual(linked(html), others.slice(0, RELATED_SHOWN).map(link => link.id));
 });
 
-test('the tab stays open under a keyword heading; related songs fold under one closed disclosure, past the first cards under "Show N more"', () => {
-  const links = Array.from({ length: RELATED_SHOWN + 2 }, (_, index) => ({ id: `song-${index}`, title: `Song ${index}`, meta: 'Zelda' }));
-  const html = songArticleHtml(article, links, '/');
-  const [opened, disclosed] = html.split('<details class="song-about">');
-  assert.ok(opened!.startsWith('<section class="song-tab"><h2 class="stitched-label">Song of &quot;Storms&quot; &amp; Rain ocarina tab</h2>'));
-  assert.ok(opened!.includes('id="tab-text"') && !disclosed!.includes('id="tab-text"'));
-  assert.ok(!opened!.includes('data-song-link'), 'related songs are folded, not open');
-  assert.doesNotMatch(html, /<details[^>]* open/);
-  const [shown, folded] = html.split('<details class="song-cards-more"><summary>Show 2 more</summary>');
-  assert.ok(folded !== undefined);
-  assert.ok(links.slice(0, RELATED_SHOWN).every(link => shown!.includes(`data-song-link="${link.id}"`)));
-  assert.ok(links.slice(RELATED_SHOWN).every(link => !shown!.includes(`data-song-link="${link.id}"`) && folded.includes(`data-song-link="${link.id}"`)));
-  assert.doesNotMatch(songArticleHtml(article, links.slice(0, RELATED_SHOWN), '/'), /song-cards-more/);
+test('everything is open, in order: the facts under one heading, the tab, then the related songs', () => {
+  const html = songArticleHtml(article, related, '/');
+  assert.ok(html.startsWith('<section class="song-guide"><h2 class="stitched-label">How to play Song of &quot;Storms&quot; &amp; Rain</h2><dl class="song-guide-facts">'));
+  const tab = html.indexOf('<section class="song-tab"><h2 class="stitched-label">Song of &quot;Storms&quot; &amp; Rain ocarina tab</h2><p id="tab-text"');
+  assert.ok(tab > 0 && tab < html.indexOf('<section class="song-related">') && html.indexOf('<section class="song-related">') < html.indexOf('data-song-link'));
+  assert.doesNotMatch(html, /<details|hidden/);
 });
 
-test('songs players may also like come first as cards, and the hint counts every linked song', () => {
+test('the article links at most RELATED_SHOWN songs: the first of each list, and a single list fills them all', () => {
+  const liked = links(6, 'liked');
+  const universe = links(RELATED_SHOWN + 2, 'universe');
+  assert.deepEqual(linked(songArticleHtml(article, universe, '/', liked)), [...liked.slice(0, 4), ...universe.slice(0, 4)].map(link => link.id));
+  assert.deepEqual(linked(songArticleHtml(article, universe, '/', liked.slice(0, 1))), [liked[0]!, ...universe.slice(0, RELATED_SHOWN - 1)].map(link => link.id));
+  assert.deepEqual(linked(songArticleHtml(article, universe, '/')), universe.slice(0, RELATED_SHOWN).map(link => link.id));
+  assert.deepEqual(linked(songArticleHtml(article, [], '/', links(RELATED_SHOWN + 1, 'liked'))).length, RELATED_SHOWN);
+});
+
+test('songs players may also like come first as cards', () => {
   const alsoLike = [{ id: 'tapion', title: 'Tapion’s Theme', meta: 'Dragon Ball Z' }];
   const html = songArticleHtml(article, related, '/', alsoLike);
   const [before, after] = html.split('<h2 class="stitched-label">You may also like</h2>');
   assert.ok(after !== undefined && !before!.includes('data-song-link'));
   assert.ok(after.indexOf('data-song-link="tapion"') < after.indexOf('More The Legend of &lt;Zelda&gt; songs'));
-  assert.ok(html.includes('<span class="song-about-title">More songs</span><span class="song-about-hint">2 related songs</span>'));
   assert.doesNotMatch(songArticleHtml(article, related, '/'), /You may also like/);
   assert.equal(songCardsHtml(alsoLike, '/sub/'), '<ul class="song-cards"><li><a class="song-card" href="/sub/song/tapion/" data-song-link="tapion" data-astro-prefetch><span class="song-card-title">Tapion’s Theme</span><span class="song-card-meta">Dragon Ball Z</span></a></li></ul>');
-});
-
-test('the guide and the curated intro stay open first, escaped', () => {
-  const guide = songGuide({ notes: [{ pitch: 'A4', startBeat: 0, durationBeats: 1 }, { pitch: 'B4', bend: 1, startBeat: 1, durationBeats: 1 }], tempoBpm: 60, passages: [[0, 1]] });
-  const html = songArticleHtml({ ...article, id: 'catalogue-megalovania', guide }, related, '/');
-  const [open, folded] = html.split('<details class="song-about">');
-  assert.ok(folded !== undefined);
-  assert.ok(open!.startsWith(`<section class="song-guide"><h2 class="stitched-label">How to play Song of &quot;Storms&quot; &amp; Rain</h2><p class="song-intro">${SONG_INTROS['catalogue-megalovania']}</p>`));
-  assert.ok(open!.includes('<dt>Bends</dt><dd>D-pad up (1, on Y)</dd>') && open!.includes('<strong>Practice tip:</strong>'));
-  assert.ok(!folded.includes('song-guide'));
-  assert.match(songArticleHtml({ ...article, id: 'catalogue-megalovania' }, [], '/'), /^<section class="song-guide"><h2 class="stitched-label">About Song of &quot;Storms&quot; &amp; Rain<\/h2><p class="song-intro">/);
-  assert.doesNotMatch(songArticleHtml({ ...article, id: 'no-intro' }, [], '/'), /song-guide/);
-  assert.ok(open!.indexOf('song-guide') < open!.indexOf('song-tab'), 'the guide comes before the tab');
 });
 
 test('the article links the song\'s home hub by name, and none when it has no indexable hub', () => {

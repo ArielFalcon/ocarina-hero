@@ -503,27 +503,17 @@ progress::-moz-progress-bar { background: transparent; }
 .song-article { grid-column: 1 / -1; position: relative; margin-top: 20px; padding-top: 22px; font-size: 16px; min-width: 0; }
 .song-article::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--thread-rule); pointer-events: none; }
 .song-article h2 { font-size: 21px; margin: 0 0 8px; }
-.song-article :is(h2, .song-cards-more):not(:first-child) { margin-top: 20px; }
+.song-article h2:not(:first-child) { margin-top: 20px; }
 .song-article p { margin: 0 0 8px; }
-/* The guide and the tab stay open: a readable measure, the facts as a two-column list, the tip set off by a seam. */
+/* The facts and the tab stay open at a readable measure; the facts are a two-column table with a seam under each row. */
 .song-guide, .song-tab { max-width: 72ch; margin-bottom: 16px; line-height: 1.45; }
-.song-intro { color: var(--text); }
-.song-guide-text { color: var(--muted); }
-.song-guide-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 12px 0; }
+.song-guide-facts { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); margin: 0; }
 .song-guide-facts > div { display: contents; }
-.song-guide-facts dt { color: var(--accent); }
-.song-guide-facts dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
-.song-article .song-guide-tip { margin: 12px 0 0; padding-left: 12px; border-left: 2px dashed var(--line); color: var(--text); }
-.song-guide-tip strong { font-weight: 400; color: var(--accent); }
-@media (max-width: 479px) { .song-guide-facts { grid-template-columns: minmax(0, 1fr); row-gap: 0; } .song-guide-facts dd { margin-bottom: 6px; } }
-/* Folded, the article is one line under the lesson; open, it lists the tab and the related songs as cards. */
-.song-about > summary { flex-wrap: wrap; column-gap: 12px; row-gap: 0; min-height: 48px; padding: 4px 0; }
-.song-about-title { font-size: 19px; color: var(--text); }
-.song-about-hint { margin-right: auto; font-size: 15px; color: var(--muted); }
-.song-about-body { padding: 8px 0 4px; }
+.song-guide-facts :is(dt, dd) { margin: 0; padding: 5px 0; border-bottom: 1px dashed var(--line); overflow-wrap: anywhere; }
+.song-guide-facts dt { padding-right: 16px; color: var(--accent); }
+.song-guide-facts dd { color: var(--text); }
+.song-guide-facts > div:last-child :is(dt, dd) { border-bottom: 0; }
 .song-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 8px; }
-.song-cards-more > summary { font-size: 16px; }
-.song-cards-more > .song-cards { padding-top: 4px; }
 .song-card { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 100%; min-height: 56px; padding: 8px 12px; border-radius: 6px; background-color: var(--bg); background-image: var(--weave); box-shadow: var(--slot-recess); color: var(--text); text-decoration: none; }
 .song-card:focus-visible { outline-offset: 3px; }
 .song-card-title { font-size: 16px; line-height: 1.2; overflow-wrap: break-word; }
@@ -534,7 +524,6 @@ progress::-moz-progress-bar { background: transparent; }
 .up-next h2 { font-size: 17px; margin: 0 0 8px; }
 .up-next .song-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .up-next .song-card-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.song-summary { color: var(--muted); }
 .song-links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); column-gap: 24px; }
 .song-links li { display: flex; flex-wrap: wrap; align-items: center; column-gap: .4em; min-height: 44px; min-width: 0; }
 .song-links a, .song-home a { text-decoration-color: #b48d4a; }

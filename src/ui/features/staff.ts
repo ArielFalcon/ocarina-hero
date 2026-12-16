@@ -260,7 +260,7 @@ function articleLinks(entry: SongbookEntry): ArticleLinks {
 
 let articleHtml = '';
 
-/** The text under the player (summary, tab, related songs): written by the same renderer the page is built with, only for a song of the songbook. */
+/** The text under the player (facts, tab, related songs): written by the same renderer the page is built with, only for a song of the songbook. */
 function renderSongArticle(): void {
   if (awaitingSong()) return;
   const article = must('#song-article');
@@ -274,10 +274,7 @@ function renderSongArticle(): void {
   }, links.related, APP_BASE, links.alsoLike, links.home);
   if (html === articleHtml) return;
   articleHtml = html;
-  // A new arrangement rewrites the text; the disclosures the player opened stay open.
-  const opened = [...article.querySelectorAll('details')].map(details => details.open);
   article.innerHTML = html;
-  article.querySelectorAll('details').forEach((details, index) => { details.open = opened[index] ?? false; });
   tabText = must<HTMLParagraphElement>('#tab-text');
 }
 

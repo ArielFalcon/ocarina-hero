@@ -93,7 +93,7 @@ test('in season one Christmas song joins the picks, not three, unless the curren
 test('the difficulty target follows practice: completed songs push it up, struggles pull it down', () => {
   const ladder = [pop('easy', 'E', 2), pop('mid', 'M', 4), pop('hard', 'H', 6), pop('anchor', 'A', 4), pop('struggled', 'S', 4), pop('done', 'D', 4)];
   const top = (visit: SuggestionContext['visit']) => rank(ladder, { currentId: 'anchor', visit }, 1)[0]?.song.id;
-  assert.equal(top([{ id: 'anchor', outcome: 'opened' }]), 'mid', 'without practice the current difficulty is the target');
+  assert.equal(rank(ladder, { currentId: 'anchor', visit: [{ id: 'anchor', outcome: 'opened' }] }, 1)[0]?.song.difficulty.score, 4, 'without practice the current difficulty is the target');
   assert.equal(top([{ id: 'anchor', outcome: 'completed' }, { id: 'done', outcome: 'completed' }, { id: 'struggled', outcome: 'completed' }, { id: 'x', outcome: 'completed' }]), 'hard');
   assert.equal(top([{ id: 'anchor', outcome: 'practiced' }, { id: 'struggled', outcome: 'practiced' }]), 'easy');
   const step = rank(ladder, { currentId: 'anchor', visit: [{ id: 'anchor', outcome: 'completed' }, { id: 'done', outcome: 'completed' }, { id: 'struggled', outcome: 'completed' }, { id: 'x', outcome: 'completed' }] }, 1)[0];
@@ -124,12 +124,13 @@ test('Christmas songs are boosted from November 15 to January 6 inclusive and he
 test('unseen songs and saved unfinished ones rise; songs completed in an earlier visit sink', () => {
   const songs = [pop('current', 'C'), pop('done', 'D'), pop('opened', 'O'), pop('kept', 'K'), pop('fresh', 'F')];
   const history = { done: { completed: true, openedAt: 1 }, opened: { completed: false, openedAt: 1 }, kept: { completed: false, openedAt: 1 } };
-  assert.deepEqual(ids(rank(songs, { currentId: 'current', history, saved: new Set(['kept']) }, 4)), ['kept', 'fresh', 'opened', 'done']);
+  const ranked = ids(rank(songs, { currentId: 'current', history, saved: new Set(['kept']) }, 4));
+  assert.deepEqual([ranked.slice(0, 2).sort(), ranked.slice(2)], [['fresh', 'kept'], ['opened', 'done']]);
 });
 
 test('the same category links songs, but a shared "Traditional" credit is no artist relation', () => {
   const classic = (id: string, artist: string): Song => song(id, 'Classics', { categories: ['Classics'], artist });
-  const songs = [classic('current', 'Traditional'), song('anime', 'Naruto', { categories: ['Anime'] }), classic('mozart', 'Mozart'), classic('folk', 'Traditional')];
+  const songs = [classic('current', 'Traditional'), song('anime', 'Naruto', { categories: ['Anime'] }), classic('mozart', 'Mozart'), classic('trad-folk', 'Traditional')];
   const [first] = rank(songs, { currentId: 'current' });
   assert.deepEqual([first?.song.id, first?.reason], ['mozart', { kind: 'category', category: 'Classics' }]);
 });

@@ -165,8 +165,8 @@ export function suggestSongs<T extends SuggestionSong>(songs: readonly T[], cont
     return { song: x, score: affinity + fit + popularity + novelty + season + bounce + noise, reason: strength > 0 ? dominant : fallback };
   };
 
-  // Stable: equal scores keep the catalogue order.
-  const ranked = songs.filter(song => !excluded.has(song.id)).map(score).sort((a, b) => b.score - a.score);
+  // Equal scores rank by id, so the order the songs arrive in (the catalogue's at build, by title in the app) never changes the picks.
+  const ranked = songs.filter(song => !excluded.has(song.id)).map(score).sort((a, b) => b.score - a.score || (a.song.id < b.song.id ? -1 : a.song.id > b.song.id ? 1 : 0));
   const picks: Scored<T>[] = [];
 
   // Slot A, "more of this": the game's next song, else the best song of the same franchise, artist or pair.

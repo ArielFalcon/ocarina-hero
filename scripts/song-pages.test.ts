@@ -155,6 +155,13 @@ test('a song page links ranked, deterministic suggestions: its franchise first, 
   assert.ok(entries.every(entry => songPageLinks(entries, entry.id).upNext.every(link => !/[\u2013\u2014]/.test(link.meta))), 'no dashes in the reasons');
 });
 
+test('a song page links the same songs whatever order the songbook arrives in: the build reads it in catalogue order, the app by title', () => {
+  const built = createSongbookEntries(DEMOS);
+  const inApp = sortSongbook(built);
+  assert.notDeepEqual(inApp.map(entry => entry.id), built.map(entry => entry.id), 'the two orders differ');
+  for (const entry of built) assert.deepEqual(songPageLinks(inApp, entry.id), songPageLinks(built, entry.id), entry.id);
+});
+
 test('the home page renders the songbook list as song links before any script runs, as the app draws it on a first visit', () => {
   const songs = createSongbookEntries(DEMOS);
   const groups = songGroups(songs);

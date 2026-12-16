@@ -9,8 +9,7 @@ import { songMapHtml, staffClef, staffTokenHtml } from '../staff';
 import { threadIcon } from '../thread-icons';
 import { instruction, platform, tabInstructions } from '../platform';
 import type { SongbookEntry } from '../songbook';
-import { songArticleHtml, songIntroHtml } from '../../site/song-article';
-import { songGuide } from '../../site/song-guide';
+import { articleMeasures, songArticleHtml } from '../../site/song-article';
 import { songHomeHub } from '../../site/hubs';
 import { rankedVisit, renderUpNext } from './suggestions';
 import { relatedSongs, songGroups, songPageLinks, type SongGroup, type SongPageLinks } from '../../site/song-pages';
@@ -50,7 +49,6 @@ export function bindStaff(): void {
     capacity = next;
     renderTab(anchor);
     renderLessonMeta();
-    renderSongArticle();
   }).observe(tab);
 }
 
@@ -63,7 +61,8 @@ export function renderTab(anchor?: number): void {
   playButton.disabled = isImporting() || recorded.length === 0;
   state.passages = createPassages(recorded, state.current?.tempoBpm ?? FREE_PLAY_TEMPO_BPM, state.current?.phraseStarts, capacity, desktop.matches);
   if (anchor !== undefined) state.passageIndex = Math.max(0, state.passages.findIndex(indices => indices.includes(anchor)));
-  if (tabText) tabText.textContent = currentTabText();
+  const text = currentTabText();
+  if (tabText && tabText.textContent !== text) tabText.textContent = text;
   state.passageIndex = Math.max(0, Math.min(state.passageIndex, state.passages.length - 1));
   const modifiers = staffHasModifiers(state.current ? recorded : null);
   tab.classList.toggle('has-modifiers', modifiers);
@@ -258,45 +257,35 @@ function articleLinks(entry: SongbookEntry): ArticleLinks {
   return pageLinksCache.links;
 }
 
-let introHtml = '';
-
-/** The curated introduction under the title, written by the renderer the page is built with; a new song starts folded again. */
-function renderSongIntro(): void {
-  const intro = must('#song-intro');
-  const html = state.selectedEntry && state.current ? songIntroHtml(state.selectedEntry.id) : '';
-  intro.hidden = !html;
-  if (html === introHtml) return;
-  introHtml = html;
-  intro.innerHTML = html;
-  syncIntroToggle();
-}
-
-/** "Read more" shows only while the folded introduction is cut short: a text that fits whole has nothing to unfold. */
-function syncIntroToggle(): void {
-  const text = document.querySelector('.song-intro-text');
-  const more = document.querySelector<HTMLElement>('.song-intro-more');
-  if (!text || !more || more.querySelector('input')!.checked) return;
-  more.hidden = text.scrollHeight <= text.clientHeight;
-}
-new ResizeObserver(syncIntroToggle).observe(must('#song-intro'));
+/** The introduction the page was built with, when it is a song's page. The app never writes it: it shows while the lesson is on that song. */
+const songIntro = document.querySelector<HTMLElement>('#song-intro');
 
 let articleHtml = '';
 
-/** The text around the player (introduction, facts, tab, related songs): written by the same renderer the page is built with, only for a song of the songbook. */
+/**
+ * The facts, tab and related songs under the player, written by the same renderer the page is built with, only for a
+ * song of the songbook. Nothing in it depends on the screen, so on a first visit it equals the built markup and the
+ * page keeps that; it is written again only when a setting changes what it states (the buttons of the chosen version
+ * of the game, bends, simplified ornaments) or the visit lists other related songs.
+ */
 function renderSongArticle(): void {
   if (awaitingSong()) return;
-  renderSongIntro();
+  const entry = state.current ? state.selectedEntry : null;
+  if (songIntro) songIntro.hidden = entry?.id !== songIntro.dataset.song;
   const article = must('#song-article');
-  article.hidden = !state.selectedEntry || !state.current;
-  if (!state.selectedEntry || !state.current) return;
-  const links = articleLinks(state.selectedEntry);
+  article.hidden = !entry;
+  if (!entry || !state.current) return;
+  const links = articleLinks(entry);
   const html = songArticleHtml({
-    id: state.selectedEntry.id, title: state.selectedEntry.title, universe: state.selectedEntry.universe, version: state.selectedEntry.version,
-    noteCount: recorded.length, passageCount: state.passages.length, difficulty: state.selectedEntry.difficulty.level, tab: currentTabText(),
-    guide: songGuide({ notes: recorded, tempoBpm: state.current.tempoBpm, passages: state.passages, scheme: platform().controls }),
+    id: entry.id, title: entry.title, universe: entry.universe, version: entry.version, difficulty: entry.difficulty.level, tab: currentTabText(),
+    ...articleMeasures(recorded, state.current.tempoBpm, state.current.phraseStarts, platform().controls),
   }, links.related, APP_BASE, links.alsoLike, links.home);
   if (html === articleHtml) return;
   articleHtml = html;
+  // Compared as the browser serializes both, since the built markup and this string escape text differently.
+  const next = document.createElement('template');
+  next.innerHTML = html;
+  if (next.innerHTML === article.innerHTML) return;
   article.innerHTML = html;
   tabText = must<HTMLParagraphElement>('#tab-text');
 }

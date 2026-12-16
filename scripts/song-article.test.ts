@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
-import { RELATED_SHOWN, songArticleHtml, songCardsHtml, songFacts, songIntroHtml, type SongArticle } from '../src/site/song-article';
+import { readFileSync } from 'node:fs';
+import { articleMeasures, RELATED_SHOWN, songArticleHtml, songCardsHtml, songFacts, songIntroHtml, type SongArticle } from '../src/site/song-article';
 import { songGuide } from '../src/site/song-guide';
 import { SONG_INTROS } from '../src/site/song-intros';
 import { escapeHtml, relatedSongs, songGroups, songPageOf } from '../src/site/song-pages';
-import { createSongbookEntries } from '../src/ui/songbook';
+import { createPassages } from '../src/ui/lesson';
+import { createSongbookEntries, openingNotes } from '../src/ui/songbook';
+
+const source = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
 
 const article: SongArticle = { id: 'song-of-storms', title: 'Song of "Storms" & Rain', universe: 'The Legend of <Zelda>', version: 'Ocarina of Time', noteCount: 23, passageCount: 1, difficulty: 'medium', tab: 'L + D-pad up, R <b>' };
 const related = [{ id: 'zeldas-lullaby', title: 'Zelda’s <Lullaby>', meta: 'Zelda · Ocarina of Time' }];
@@ -75,15 +79,44 @@ test('songs players may also like come first as cards', () => {
   assert.equal(songCardsHtml(alsoLike, '/sub/'), '<ul class="song-cards"><li><a class="song-card" href="/sub/song/tapion/" data-song-link="tapion" data-astro-prefetch><span class="song-card-title">Tapion’s Theme</span><span class="song-card-meta">Dragon Ball Z</span></a></li></ul>');
 });
 
-test('the curated intro is its own block for the title, whole in the markup with a native toggle, and the article does not repeat it', () => {
+test('the curated intro is an open section of its own: an About heading, then every paragraph, with nothing to unfold', () => {
   const intro = SONG_INTROS['catalogue-megalovania']!;
-  const html = songIntroHtml('catalogue-megalovania');
   const paragraphs = intro.split('\n\n');
   assert.ok(paragraphs.length > 1, 'fixture needs a multi-paragraph intro');
-  assert.ok(html.startsWith(`<div class="song-intro-text">${paragraphs.map(text => `<p>${escapeHtml(text)}</p>`).join('')}</div>`));
-  assert.match(html, /<label class="song-intro-more"><input type="checkbox"[^>]*><span>Read more<\/span><\/label>$/);
-  assert.equal(songIntroHtml('no-intro'), '');
+  assert.equal(songIntroHtml({ id: 'catalogue-megalovania', title: 'Megalo "vania"' }),
+    `<h2 id="song-intro-title" class="stitched-label">About Megalo &quot;vania&quot;</h2>${paragraphs.map(text => `<p>${escapeHtml(text)}</p>`).join('')}`);
+  assert.equal(songIntroHtml({ id: 'no-intro', title: 'None' }), '');
   assert.ok(!songArticleHtml({ ...article, id: 'catalogue-megalovania' }, related, '/').includes(escapeHtml(intro).slice(0, 40)));
+});
+
+test('the intro follows the player and precedes the facts, outside the title block and the article the app rewrites', () => {
+  const view = source('components/views/LessonView.astro');
+  const heading = view.slice(view.indexOf('<div class="lesson-heading">'), view.indexOf('<div id="song-modes"'));
+  assert.ok(!heading.includes('intro'), 'nothing between the title and the player');
+  const intro = view.indexOf('<section id="song-intro"');
+  assert.ok(intro > view.indexOf('</dialog>') && intro < view.indexOf('<section id="song-article"'));
+});
+
+test('the app never draws the intros, so its script does not carry their text', () => {
+  const app = source('ui/features/staff.ts') + source('ui/features/suggestions.ts');
+  assert.doesNotMatch(app, /songIntroHtml|song-intros/);
+});
+
+test('the article measures a song over its own passages, whatever screen shows the lesson', () => {
+  const song = createSongbookEntries(DEMOS).find(entry => entry.id === 'catalogue-megalovania')!;
+  const page = songPageOf(song);
+  const notes = openingNotes(song.track);
+  const measures = articleMeasures(notes, song.track.tempoBpm, song.track.phraseStarts);
+  // A wide lesson staff packs the same notes into fewer passages; the article does not follow it.
+  const wide = createPassages(notes, song.track.tempoBpm, song.track.phraseStarts, 16, true);
+  assert.ok(wide.length < measures.passageCount, 'fixture needs a song whose passages depend on the staff width');
+  assert.equal(measures.passageCount, createPassages(notes, song.track.tempoBpm, song.track.phraseStarts).length);
+  assert.deepEqual(songFacts({ ...page, ...measures }), songFacts(page), 'the app states the facts of the built page');
+  // The app measures with the same function and never with the passages of its own staff.
+  const render = source('ui/features/staff.ts');
+  const body = render.slice(render.indexOf('function renderSongArticle'), render.indexOf('export function updateLessonHeading'));
+  assert.match(body, /articleMeasures\(/);
+  assert.doesNotMatch(body, /state\.passages/);
 });
 
 test('the article links the song\'s home hub by name, and none when it has no indexable hub', () => {

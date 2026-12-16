@@ -1,13 +1,14 @@
 import type { DifficultyLevel } from '../core/difficulty';
 import type { DemoTrack } from '../core/demo';
 import { toTabText } from '../core/tab';
-import { createPassages, lessonDetails, staffHasModifiers } from '../ui/lesson';
+import { lessonDetails, staffHasModifiers } from '../ui/lesson';
 import { DESCRIPTION_LIMIT, popularPath, qualifiedSongName, songDocumentTitle, songPath } from '../ui/route';
 import { GENERIC_UNIVERSES } from '../core/suggestions';
 import { songSuggestions, suggestionLink } from '../ui/song-affinity';
 import { openingNotes, songMeta, songTitleQualifier, type SongbookEntry } from '../ui/songbook';
 import { hubUrl, plural, songHomeHub, ZELDA_UNIVERSE, type Hub, type HubLink } from './hubs';
-import { songGuide, type SongGuide } from './song-guide';
+import { articleMeasures } from './song-article';
+import type { SongGuide } from './song-guide';
 import { websiteNode, type PageHead } from './site';
 import type { ThreadIcon } from '../ui/thread-icons';
 
@@ -44,8 +45,7 @@ export interface SongPage {
 
 export function songPageOf(song: SongbookEntry & { track: DemoTrack }): SongPage {
   const notes = openingNotes(song.track);
-  const passages = createPassages(notes, song.track.tempoBpm, song.track.phraseStarts);
-  const passageCount = passages.length;
+  const { passageCount, guide } = articleMeasures(notes, song.track.tempoBpm, song.track.phraseStarts);
   return {
     id: song.id,
     title: song.title,
@@ -56,7 +56,7 @@ export function songPageOf(song: SongbookEntry & { track: DemoTrack }): SongPage
     details: lessonDetails(song.version, notes.length, passageCount).join(' · '),
     version: song.version, artist: song.artist, collections: song.collections ?? [], categories: song.categories, noteCount: notes.length, passageCount, staffModifiers: staffHasModifiers(notes), difficulty: song.difficulty.level,
     tab: toTabText(notes, song.track.beatsPerBar, song.track.tempoBpm, { noteSeparator: ', ' }),
-    guide: songGuide({ notes, tempoBpm: song.track.tempoBpm, passages }),
+    guide,
     ...song.added && { added: song.added },
   };
 }

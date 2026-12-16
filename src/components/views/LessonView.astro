@@ -8,11 +8,11 @@ interface Props { song?: SongPage; links?: SongPageLinks }
 const { song, links } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const Title = song ? 'h1' : 'h2';
-const intro = song ? songIntroHtml(song.id) : '';
+const intro = song ? songIntroHtml(song) : '';
 ---
 <section id="lesson-view" class="view lesson-view" data-scene-stage aria-labelledby="lesson-title" hidden={!song}>
   <div class="lesson-top"><button class="text-button back-link" type="button" data-view-link="catalog"><span data-thread-icon="back"></span><span class="back-label"> Songbook</span></button><span class="lesson-actions"><button id="share-song" class="text-button" type="button" aria-label="Share link to this song" hidden><span data-thread-icon="share"></span><span class="share-label">Share</span></button><button id="save-song" class="text-button" type="button" aria-pressed="false" hidden>Save song</button></span></div>
-  <div class="lesson-heading"><p id="lesson-universe" class="eyebrow stitched-label"><Fragment set:html={serverPatchIcon(song?.icon ?? 'music')} />{song?.universe ?? 'Your instrument'}</p><Title id="lesson-title" class="view-title embroidered">{song?.title ?? 'Free play'}</Title><p id="lesson-meta" class="subtitle stitched-label">{song?.details ?? 'Make a little music.'}</p><div id="song-intro" class="song-intro" hidden={!intro} set:html={intro} /><span class="scene-slot" data-scene-slot="heading" aria-hidden="true"></span></div>
+  <div class="lesson-heading"><p id="lesson-universe" class="eyebrow stitched-label"><Fragment set:html={serverPatchIcon(song?.icon ?? 'music')} />{song?.universe ?? 'Your instrument'}</p><Title id="lesson-title" class="view-title embroidered">{song?.title ?? 'Free play'}</Title><p id="lesson-meta" class="subtitle stitched-label">{song?.details ?? 'Make a little music.'}</p><span class="scene-slot" data-scene-slot="heading" aria-hidden="true"></span></div>
   <div id="song-modes" class="mode-switch" role="group" aria-label="Learning mode" hidden={!song}>
     <button id="listen-mode" class="action" type="button" aria-pressed="true"><span class="stitched-label">Listen</span></button>
     <button id="practice-mode" class="action" type="button" aria-pressed="false"><span class="stitched-label">Practice</span></button>
@@ -69,5 +69,7 @@ const intro = song ? songIntroHtml(song.id) : '';
     <div class="sheet-head"><h2 id="sheet-title" class="sheet-title embroidered">All notes</h2><p id="sheet-meta" class="sheet-meta"></p><button id="sheet-close" class="patch-button sheet-close" type="button" aria-label="Close"><span data-thread-icon="close"></span></button></div>
     <div id="sheet-body" class="sheet-body"><div id="sheet" class="sheet"></div></div>
   </dialog>
+  {/* The song's introduction, written once by the build: the app only hides it when the lesson leaves the song (data-song). */}
+  {song && intro && <section id="song-intro" class="song-article song-intro" aria-labelledby="song-intro-title" data-song={song.id} set:html={intro} />}
   <section id="song-article" class="song-article" aria-label="About this song" hidden={!song} set:html={song && songArticleHtml(song, links?.related ?? [], base, links?.alsoLike, links?.home)} />
 </section>

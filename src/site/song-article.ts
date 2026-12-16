@@ -1,7 +1,10 @@
+import type { ControlScheme } from '../core/control-schemes';
 import { difficultyName, type DifficultyLevel } from '../core/difficulty';
+import type { Note } from '../core/ir';
+import { createPassages } from '../ui/lesson';
 import { songPath } from '../ui/route';
 import type { HubLink } from './hubs';
-import { guideFacts, type GuideFact, type SongGuide } from './song-guide';
+import { guideFacts, songGuide, type GuideFact, type SongGuide } from './song-guide';
 import { SONG_INTROS } from './song-intros';
 import { escapeHtml, type SongLink } from './song-pages';
 
@@ -20,11 +23,25 @@ export interface SongArticle {
   readonly guide?: SongGuide;
 }
 
-/** The song's curated introduction for under its title, whole in the markup; its checkbox only lifts the line clamp. Empty when the song has none. */
-export function songIntroHtml(id: string): string {
-  const intro = SONG_INTROS[id];
-  const paragraphs = intro?.split(/\n\n+/).map(text => `<p>${escapeHtml(text)}</p>`).join('');
-  return intro ? `<div class="song-intro-text">${paragraphs}</div><label class="song-intro-more"><input type="checkbox" autocomplete="off" /><span>Read more</span></label>` : '';
+/**
+ * The song's curated introduction as an open section of its own, every paragraph in the markup under an "About" heading
+ * (`#song-intro-title`). Only the built page renders it: the app never draws it again, so the texts stay out of its script.
+ * Empty when the song has none.
+ */
+export function songIntroHtml(song: Pick<SongArticle, 'id' | 'title'>): string {
+  const intro = SONG_INTROS[song.id];
+  if (!intro) return '';
+  return `<h2 id="song-intro-title" class="stitched-label">About ${escapeHtml(song.title)}</h2>${intro.split(/\n\n+/).map(text => `<p>${escapeHtml(text)}</p>`).join('')}`;
+}
+
+/**
+ * What the article measures from an arrangement's notes. Its passages are the song's own: its phrases in windows of five
+ * notes, as a phone's lesson shows them, never the windows of the reader's screen. The built page and the app both
+ * measure with this, so the article states the same facts at every width.
+ */
+export function articleMeasures(notes: readonly Note[], tempoBpm: number, phraseStarts?: readonly number[], scheme?: ControlScheme): Pick<SongArticle, 'noteCount' | 'passageCount' | 'guide'> {
+  const passages = createPassages(notes, tempoBpm, phraseStarts);
+  return { noteCount: notes.length, passageCount: passages.length, guide: songGuide({ notes, tempoBpm, passages, scheme }) };
 }
 
 /** What the song is, then how its arrangement is played, measured from its notes. */
@@ -52,8 +69,9 @@ const ALSO_LIKE_SHOWN = 4;
 /**
  * The content of a song page below the lesson, all of it open so readers and crawlers find it without opening anything:
  * the song's facts as a table, its text tab, then a short list of related songs with the links to its hub and the songbook.
- * The curated introduction is not here: it sits under the title (`songIntroHtml`).
- * The page renders it on the server; the app renders it again with the same function when another song opens.
+ * The curated introduction is not here: it is the section before this one (`songIntroHtml`).
+ * The page renders it on the server; the app renders it again with the same function when a setting changes what it states
+ * (the buttons of another version of the game, bends, simplified ornaments).
  * `base` is the deployment base path, which ends with a slash.
  */
 export function songArticleHtml(song: SongArticle, related: readonly SongLink[], base: string, alsoLike: readonly SongLink[] = [], home: HubLink | null = null): string {

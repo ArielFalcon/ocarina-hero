@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { AD_FILL_TIMEOUT_MS, AD_PLACEMENTS, AD_RAIL, AD_REQUEST_LIMITS, AD_REQUEST_MARGINS, AD_SIZES, mobileBannerArm, adRequestBudget, adRequestObserverInit, adSlotHtml, adSlotState, type AdsConfig, adWithinReach, feedAdPositions } from '../src/site/ads';
+import { AD_FILL_TIMEOUT_MS, AD_PLACEMENTS, AD_RAIL, AD_REQUEST_LIMITS, AD_REQUEST_MARGINS, AD_SIZES, mobileBannerArm, adRequestBudget, adRequestObserverInit, adsLoaderHtml, adsLoaderUrl, adSlotHtml, adSlotState, type AdsConfig, adWithinReach, feedAdPositions, loaderInHead } from '../src/site/ads';
 import { chooseMobileBanner } from '../src/ui/ads';
 
 const SLOTS = { 'song-banner': '1111111111', 'song-rect': '2222222222', 'list-top': '3333333333', feed: '4444444444', rail: '5555555555' };
-const ON: AdsConfig = { enabled: true, client: 'ca-pub-0000000000000001', slots: SLOTS };
+const ON: AdsConfig = { enabled: true, siteCode: true, client: 'ca-pub-0000000000000001', slots: SLOTS };
 const OFF: AdsConfig = { ...ON, enabled: false };
 
 test('with the ads flag off no placement renders, whatever ids are configured', () => {
@@ -127,4 +127,17 @@ test('the mobile trial keeps a tab in its first 50/50 assignment, or skips an un
   stored = null;
   assert.equal(chooseMobileBanner(storage, () => 0.5), 'responsive');
   assert.equal(chooseMobileBanner(null, () => 0), null);
+});
+
+test('the AdSense code goes in the head once, with or without ad units, and only while the site code is on', () => {
+  const tag = `<script async src="${adsLoaderUrl(ON)}" crossorigin="anonymous"></script>`;
+  assert.equal(adsLoaderHtml(OFF), tag, 'the site code does not wait for the ad units');
+  assert.equal(adsLoaderHtml(ON), tag);
+  assert.ok(!/adsbygoogle\s*\|\||\.push\(|<ins/.test(tag), 'it requests no ad unit');
+  // The page script adds its own loader only when the head has none: one loader per page either way.
+  assert.equal(loaderInHead(ON), true);
+  for (const off of [{ ...ON, siteCode: false }, { ...ON, client: 'pub-0000000000000001' }]) {
+    assert.equal(adsLoaderHtml(off), '');
+    assert.equal(loaderInHead(off), false);
+  }
 });

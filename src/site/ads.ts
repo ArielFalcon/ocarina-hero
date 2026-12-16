@@ -2,8 +2,10 @@
  * Google AdSense, the single source of the ad configuration. Ads are manual ad units with a size reserved per
  * placement, each requested once per page load when it nears the screen (`AD_REQUEST_MARGINS`);
  * nothing refreshes them.
- * While `enabled` is false the build carries no ad script, no ad markup and no reserved space. Activation steps
- * (slot ids, Content-Security-Policy, consent) are in docs/project-notes.md, "Ads (AdSense)".
+ * While `enabled` is false the build carries no ad unit, no ad markup and no reserved space. The AdSense code of every
+ * page's `<head>` is a separate switch (`siteCode`): it lets AdSense review and recognise the site and places no ad by
+ * itself while Auto ads are off in the AdSense account. Activation steps (slot ids, Content-Security-Policy, consent)
+ * are in docs/project-notes.md, "Ads (AdSense)".
  */
 import { ADSENSE_CLIENT } from './config';
 
@@ -17,7 +19,10 @@ export const AD_PLACEMENTS = ['song-banner', 'song-rect', 'list-top', 'feed', 'r
 export type AdPlacement = typeof AD_PLACEMENTS[number];
 
 export interface AdsConfig {
+  /** The manual ad units of `slots`. */
   readonly enabled: boolean;
+  /** The AdSense code (its loader script) in the `<head>` of every indexable page, with or without ad units. */
+  readonly siteCode: boolean;
   /** The AdSense publisher id, `ca-pub-` and 16 digits. */
   readonly client: string;
   /** The AdSense ad unit id of each placement; a placement without one shows nothing. */
@@ -34,6 +39,7 @@ export const MOBILE_BANNER = {
 
 export const ADS: AdsConfig = {
   enabled: false,
+  siteCode: true,
   client: ADSENSE_CLIENT,
   slots: { 'song-banner': '3309166839', 'song-rect': '', 'list-top': '', feed: '', rail: '' },
 };
@@ -102,9 +108,18 @@ export function adsActive(config: AdsConfig): boolean {
   return config.enabled && CLIENT_ID.test(config.client);
 }
 
-/** The AdSense loader, added by the page once a slot nears the screen. */
 export function adsLoaderUrl(config: AdsConfig): string {
   return `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${config.client}`;
+}
+
+/** Whether every page's `<head>` carries the AdSense loader. The page script then reuses it and never adds a second one. */
+export function loaderInHead(config: AdsConfig): boolean {
+  return config.siteCode && CLIENT_ID.test(config.client);
+}
+
+/** The AdSense code for a page's `<head>`, as AdSense gives it; empty while `siteCode` is off. It requests no ad unit. */
+export function adsLoaderHtml(config: AdsConfig = ADS): string {
+  return loaderInHead(config) ? `<script async src="${adsLoaderUrl(config)}" crossorigin="anonymous"></script>` : '';
 }
 
 /**

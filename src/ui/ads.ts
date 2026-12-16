@@ -5,13 +5,13 @@
  * collapse the empty ones. Play views get none. Every function is a no-op unless the build has ads on
  * (`__ADS__`), so with ads off the minifier drops this module's ad code from the bundles.
  */
-import { ADS, MOBILE_BANNER, mobileBannerArm, AD_FILL_TIMEOUT_MS, AD_REQUEST_MARGINS, adRequestBudget, adRequestObserverInit, adsLoaderUrl, adSlotHtml, adSlotState, adWithinReach, type AdPlacement } from '../site/ads';
+import { ADS, MOBILE_BANNER, mobileBannerArm, AD_FILL_TIMEOUT_MS, AD_REQUEST_MARGINS, adRequestBudget, adRequestObserverInit, adsLoaderUrl, adSlotHtml, loaderInHead, adSlotState, adWithinReach, type AdPlacement } from '../site/ads';
 import { readStored, sessionStore, writeStored, type StorageLike } from './storage';
 import { parseLocation } from './route';
 import { everywhere, must } from './features/dom';
 
 declare global {
-  interface Window { adsbygoogle?: unknown[] }
+  interface Window { adsbygoogle?: unknown[] & { loaded?: boolean } }
 }
 
 const budget = adRequestBudget();
@@ -74,15 +74,26 @@ function loaderFailure(): void {
   for (const unit of everywhere('ins.ad-unit')) settle(unit);
 }
 
+/** The loader ran: it marks the queue as loaded. A blocker can fail the request or answer with a script that never does. */
+function checkLoader(): void {
+  if (!window.adsbygoogle?.loaded) loaderFailure();
+}
+
+/** Starts watching the one AdSense loader of the page: the one of the `<head>` (`loaderInHead`), else one added here. */
 function addLoader(): void {
   loaderAdded = true;
+  if (loaderInHead(ADS)) {
+    // It may have loaded or failed before this script ran; the window's load event waits for it either way.
+    if (document.readyState === 'complete') checkLoader();
+    else window.addEventListener('load', checkLoader, { once: true });
+    return;
+  }
   const script = document.createElement('script');
   script.async = true;
   script.src = adsLoaderUrl(ADS);
   script.crossOrigin = 'anonymous';
   script.addEventListener('error', loaderFailure);
-  // A blocker can also answer with a script that never defines the AdSense queue.
-  script.addEventListener('load', () => { if (typeof window.adsbygoogle?.push !== 'function') loaderFailure(); });
+  script.addEventListener('load', checkLoader);
   document.head.append(script);
 }
 

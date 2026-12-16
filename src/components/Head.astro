@@ -1,5 +1,6 @@
 ---
 import { ADSENSE_CLIENT, SITE_URL } from '../site/config';
+import { adsLoaderHtml } from '../site/ads';
 import { assetUrl, jsonLd, SHARE_IMAGE, SITE_NAME, type PageHead } from '../site/site';
 import { DEFAULT_PLATFORM } from '../ui/platforms';
 
@@ -13,6 +14,8 @@ const image = SITE_URL + SHARE_IMAGE.path;
 <meta name="description" content={page.description} />
 {page.robots && <meta name="robots" content={page.robots} />}
 <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
+{/* Pages kept out of search (the 404) have no content of their own, so they carry no ad code. */}
+{!page.robots?.includes('noindex') && <Fragment set:html={adsLoaderHtml()} />}
 <title>{page.title}</title>
 <link rel="canonical" href={page.url} />
 <meta property="og:type" content="website" />

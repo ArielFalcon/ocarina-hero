@@ -40,9 +40,54 @@ export function atRest(config: RopeConfig): Rope {
   return { x: 0, y: restY(config), vx: 0, vy: 0, taut: true };
 }
 
+/** Sideways offset the drop starts with, in px: what turns the catch into a swing. */
+const DROP_SWAY = 6;
+const SWAY_STEP = 0.5;
+const FRAME = 1 / 60;
+const DROP_SECONDS = 12;
+
 /** A rope whose figure waits above the screen, `fromY` px above the pivot, ready to drop in. */
-export function dropIn(fromY: number, sway = 6): Rope {
+export function dropIn(fromY: number, sway = DROP_SWAY): Rope {
   return { x: sway, y: -Math.abs(fromY), vx: 0, vy: 0, taut: false };
+}
+
+/** The figure as the cord carries it: hung by the middle of its top edge, turned along the cord once the cord is taut. */
+export interface FigureSize { readonly width: number; readonly height: number }
+
+/** How the figure and the cord turn at `point`: along the line from the pivot. */
+export function cordTurn(point: { x: number; y: number }): number {
+  return -Math.atan2(point.x, point.y);
+}
+
+/** Clear space beside the pivot, in px to its left and to its right. */
+export interface SideRoom { readonly left: number; readonly right: number }
+
+/** How far to each side of the pivot the figure reaches where the rope holds it. */
+function sideReach(rope: Rope, figure: FigureSize): SideRoom {
+  const turn = rope.taut ? cordTurn(rope) : 0;
+  const half = figure.width / 2 * Math.abs(Math.cos(turn));
+  const foot = rope.x - figure.height * Math.sin(turn);
+  return { left: half - Math.min(rope.x, foot), right: half + Math.max(rope.x, foot) };
+}
+
+/**
+ * The widest starting sway, up to the usual one, whose whole drop-in keeps the figure inside `room` on both sides of
+ * the pivot; 0 when only a straight drop fits. A short cord turns the same sway into a much wider swing, so a figure
+ * hung near the edge of a narrow screen would swing out of it.
+ */
+export function dropInSway(room: SideRoom, config: RopeConfig, figure: FigureSize): number {
+  for (let sway = DROP_SWAY; sway > 0; sway -= SWAY_STEP) {
+    const rope = dropIn(figure.height, sway);
+    let fits = true;
+    for (let t = 0; t < DROP_SECONDS && fits; t += FRAME) {
+      advance(rope, config, FRAME);
+      const reach = sideReach(rope, figure);
+      fits = reach.left <= room.left && reach.right <= room.right;
+      if (settle(rope, config)) break;
+    }
+    if (fits) return sway;
+  }
+  return 0;
 }
 
 function step(rope: Rope, config: RopeConfig, dt: number): void {

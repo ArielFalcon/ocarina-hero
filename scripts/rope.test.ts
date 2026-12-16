@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { advance, breaks, clearGone, dropIn, fall, fallFrom, goneThisSession, heldAt, markGone, restY, settle, type Rope } from '../src/ui/rope';
+import { advance, breaks, clearGone, dropIn, dropInSway, fall, fallFrom, goneThisSession, heldAt, markGone, restY, settle, type Rope } from '../src/ui/rope';
 
 const CONFIG = { length: 70 };
 const FRAME = 1 / 60;
@@ -24,6 +24,36 @@ test('the drop comes from above the screen, is caught by the cord, and the loop 
   assert.ok(caught >= 0 && caught <= CONFIG.length * 1.2, 'the cord catches it near its own length, not a screen lower');
   assert.ok(top > restY(CONFIG), 'the catch overshoots and bounces');
   assert.ok(slept > 0 && slept < 7, `the swing dies out and the frame loop stops (slept at ${slept})`);
+});
+
+test('the drop-in sways as far as the room on each side of the pivot allows: the usual sway with room to spare, a narrower one near the edge of a phone', () => {
+  const config = { length: 44 };
+  const figure = { width: 43, height: 80 };
+  /** Farthest any corner of the figure gets to each side of the pivot during a drop that starts with `sway`. */
+  const widest = (sway: number): { left: number; right: number } => {
+    const rope = dropIn(figure.height, sway);
+    const reach = { left: 0, right: 0 };
+    for (let t = 0; t < 8; t += FRAME) {
+      advance(rope, config, FRAME);
+      const turn = rope.taut ? -Math.atan2(rope.x, rope.y) : 0;
+      for (const [x, y] of [[-figure.width / 2, 0], [figure.width / 2, 0], [-figure.width / 2, figure.height], [figure.width / 2, figure.height]] as const) {
+        const cornerX = rope.x + x * Math.cos(turn) - y * Math.sin(turn);
+        reach.left = Math.max(reach.left, -cornerX);
+        reach.right = Math.max(reach.right, cornerX);
+      }
+    }
+    return reach;
+  };
+  const usual = dropIn(figure.height).x;
+  assert.equal(dropInSway({ left: 200, right: 200 }, config, figure), usual);
+  assert.ok(widest(usual).left > 36 && widest(usual).right > 36, 'the usual sway swings past 36px to both sides on this cord');
+  for (const room of [{ left: 200, right: 36 }, { left: 36, right: 200 }]) {
+    const sway = dropInSway(room, config, figure);
+    const reach = widest(sway);
+    assert.ok(sway > 0 && sway < usual, `sway ${sway}`);
+    assert.ok(reach.left <= room.left && reach.right <= room.right, `reaches ${reach.left.toFixed(1)}px left, ${reach.right.toFixed(1)}px right`);
+  }
+  assert.equal(dropInSway({ left: 200, right: figure.width / 2 }, config, figure), 0, 'only a straight drop fits beside the figure itself');
 });
 
 test('once the cord catches the drop it bounces on the elastic cord but never falls far past its length', () => {

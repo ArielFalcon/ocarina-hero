@@ -1,4 +1,4 @@
-import { advance, atRest, breaks, dropIn, fall, fallFrom, heldAt, settle, type Fall, type Rope, type RopeConfig } from './rope';
+import { advance, atRest, breaks, cordTurn, dropIn, dropInSway, fall, fallFrom, heldAt, settle, type Fall, type Rope, type RopeConfig } from './rope';
 
 /**
  * The figure that hangs from the top of the app on a thread. It drops in once, swings when dragged, and a hard
@@ -29,6 +29,8 @@ const STILL_BEFORE_RELEASE_MS = 80;
 const MAX_THROW_SPEED = 1400;
 const CORD_RECOIL = 9;
 const FALL_CUTOFF_SECONDS = 3;
+/** Clear space kept between the swinging figure and the side of the screen while it drops in, in px. */
+const EDGE_GAP = 2;
 
 export function createHangingLink(host: HTMLElement, options: HangingLinkOptions): HangingLink {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -69,7 +71,7 @@ export function createHangingLink(host: HTMLElement, options: HangingLinkOptions
   function paintRope(point: { x: number; y: number }, slack: boolean): void {
     if (slack) { paint(point.x, point.y, 0, Math.max(0, point.y) / config.length, 0); return; }
     const r = Math.hypot(point.x, point.y);
-    const turn = -Math.atan2(point.x, point.y);
+    const turn = cordTurn(point);
     paint(point.x, point.y, turn, r / config.length, turn);
   }
 
@@ -137,7 +139,7 @@ export function createHangingLink(host: HTMLElement, options: HangingLinkOptions
   }
 
   function snap(point: { x: number; y: number }): void {
-    cord.dataset.turn = String(-Math.atan2(point.x, point.y));
+    cord.dataset.turn = String(cordTurn(point));
     falling = fallFrom({ x: point.x, y: point.y, vx: hold?.vx ?? rope.vx, vy: Math.max(hold?.vy ?? rope.vy, 0) });
     fallTime = 0;
     cordScale = Math.hypot(point.x, point.y) / config.length;
@@ -221,7 +223,9 @@ export function createHangingLink(host: HTMLElement, options: HangingLinkOptions
       return;
     }
     mode = 'dropping';
-    rope = dropIn(figureHeight);
+    const pivot = root.getBoundingClientRect().left;
+    const room = { left: pivot - EDGE_GAP, right: document.documentElement.clientWidth - pivot - EDGE_GAP };
+    rope = dropIn(figureHeight, dropInSway(room, config, { width: figure.offsetWidth, height: figureHeight }));
     paintRope(rope, true);
     requestFrame();
   }

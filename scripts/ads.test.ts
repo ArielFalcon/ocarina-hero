@@ -141,3 +141,25 @@ test('the AdSense code goes in the head once, with or without ad units, and only
     assert.equal(loaderInHead(off), false);
   }
 });
+
+test('the Content-Security-Policy lets the AdSense loader, its requests and its frames through and opens nothing else', () => {
+  const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
+  const policy = new Map(/^\s+Content-Security-Policy: (.+)$/m.exec(headers)![1]!.split(';').map(directive => {
+    const [name, ...sources] = directive.trim().split(/\s+/);
+    return [name!, sources] as const;
+  }));
+  const allows = (directive: string, host: string) => policy.get(directive)!.some(source => source === `https://${host}` || source.startsWith('https://*.') && host.endsWith(source.slice('https://*'.length)));
+  const loader = new URL(adsLoaderUrl(ON)).host;
+  // Measured with the loader alone on 2026-12-16: its script and frames come from the loader's host, and it calls the traffic quality hosts.
+  for (const directive of ['script-src', 'frame-src', 'connect-src', 'img-src']) assert.ok(allows(directive, loader), directive);
+  assert.ok(allows('connect-src', 'ep1.adtrafficquality.google'));
+  assert.ok(allows('script-src', 'fundingchoicesmessages.google.com'), "Google's consent message");
+  for (const [name, sources] of policy) {
+    for (const source of sources) assert.doesNotMatch(source, /^(\*|https?:|'unsafe-eval')$/, `${name} stays a list of named hosts`);
+  }
+  assert.ok(!policy.get('script-src')!.includes("'unsafe-inline'"));
+  assert.deepEqual(policy.get('default-src'), ["'self'"]);
+  // Who may frame this site is a separate question from the ad frames it shows.
+  assert.deepEqual(policy.get('frame-ancestors'), ["'none'"]);
+  assert.match(headers, /^\s+X-Frame-Options: DENY$/m);
+});

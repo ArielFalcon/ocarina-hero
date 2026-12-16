@@ -20,14 +20,30 @@ https://:project.pages.dev/*
 
 # Security headers for every response. Cloudflare merges them with the cache rules above.
 # CSP: everything is same-origin except the Cloudflare Web Analytics beacon script, which the edge
-# injects with SRI and which reports to this origin's /cdn-cgi/rum. 'wasm-unsafe-eval' lets the Workshop compile the Basic Pitch
-# WebAssembly runtime; 'unsafe-inline' styles cover the staff's per-note style attributes;
-# blob: media plays the audio file a visitor picks in the Workshop.
+# injects with SRI and which reports to this origin's /cdn-cgi/rum, and Google AdSense (below).
+# 'wasm-unsafe-eval' lets the Workshop compile the Basic Pitch WebAssembly runtime; 'unsafe-inline'
+# styles cover the staff's per-note style attributes; blob: media plays the audio file a visitor
+# picks in the Workshop.
+#
+# AdSense: every page's <head> loads its code (src/site/ads.ts, `siteCode`). The Google hosts in
+# script-src, img-src, connect-src and frame-src let that loader, its configuration and traffic
+# quality requests, its frames and Google's consent message (fundingchoicesmessages.google.com) run.
+# Measured on 2026-12-16 with the loader alone: it loads show_ads_impl.js and two frames from
+# pagead2.googlesyndication.com and calls ep1 and ep2.adtrafficquality.google; *.doubleclick.net,
+# *.google.com and *.gstatic.com are there for ad units and the consent message, not measured yet.
+# Google publishes no host list and supports only a nonce-based strict CSP for the ad code ("More
+# restrictive policies may break without notice", https://support.google.com/adsense/answer/16283098);
+# these pages are static files and cannot carry a per-response nonce, so this list is ours to keep:
+# before turning ad units on, and whenever the console shows a blocked Google address, test and
+# extend it (docs/project-notes.md, "Ads (AdSense)"). frame-ancestors and X-Frame-Options decide who
+# may frame this site, not which frames it shows, so they stay closed.
+# Permissions-Policy no longer names browsing-topics: Chrome 159 reports it as an unrecognised feature,
+# so the entry restricted nothing there and only logged a warning on every page.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.gstatic.com; media-src 'self' blob:; connect-src 'self' https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; frame-src 'self' https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Cross-Origin-Opener-Policy: same-origin
-  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), browsing-topics=()
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=()

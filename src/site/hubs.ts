@@ -113,8 +113,8 @@ export interface Hub {
   readonly h1: string;
   readonly description: string;
   readonly intro: string;
-  /** The curated paragraph under the intro: the franchise's (`UNIVERSE_INTROS`), the collection's or the category's. */
-  readonly about?: string;
+  /** The curated paragraphs under the intro: the franchise's (`UNIVERSE_INTROS`), the collection's or the category's. */
+  readonly about?: readonly string[];
   /** Where to start: the easiest and hardest songs of the hub, by their measured difficulty. */
   readonly start: string;
   readonly sections: readonly HubSection[];
@@ -131,7 +131,7 @@ function describe(lead: string, titles: readonly string[]): string {
 }
 const byTitle = (a: { title: string }, b: { title: string }): number => a.title.localeCompare(b.title, 'en');
 
-const aboutOf = (universe: string): { about?: string } => UNIVERSE_INTROS[universe] ? { about: UNIVERSE_INTROS[universe] } : {};
+const aboutOf = (universe: string): { about?: readonly string[] } => UNIVERSE_INTROS[universe] ? { about: [UNIVERSE_INTROS[universe]].flat() } : {};
 
 /** "A", "A and B", "A, B and C". */
 const listed = (titles: readonly string[]): string => titles.length > 1 ? `${titles.slice(0, -1).join(', ')} and ${titles.at(-1)}` : titles[0] ?? '';
@@ -212,7 +212,7 @@ function collectionHub(slug: string, songs: readonly SongPage[]): Hub {
   const sections = [{ heading: collection.name, songs: songs.map(song => hubSong(song, false)).sort(byTitle) }];
   return {
     kind: 'collection', path: `songs/${slug}/`, name: collection.name,
-    title: collection.title, h1: collection.h1, description: collection.description, intro: collection.intro, about: collection.about, start: startLine(songs),
+    title: collection.title, h1: collection.h1, description: collection.description, intro: collection.intro, about: [collection.about], start: startLine(songs),
     sections, songIds: idsOf(sections),
   };
 }
@@ -229,7 +229,7 @@ function categoryHub(category: HubCategory, songs: readonly SongPage[], pages: r
   return {
     kind: 'category', path: `songs/${copy.slug}/`, name: copy.name, title: copy.title, h1: copy.h1,
     description: describe(`${plural(songs.length, copy.noun)} as ocarina tabs and notes for Ocarina of Time and the remake`, songs.map(song => song.title)),
-    about: copy.about, start: startLine(songs),
+    about: [copy.about], start: startLine(songs),
     intro: `${plural(songs.length, copy.noun)} grouped by series, as button tabs for the ocarina of The Legend of Zelda: Ocarina of Time and its remake. Open one to listen to it and practice it one passage at a time.`,
     sections, songIds: idsOf(sections),
   };

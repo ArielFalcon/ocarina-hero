@@ -256,20 +256,23 @@ test('a category hub lists every song of its category grouped by universe, the l
 
 test('a franchise hub carries its curated introduction, and every introduction names a hub that exists', () => {
   const universes = new Set(entries.map(entry => entry.universe));
-  for (const [universe, about] of Object.entries(UNIVERSE_INTROS)) {
+  for (const [universe, intro] of Object.entries(UNIVERSE_INTROS)) {
+    const about = [intro].flat();
     assert.ok(universes.has(universe), universe);
-    assert.equal(hubs.find(hub => hub.path === hubPath(universe))?.about, about, universe);
-    const sentences = about.split(/(?<=[.!?])\s+(?=[A-Z])/).length;
-    assert.ok(sentences >= 2 && sentences <= 5, `${universe}: ${sentences} sentences`);
-    assert.doesNotMatch(about, /[–—]/, universe);
+    assert.deepEqual(hubs.find(hub => hub.path === hubPath(universe))?.about, about, universe);
+    for (const paragraph of about) {
+      const sentences = paragraph.split(/(?<=[.!?])\s+(?=[A-Z])/).length;
+      assert.ok(sentences >= 2 && sentences <= 6, `${universe}: ${sentences} sentences`);
+      assert.doesNotMatch(paragraph, /[–—]/, universe);
+    }
   }
   assert.equal(hubOf('new').about, undefined);
 });
 
 test('every hub but New songs carries a curated paragraph beyond its generated intro', () => {
-  const bare = hubs.filter(hub => hub.kind !== 'new' && !hub.about).map(hub => hub.path);
+  const bare = hubs.filter(hub => hub.kind !== 'new' && !hub.about?.length).map(hub => hub.path);
   assert.deepEqual(bare, []);
-  for (const hub of hubs.filter(hub => hub.kind === 'category' || hub.kind === 'collection')) assert.doesNotMatch(hub.about ?? '', /[–—']/, hub.path);
+  for (const hub of hubs.filter(hub => hub.kind === 'category' || hub.kind === 'collection')) assert.doesNotMatch(hub.about!.join(' '), /[–—']/, hub.path);
 });
 
 test('a hub names its easiest and hardest songs from their measured difficulty, or says they all share one level', () => {

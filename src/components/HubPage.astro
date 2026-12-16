@@ -20,7 +20,7 @@ const crumbs = [{ name: 'Ocarina Hero', href: base }, { name: hub.name, href: un
       <p class="eyebrow stitched-label">Ocarina of Time tabs</p>
       <h1 class="view-title embroidered">{hub.h1}</h1>
       <p class="hub-intro">{hub.intro}</p>
-      {hub.about && <p class="hub-about">{hub.about}</p>}
+      {hub.about?.map(paragraph => <p class="hub-about">{paragraph}</p>)}
       <p class="hub-about">{hub.start}</p>
     </header>
     {hub.sections.map(section => (

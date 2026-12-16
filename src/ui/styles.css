@@ -90,6 +90,9 @@ p { margin: 10px 0; }
 .action:active:not(:disabled), .step:active { transform: translateY(1px); }
 .full { width: 100%; }
 .head-actions { display: flex; flex-shrink: 0; align-items: center; gap: 10px; }
+/* Link hangs from the lower edge of the header's Settings button, so he scrolls away with the header. */
+.link-anchor { position: relative; display: inline-flex; flex-shrink: 0; }
+.link-anchor .hanging-link { top: calc(100% + 3px); right: auto; left: 50%; }
 .settings-link { min-width: 44px; min-height: 44px; margin-block: -6px; padding: 6px 10px; }
 .settings-link .thread-icon { width: 22px; height: 22px; }
 .settings-link[aria-current='page'] { background-color: #604620; background-image: var(--weave), var(--selected-cloth); box-shadow: var(--slot-raised); }
@@ -1010,6 +1013,14 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
   .hero-links::-webkit-scrollbar { display: none; }
 }
 .hero-links a { display: inline-flex; align-items: center; min-height: 40px; }
+/* Site footer: the information pages and the disclaimer, after the content of every page and view. */
+.site-foot { position: relative; margin-top: 28px; padding: 16px 22px 22px; color: var(--muted); font-size: 16px; }
+.site-foot::before { content: ''; position: absolute; left: 22px; right: 22px; top: 0; height: 10px; background: var(--thread-rule); pointer-events: none; }
+.site-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
+.site-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration-color: #b48d4a; }
+.site-disclaimer { max-width: 76ch; margin: 4px 0 0; font-size: 15px; line-height: 1.45; }
+@media (min-width: 800px) { .site-foot { padding-inline: 38px; } .site-foot::before { left: 38px; right: 38px; } }
+@media (max-width: 350px) { .site-foot { padding-inline: 15px; } .site-foot::before { left: 15px; right: 15px; } }
 @media (min-width: 800px) {
   .hub-hero, .crumbs, .hub-foot { padding-inline: 38px; }
   .hub .song-article { margin-inline: 38px; }

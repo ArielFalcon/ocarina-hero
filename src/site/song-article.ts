@@ -1,7 +1,6 @@
 import { difficultyName, type DifficultyLevel } from '../core/difficulty';
 import { songPath } from '../ui/route';
 import type { HubLink } from './hubs';
-import { infoLinksHtml } from './info-pages';
 import { guideText, type SongGuide } from './song-guide';
 import { SONG_INTROS } from './song-intros';
 import { escapeHtml, type SongLink } from './song-pages';
@@ -51,7 +50,7 @@ export const RELATED_SHOWN = 6;
 
 /**
  * The content of a song page below the lesson: the guide to the song and its text tab stay open, so readers and crawlers
- * find them without opening anything; the related songs and the site links fold under one disclosure.
+ * find them without opening anything; the related songs fold under one disclosure.
  * All of it sits after the lesson, so the staff and the controller keep their place on a phone.
  * The page renders it on the server; the app renders it again with the same function when another song opens.
  * `base` is the deployment base path, which ends with a slash.
@@ -69,5 +68,5 @@ export function songArticleHtml(song: SongArticle, related: readonly SongLink[],
   return `${songGuideHtml(song)}<section class="song-tab"><h2 class="stitched-label">${escapeHtml(song.title)} ocarina tab</h2>`
     + `<p class="song-summary">${escapeHtml(songSummary(song))}</p><p id="tab-text" class="tab-text">${escapeHtml(song.tab)}</p></section>`
     + `<details class="song-about"><summary><span class="song-about-title">More songs</span>${hint}</summary><div class="song-about-body">${liked}${more}`
-    + `<p class="song-home">${home ? `<a href="${escapeHtml(base + home.path)}">All ${escapeHtml(home.name)}</a> · ` : ''}<a href="${escapeHtml(base)}" data-view-link="catalog">Every song in the Ocarina Hero songbook</a></p><p class="song-home info-links">${infoLinksHtml(base)}</p></div></details>`;
+    + `<p class="song-home">${home ? `<a href="${escapeHtml(base + home.path)}">All ${escapeHtml(home.name)}</a> · ` : ''}<a href="${escapeHtml(base)}" data-view-link="catalog">Every song in the Ocarina Hero songbook</a></p></div></details>`;
 }

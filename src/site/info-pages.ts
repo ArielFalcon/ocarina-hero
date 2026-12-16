@@ -173,7 +173,18 @@ export const INFO_LINKS: readonly { readonly label: string; readonly path: strin
 ];
 
 export function infoLinksHtml(base: string): string {
-  return INFO_LINKS.map(link => `<a href="${base}${link.path}">${link.label}</a>`).join(' · ');
+  return INFO_LINKS.map(link => `<a href="${base}${link.path}">${link.label}</a>`).join(' ');
+}
+
+/** Who makes the site and whose the names and melodies are; every page states it in its footer. */
+export const SITE_DISCLAIMER = 'Ocarina Hero is an independent fan project, not affiliated with, endorsed by or sponsored by Nintendo or any other rights holder. Game, series and character names are trademarks of their owners, and the melodies belong to their composers and publishers.';
+
+/**
+ * The footer every page ends with, always in view at the end of the page's content: the information pages and the
+ * disclaimer. `base` is the deployment base path, which ends with a slash.
+ */
+export function siteFooterHtml(base: string): string {
+  return `<footer class="site-foot"><nav class="site-links" aria-label="Site information">${infoLinksHtml(base)}</nav><p class="site-disclaimer">${SITE_DISCLAIMER}</p></footer>`;
 }
 
 export function infoHead(page: InfoPage, siteUrl: string): PageHead {

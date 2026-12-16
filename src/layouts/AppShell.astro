@@ -9,6 +9,7 @@ import Head from '../components/Head.astro';
 import { assetUrl, type PageHead } from '../site/site';
 import { DEFAULT_PLATFORM } from '../ui/platforms';
 import { ADS, adSlotHtml } from '../site/ads';
+import { siteFooterHtml } from '../site/info-pages';
 import type { SongPage, SongPageLinks } from '../site/song-pages';
 import '../ui/styles.css';
 import '../ui/retro.css';
@@ -47,7 +48,7 @@ const { page, song, links, popular, songbookRows } = Astro.props;
           <a class="brand" href="#catalog"><img class="brand-icon" src={assetUrl(DEFAULT_PLATFORM.art.brand)} data-art="brand" width="192" height="192" alt="" aria-hidden="true" draggable="false" /><span class="embroidered">Ocarina Hero</span></a>
           {song && <Fragment set:html={adSlotHtml('song-banner', ADS, 'head')} />}
           <span class="head-actions">
-          <a class="action settings-link" href="#settings" data-view-link="settings" aria-label="Settings"><span data-thread-icon="settings"></span></a>
+          <span class="link-anchor"><a class="action settings-link" href="#settings" data-view-link="settings" aria-label="Settings"><span data-thread-icon="settings"></span></a></span>
           </span>
         </header>
         <CatalogView hidden={!!song || !!popular} rows={songbookRows} />
@@ -55,6 +56,7 @@ const { page, song, links, popular, songbookRows } = Astro.props;
         <PopularView active={!!popular} rows={popular?.rows} ranking={popular?.ranking} />
         <WorkshopView />
         <SettingsView />
+        <Fragment set:html={siteFooterHtml(import.meta.env.BASE_URL)} />
       </main>
       <Fragment set:html={adSlotHtml('rail')} />
       <footer class="menu-footer">

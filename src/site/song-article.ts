@@ -3,6 +3,7 @@ import { songPath } from '../ui/route';
 import type { HubLink } from './hubs';
 import { infoLinksHtml } from './info-pages';
 import { guideFacts, type GuideFact, type SongGuide } from './song-guide';
+import { SONG_INTROS } from './song-intros';
 import { escapeHtml, type SongLink } from './song-pages';
 
 /** What a song page states below the player. */
@@ -18,6 +19,12 @@ export interface SongArticle {
   readonly tab: string;
   /** How the arrangement shown is played, measured from its notes. */
   readonly guide?: SongGuide;
+}
+
+/** The song's curated introduction for under its title, whole in the markup; its checkbox only lifts the line clamp. Empty when the song has none. */
+export function songIntroHtml(id: string): string {
+  const intro = SONG_INTROS[id];
+  return intro ? `<p class="song-intro-text">${escapeHtml(intro)}</p><label class="song-intro-more"><input type="checkbox" autocomplete="off" /><span>Read more</span></label>` : '';
 }
 
 /** What the song is, then how its arrangement is played, measured from its notes. */
@@ -45,6 +52,7 @@ const ALSO_LIKE_SHOWN = 4;
 /**
  * The content of a song page below the lesson, all of it open so readers and crawlers find it without opening anything:
  * the song's facts as a table, its text tab, then a short list of related songs with the links to its hub and the songbook.
+ * The curated introduction is not here: it sits under the title (`songIntroHtml`).
  * The page renders it on the server; the app renders it again with the same function when another song opens.
  * `base` is the deployment base path, which ends with a slash.
  */

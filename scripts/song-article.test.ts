@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
-import { RELATED_SHOWN, songArticleHtml, songCardsHtml, songFacts, type SongArticle } from '../src/site/song-article';
+import { RELATED_SHOWN, songArticleHtml, songCardsHtml, songFacts, songIntroHtml, type SongArticle } from '../src/site/song-article';
 import { songGuide } from '../src/site/song-guide';
-import { relatedSongs, songGroups, songPageOf } from '../src/site/song-pages';
+import { SONG_INTROS } from '../src/site/song-intros';
+import { escapeHtml, relatedSongs, songGroups, songPageOf } from '../src/site/song-pages';
 import { createSongbookEntries } from '../src/ui/songbook';
 
 const article: SongArticle = { id: 'song-of-storms', title: 'Song of "Storms" & Rain', universe: 'The Legend of <Zelda>', version: 'Ocarina of Time', noteCount: 23, passageCount: 1, difficulty: 'medium', tab: 'L + D-pad up, R <b>' };
@@ -72,6 +73,15 @@ test('songs players may also like come first as cards', () => {
   assert.ok(after.indexOf('data-song-link="tapion"') < after.indexOf('More The Legend of &lt;Zelda&gt; songs'));
   assert.doesNotMatch(songArticleHtml(article, related, '/'), /You may also like/);
   assert.equal(songCardsHtml(alsoLike, '/sub/'), '<ul class="song-cards"><li><a class="song-card" href="/sub/song/tapion/" data-song-link="tapion" data-astro-prefetch><span class="song-card-title">Tapion’s Theme</span><span class="song-card-meta">Dragon Ball Z</span></a></li></ul>');
+});
+
+test('the curated intro is its own block for the title, whole in the markup with a native toggle, and the article does not repeat it', () => {
+  const intro = SONG_INTROS['catalogue-megalovania']!;
+  const html = songIntroHtml('catalogue-megalovania');
+  assert.ok(html.startsWith(`<p class="song-intro-text">${escapeHtml(intro)}</p>`));
+  assert.match(html, /<label class="song-intro-more"><input type="checkbox"[^>]*><span>Read more<\/span><\/label>$/);
+  assert.equal(songIntroHtml('no-intro'), '');
+  assert.ok(!songArticleHtml({ ...article, id: 'catalogue-megalovania' }, related, '/').includes(escapeHtml(intro).slice(0, 40)));
 });
 
 test('the article links the song\'s home hub by name, and none when it has no indexable hub', () => {

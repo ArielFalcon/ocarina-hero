@@ -149,7 +149,7 @@ export const GUIDE_PAGE: InfoPage = {
     ] },
     { heading: 'Bends: the notes in between', paragraphs: [
       'Five notes are not enough for most melodies, so the ocarina can bend a note while you hold a control. A semitone bend moves the note one half step: D-pad up or down on the remake and the 3DS version, R up or Z down on the Nintendo 64. A whole-tone bend moves it two half steps with the stick, or the Circle Pad on the 3DS.',
-      'With bends the ocarina reaches every note from the C a whole tone below its low D to the E a whole tone above its high D, sixteen half steps in all. That is why a song only enters the songbook when its whole melody fits inside that span. On the keyboard, the right and left arrows bend a semitone up and down, and the up and down arrows a whole tone.',
+      'With bends the ocarina reaches every note from the C a whole tone below its low D to the E a whole tone above its high D, sixteen half steps in all. That is why a song only enters the songbook when the melody of its arranged section fits inside that span. On the keyboard, the right and left arrows bend a semitone up and down, and the up and down arrows a whole tone.',
     ] },
     { heading: 'Reading a tab', paragraphs: [
       'A tab lists the buttons in the order the melody plays them. A plus sign joins a button to the bend held with it: A + D-pad up means holding D-pad up and pressing A, which plays the note a semitone above A. A button with no plus sign is played plainly.',

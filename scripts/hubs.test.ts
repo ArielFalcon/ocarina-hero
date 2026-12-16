@@ -6,7 +6,7 @@ import { DESCRIPTION_LIMIT, TITLE_LIMIT } from '../src/ui/route';
 import { buildHubs, CATEGORY_HUBS, guideHubs, songHomeHub, COLLECTIONS, hubHead, hubPath, hubRedirects, KEPT_REDIRECTS, redirectsFile, MIN_HUB_SONGS, NEW_HUB_MIN_SONGS, newHubByPlays, OCARINA_GAMES, OPENING_NOTES, universeSlug, ZELDA_UNIVERSE } from '../src/site/hubs';
 import { llmsTxt, sitemapXml, songGroups, songHead, songPageOf } from '../src/site/song-pages';
 import { songArticleHtml } from '../src/site/song-article';
-import { createSongbookEntries } from '../src/ui/songbook';
+import { createSongbookEntries, filterSongbook } from '../src/ui/songbook';
 import { UNIVERSE_INTROS } from '../src/site/universe-intros';
 import type { SongPage } from '../src/site/song-pages';
 
@@ -168,7 +168,9 @@ test('the sitemap, llms.txt and home directory keep every earlier entry and add 
 
 test('a category hub links each series to its own hub only when that hub is built', () => {
   for (const hub of hubs.filter(hub => hub.kind === 'category')) for (const section of hub.sections) {
-    const own = hubs.find(candidate => (candidate.kind === 'universe' || candidate.kind === 'zelda') && section.songs.every(song => candidate.songIds.includes(song.id)));
+    // Pop and Classics list a category, so they hold songs of other series without being those series' hub.
+    const groups = ['Pop', 'Classics'].map(hubPath);
+    const own = hubs.find(candidate => (candidate.kind === 'universe' || candidate.kind === 'zelda') && !groups.includes(candidate.path) && section.songs.every(song => candidate.songIds.includes(song.id)));
     assert.equal(section.path, own?.path, `${hub.path} ${section.heading}`);
   }
 });
@@ -275,6 +277,14 @@ test('a category hub lists every song of its category grouped by universe, the l
   const sizes = anime.sections.map(section => section.songs.length);
   assert.deepEqual(sizes, [...sizes].sort((a, b) => b - a));
   assert.deepEqual(Object.keys(CATEGORY_HUBS).map(category => hubs.find(hub => hub.kind === 'category' && hub.name === CATEGORY_HUBS[category as keyof typeof CATEGORY_HUBS].name)?.path), ['songs/video-games/', 'songs/anime/', 'songs/movies-and-tv/']);
+});
+
+test('the Pop and Classics hubs list their category as the songbook filters it, with the songs filed under another universe', () => {
+  for (const category of ['Pop', 'Classics'] as const) {
+    const members = filterSongbook(entries, { category }).map(entry => entry.id).sort();
+    assert.deepEqual([...hubs.find(hub => hub.path === hubPath(category))!.songIds].sort(), members, category);
+  }
+  assert.ok(entries.some(entry => entry.categories.includes('Pop') && entry.universe !== 'Pop'), 'the songbook holds a Pop song of another universe');
 });
 
 test('a franchise hub carries its curated introduction, and every introduction names a hub that exists', () => {

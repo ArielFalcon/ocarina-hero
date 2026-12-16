@@ -187,7 +187,7 @@ function zeldaHub(zelda: readonly SongPage[]): Hub {
     title: 'Zelda Ocarina Songs: All Ocarina of Time Tabs & Notes',
     h1: 'Zelda ocarina songs',
     description: describe('Every Zelda ocarina song as Ocarina of Time tabs and notes, original and remake', GAME_SONG_IDS.flatMap(id => zelda.find(song => song.id === id)?.title ?? [])),
-    intro: `${plural(zelda.length, 'song')} from The Legend of Zelda to play on the ocarina of Ocarina of Time and its remake, grouped by game: ${split} and more. Each one lists the controller buttons of its melody in order; a plus sign joins buttons held together. Long songs show their opening notes here and the whole melody in the lesson.`,
+    intro: `${plural(zelda.length, 'song')} from The Legend of Zelda to play on the ocarina of Ocarina of Time and its remake, grouped by game: ${split} and more. Each one lists the controller buttons of its melody in order; a plus sign joins buttons held together. Long songs show their opening notes here and the melody of the arranged section in the lesson.`,
     ...aboutOf(ZELDA_UNIVERSE), start: startLine(zelda),
     sections, songIds: idsOf(sections),
   };
@@ -261,7 +261,7 @@ function newSongsHub(pages: readonly SongPage[]): Hub | null {
     intro: 'The songs most recently added to Ocarina Hero, grouped by the day they arrived, the most played first. Open one to listen to it and practice it one passage at a time.',
     about: [
       `The list starts from the latest day a song was published and goes back one whole day at a time until it holds at least ${NEW_HUB_MIN_SONGS} songs, so a day is never cut short: right now that is ${plural(count, 'song')} added ${span}. Within a day, the songs played most on Ocarina Hero come first, by the same play counts as the Most popular ranking, and songs with equal counts follow by title.`,
-      'The songs the songbook opened with carry no date and never appear here. A song is published only with its whole melody, worked out note by note and checked against a second, independent source, so every title below opens a complete lesson. Each line names where the song comes from: its franchise, and its artist or version when the songbook lists one.',
+      'The songs the songbook opened with carry no date and never appear here. A song is published only once the melody of its arranged section is worked out note by note and checked against a second, independent source, so every title below opens a lesson ready to practice. Each line names where the song comes from: its franchise, and its artist or version when the songbook lists one.',
     ],
     start: startLine(listedSongs),
     sections, songIds: idsOf(sections),
@@ -278,6 +278,8 @@ export function newHubByPlays(hub: Hub, plays: ReadonlyMap<string, number>): Hub
 function candidateHubs(pages: readonly SongPage[]): Hub[] {
   const universes = new Map<string, SongPage[]>();
   for (const page of pages) universes.set(page.universe, [...universes.get(page.universe) ?? [], page]);
+  // Pop and Classics are categories of the songbook, not franchises: their hub lists what the category's filter does, wherever a song comes from.
+  for (const group of GENERIC_UNIVERSES) if (universes.has(group)) universes.set(group, pages.filter(page => (page.categories as readonly string[]).includes(group)));
   const zelda = universes.get(ZELDA_UNIVERSE) ?? [];
   const hubs: Hub[] = zelda.length ? [zeldaHub(zelda)] : [];
   for (const [universe, songs] of [...universes].sort(([a, listA], [b, listB]) => listB.length - listA.length || a.localeCompare(b, 'en'))) {

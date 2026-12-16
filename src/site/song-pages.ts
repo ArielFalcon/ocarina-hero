@@ -103,7 +103,7 @@ export interface SongPageLinks {
   readonly upNext: readonly SongLink[];
   readonly alsoLike: readonly SongLink[];
   readonly related: readonly SongLink[];
-  /** The indexable hub the song belongs to first; null when none lists it. */
+  /** The hub the song belongs to first; null when none lists it. */
   readonly home: HubLink | null;
 }
 
@@ -133,7 +133,7 @@ export function llmsTxt(siteUrl: string, groups: readonly SongGroup[], hubs: rea
   return `# Ocarina Hero\n\n> ${INTRO}\n\n`
     + 'Each song page shows the button tab of the melody (for example "L + D-pad down, R + D-pad down"), the number of notes and passages, and opens an interactive lesson that plays the melody and checks each note. The Workshop imports a MIDI file or a short recording as a new tab. Fan project, not affiliated with or endorsed by Nintendo.\n\n'
     + `## Pages\n\n- [Songbook](${siteUrl}): search and filter every song by category, universe and difficulty\n- [Most popular](${popularUrl(siteUrl)}): the songs players practice most, ranked by plays\n- [Sitemap](${siteUrl}sitemap.xml)\n\n`
-    + (hubs.length ? `## Hubs\n\n${hubs.filter(hub => hub.indexable).map(hub => `- [${hub.h1}](${hubUrl(siteUrl, hub)}): ${plural(hub.songIds.length, 'song')}`).join('\n')}\n\n` : '')
+    + (hubs.length ? `## Hubs\n\n${hubs.map(hub => `- [${hub.h1}](${hubUrl(siteUrl, hub)}): ${plural(hub.songIds.length, 'song')}`).join('\n')}\n\n` : '')
     + groups.map(group => `## ${group.universe}\n\n${group.songs.map(song => `- [${song.title}](${songUrl(siteUrl, song.id)}): ${song.meta}`).join('\n')}`).join('\n\n') + '\n';
 }
 
@@ -198,8 +198,8 @@ export function sitemapXml(siteUrl: string, songIds: readonly string[], lastModi
     { url: siteUrl, day: newest },
     { url: popularUrl(siteUrl), day: undefined },
     ...songIds.map(id => ({ url: songUrl(siteUrl, id), day: lastModified.get(id) })),
-    // A hub changes when its newest song does; one that is kept out of the index stays out of the sitemap.
-    ...hubs.filter(hub => hub.indexable).map(hub => ({ url: hubUrl(siteUrl, hub), day: hub.songIds.map(id => lastModified.get(id)).filter(Boolean).sort().at(-1) })),
+    // A hub changes when its newest song does.
+    ...hubs.map(hub => ({ url: hubUrl(siteUrl, hub), day: hub.songIds.map(id => lastModified.get(id)).filter(Boolean).sort().at(-1) })),
     ...infoPaths.map(path => ({ url: new URL(path, siteUrl).href, day: undefined })),
   ];
   const lines = entries.map(({ url, day }) => `  <url><loc>${escapeHtml(url)}</loc>${day ? `<lastmod>${day}</lastmod>` : ''}</url>`);

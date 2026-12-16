@@ -318,6 +318,17 @@ export function hubRedirects(pages: readonly SongPage[]): HubRedirect[] {
     .map(hub => ({ from: hub.path, to: songHomeHub(pages, pages.find(page => page.id === hub.songIds[0])!)?.path ?? '' }));
 }
 
+/** Redirects kept by hand: the earlier address of a song whose id changed. */
+export const KEPT_REDIRECTS: readonly HubRedirect[] = [{ from: 'song/lullaby-game/', to: 'song/lullaby-trigger/' }];
+
+/**
+ * The `_redirects` file Cloudflare Pages serves: one permanent redirect per line, under the deployment base path (which
+ * ends with a slash). Pages matches a source address exactly, so each one is listed with and without its closing slash.
+ */
+export function redirectsFile(redirects: readonly HubRedirect[], base: string): string {
+  return redirects.flatMap(({ from, to }) => [from, from.replace(/\/$/, '')].map(source => `${base}${source} ${base}${to} 301`)).join('\n') + '\n';
+}
+
 /** The guide hubs the home links, in site order: every hub that is not a single franchise's (Pop and Classics are groups, not franchises). */
 export function guideHubs(hubs: readonly Hub[]): Hub[] {
   const groups = new Set([...GENERIC_UNIVERSES].map(hubPath));

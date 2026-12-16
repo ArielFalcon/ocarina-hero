@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEMOS } from './catalogue-loader';
 import { DESCRIPTION_LIMIT, TITLE_LIMIT } from '../src/ui/route';
-import { buildHubs, CATEGORY_HUBS, guideHubs, songHomeHub, COLLECTIONS, hubHead, hubPath, hubRedirects, MIN_HUB_SONGS, NEW_HUB_MIN_SONGS, newHubByPlays, OCARINA_GAMES, OPENING_NOTES, universeSlug, ZELDA_UNIVERSE } from '../src/site/hubs';
+import { buildHubs, CATEGORY_HUBS, guideHubs, songHomeHub, COLLECTIONS, hubHead, hubPath, hubRedirects, KEPT_REDIRECTS, redirectsFile, MIN_HUB_SONGS, NEW_HUB_MIN_SONGS, newHubByPlays, OCARINA_GAMES, OPENING_NOTES, universeSlug, ZELDA_UNIVERSE } from '../src/site/hubs';
 import { llmsTxt, sitemapXml, songGroups, songHead, songPageOf } from '../src/site/song-pages';
 import { songArticleHtml } from '../src/site/song-article';
 import { createSongbookEntries } from '../src/ui/songbook';
@@ -94,6 +95,23 @@ test('a universe of fewer than three songs gets no hub and its address redirects
     assert.equal(hubHead(hub, SITE).robots, undefined, hub.path);
     assert.ok(urls.includes(SITE + hub.path), hub.path);
   }
+});
+
+test('the redirects file lists every retired address with and without its closing slash, under the deployment base', () => {
+  const lines = redirectsFile([...KEPT_REDIRECTS, { from: 'songs/beta/', to: '' }, { from: 'songs/gamma/', to: 'songs/video-games/' }], '/sub/').split('\n');
+  assert.deepEqual(lines, [
+    '/sub/song/lullaby-game/ /sub/song/lullaby-trigger/ 301', '/sub/song/lullaby-game /sub/song/lullaby-trigger/ 301',
+    '/sub/songs/beta/ /sub/ 301', '/sub/songs/beta /sub/ 301',
+    '/sub/songs/gamma/ /sub/songs/video-games/ 301', '/sub/songs/gamma /sub/songs/video-games/ 301',
+    '',
+  ]);
+  // The route that writes the file names it and feeds it the kept redirects and the songbook's.
+  const route = readFileSync(new URL('../src/pages/[redirects].ts', import.meta.url), 'utf8');
+  assert.match(route, /REDIRECTS_FILE = '_redirects'/);
+  assert.match(route, /redirectsFile\(\[\.\.\.KEPT_REDIRECTS, \.\.\.hubRedirects\(pages\)\], import\.meta\.env\.BASE_URL\)/);
+  const all = redirectsFile([...KEPT_REDIRECTS, ...hubRedirects(pages)], '/').trimEnd().split('\n');
+  assert.ok(all.length <= 2000, 'Cloudflare Pages serves at most 2000 static redirects');
+  assert.equal(new Set(all.map(line => line.split(' ')[0])).size, all.length, 'no source is listed twice');
 });
 
 test('a song page breadcrumb goes home, then to its home hub, then to the song', () => {

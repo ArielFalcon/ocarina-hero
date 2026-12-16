@@ -21,10 +21,15 @@ export interface BendTally extends Tally {
   readonly buttons: readonly string[];
 }
 
-/** Facts about how a song is played, measured from its notes. Passage numbers start at 1. */
+/**
+ * Facts about how a song is played, measured from its notes. Passage numbers start at 1; the page names a passage by the
+ * notes it spans (`spans`), since the lesson's passage selector groups them differently on wide screens.
+ */
 export interface SongGuide {
   readonly noteCount: number;
   readonly passageCount: number;
+  /** First and last note of each passage, counted from 1 in playing order. */
+  readonly spans: readonly (readonly [first: number, last: number])[];
   readonly tempoBpm: number;
   readonly seconds: number;
   /** Buttons played, most used first. */
@@ -36,7 +41,7 @@ export interface SongGuide {
   /** Lowest and highest sounding notes, named by the gesture that plays them. */
   readonly range: { readonly semitones: number; readonly low: string; readonly high: string };
   /** The widest interval between two consecutive notes. */
-  readonly leap?: { readonly semitones: number; readonly from: string; readonly to: string; readonly passage: number };
+  readonly leap?: { readonly semitones: number; readonly from: string; readonly to: string; readonly note: number };
   /** The passage with the most player actions per second, by the difficulty model's note cost. */
   readonly busiest?: { readonly passage: number; readonly notes: number; readonly seconds: number; readonly rate: number };
   /** Later passages that play the same gestures as an earlier one. */
@@ -57,7 +62,7 @@ export function songGuide({ notes, tempoBpm, passages, scheme = SWITCH_CONTROLS 
   const secondsPerBeat = 60 / tempoBpm;
   const order = notes.map((note, index) => ({ note, index })).sort((a, b) => a.note.startBeat - b.note.startBeat);
   const gesture = (note: Note) => noteInstruction(pitchById(note.pitch).button, note.bend ?? 0, scheme);
-  const passageOf = new Map(passages.flatMap((indices, passage) => indices.map(index => [index, passage + 1] as const)));
+  const positionOf = new Map(order.map((item, position) => [item.index, position + 1] as const));
   const first = order[0]!.note;
   const last = order.at(-1)!.note;
   const seconds = (last.startBeat + last.durationBeats - first.startBeat) * secondsPerBeat;
@@ -78,10 +83,10 @@ export function songGuide({ notes, tempoBpm, passages, scheme = SWITCH_CONTROLS 
 
   let leap: SongGuide['leap'];
   for (let position = 1; position < order.length; position += 1) {
-    const { note, index } = order[position]!;
+    const { note } = order[position]!;
     const previous = order[position - 1]!.note;
     const semitones = Math.abs(sounding(note) - sounding(previous));
-    if (semitones > (leap?.semitones ?? 0)) leap = { semitones, from: gesture(previous), to: gesture(note), passage: passageOf.get(index) ?? 1 };
+    if (semitones > (leap?.semitones ?? 0)) leap = { semitones, from: gesture(previous), to: gesture(note), note: position + 1 };
   }
 
   let busiest: SongGuide['busiest'];
@@ -103,7 +108,9 @@ export function songGuide({ notes, tempoBpm, passages, scheme = SWITCH_CONTROLS 
   });
 
   return {
-    noteCount: notes.length, passageCount: passages.length, tempoBpm: Math.round(tempoBpm), seconds,
+    noteCount: notes.length, passageCount: passages.length,
+    spans: passages.map(indices => { const at = indices.map(index => positionOf.get(index)!); return [Math.min(...at), Math.max(...at)] as const; }),
+    tempoBpm: Math.round(tempoBpm), seconds,
     buttons: buttons.filter(button => button.count).sort(byCount), unusedButtons: buttons.filter(button => !button.count).map(button => button.label),
     bentCount: notes.filter(note => note.bend).length, bends,
     range: { semitones: sounding(high) - sounding(low), low: gesture(low), high: gesture(high) },
@@ -120,8 +127,14 @@ function listed(items: readonly string[]): string {
 
 type Repeat = SongGuide['repeats'][number];
 
-/** Repeats in words: consecutive runs read as ranges, and passages that all repeat the same one are named together. */
-export function repeatsText(repeats: readonly Repeat[]): string {
+/** Notes `first` to `last`, as the page names a stretch of the song. */
+const notesSpan = ([first, last]: readonly [number, number]): string => first === last ? `note ${first}` : `notes ${first} to ${last}`;
+
+/**
+ * Repeats in words, each passage named by the notes it spans: consecutive runs read as one stretch, and passages that all
+ * repeat the same one are named together.
+ */
+export function repeatsText(repeats: readonly Repeat[], spans: SongGuide['spans']): string {
   const runs: Repeat[][] = [];
   for (const repeat of repeats) {
     const run = runs.at(-1);
@@ -129,12 +142,16 @@ export function repeatsText(repeats: readonly Repeat[]): string {
     if (run && end && repeat.passage === end.passage + 1 && repeat.of === end.of + 1) run.push(repeat);
     else runs.push([repeat]);
   }
+  const stretch = (passages: readonly number[]) => notesSpan([spans[passages[0]! - 1]![0], spans[passages.at(-1)! - 1]![1]]);
   const source = repeats[0]!.of;
   if (runs.length > 1 && runs.every(run => run.length === 1 && run[0]!.of === source)) {
-    return `passages ${listed(repeats.map(repeat => String(repeat.passage)))} ${runs.length === 2 ? 'both' : 'all'} repeat passage ${source}`;
+    return `${listed(repeats.map(repeat => stretch([repeat.passage])))} ${runs.length === 2 ? 'both' : 'all'} repeat ${stretch([source])}`;
   }
-  const span = (values: readonly number[]) => values.length === 1 ? `passage ${values[0]}` : `passages ${values[0]} to ${values.at(-1)}`;
-  return listed(runs.map(run => `${span(run.map(repeat => repeat.passage))} ${run.length === 1 ? 'repeats' : 'repeat'} ${span(run.map(repeat => repeat.of))}`));
+  const verb = (subject: string) => subject.startsWith('note ') ? 'repeats' : 'repeat';
+  return listed(runs.map(run => {
+    const subject = stretch(run.map(repeat => repeat.passage));
+    return `${subject} ${verb(subject)} ${stretch(run.map(repeat => repeat.of))}`;
+  }));
 }
 
 function duration(seconds: number): string {
@@ -169,8 +186,8 @@ export function guideFacts(guide: SongGuide): readonly GuideFact[] {
   facts.push(['Bent notes', guide.bentCount ? `${guide.bentCount} of ${guide.noteCount}` : 'None']);
   if (guide.bentCount) facts.push(['Bends', bends.map(bend => `${bend.label} (${bend.count}, on ${listed(bend.buttons)})`).join(', ')]);
   facts.push(['Range', range.semitones ? `${plural(range.semitones, 'semitone')}, from ${range.low} to ${range.high}` : `One note, ${range.low}`]);
-  if (leap) facts.push(['Widest leap', `${plural(leap.semitones, 'semitone')}, from ${leap.from} to ${leap.to}, in passage ${leap.passage}`]);
-  if (busiest) facts.push(['Busiest passage', `Passage ${busiest.passage}, ${plural(busiest.notes, 'note')} in ${tenths(busiest.seconds)}`]);
-  if (repeats.length) facts.push(['Repeated passages', sentence(repeatsText(repeats))]);
+  if (leap) facts.push(['Widest leap', `${plural(leap.semitones, 'semitone')}, from ${leap.from} to ${leap.to}, at ${notesSpan([leap.note - 1, leap.note])}`]);
+  if (busiest) facts.push(['Busiest stretch', `${sentence(notesSpan(guide.spans[busiest.passage - 1]!))}, in ${tenths(busiest.seconds)}`]);
+  if (repeats.length) facts.push(['Repeated stretches', sentence(repeatsText(repeats, guide.spans))]);
   return facts;
 }

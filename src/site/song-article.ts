@@ -51,7 +51,6 @@ export function songFacts(song: SongArticle): readonly GuideFact[] {
     ...song.version ? [['Version', song.version] as const] : [],
     ['Difficulty', difficultyName(song.difficulty)],
     ['Notes', String(song.noteCount)],
-    ['Passages', String(song.passageCount)],
     ...song.guide ? guideFacts(song.guide) : [],
   ];
 }

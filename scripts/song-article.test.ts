@@ -18,10 +18,10 @@ const links = (count: number, prefix: string) => Array.from({ length: count }, (
 const linked = (html: string) => [...html.matchAll(/data-song-link="([^"]+)"/g)].map(match => match[1]);
 
 test('the facts open with what the song is, leave out a version it lacks, then add what its notes measure', () => {
-  assert.deepEqual(songFacts(article), [['Universe', 'The Legend of <Zelda>'], ['Version', 'Ocarina of Time'], ['Difficulty', 'Medium'], ['Notes', '23'], ['Passages', '1']]);
+  assert.deepEqual(songFacts(article), [['Universe', 'The Legend of <Zelda>'], ['Version', 'Ocarina of Time'], ['Difficulty', 'Medium'], ['Notes', '23']]);
   const guide = songGuide({ notes: [{ pitch: 'A4', startBeat: 0, durationBeats: 1 }, { pitch: 'B4', bend: 1, startBeat: 1, durationBeats: 1 }], tempoBpm: 60, passages: [[0, 1]] });
   const facts = songFacts({ ...article, version: undefined, guide });
-  assert.deepEqual(facts.slice(0, 5), [['Universe', 'The Legend of <Zelda>'], ['Difficulty', 'Medium'], ['Notes', '23'], ['Passages', '1'], ['Tempo', '60 BPM']]);
+  assert.deepEqual(facts.slice(0, 4), [['Universe', 'The Legend of <Zelda>'], ['Difficulty', 'Medium'], ['Notes', '23'], ['Tempo', '60 BPM']]);
   assert.deepEqual(facts.find(([label]) => label === 'Bends'), ['Bends', 'D-pad up (1, on Y)']);
 });
 
@@ -46,7 +46,7 @@ test('a bundled song page feeds the article with its opening arrangement and nev
   const page = pages.find(candidate => candidate.id === 'lullaby-trigger')!;
   const others = relatedSongs(songGroups(entries), page);
   const html = songArticleHtml(page, others, '/');
-  assert.ok(html.includes(`<dt>Notes</dt><dd>${page.noteCount}</dd>`) && html.includes(`<dt>Passages</dt><dd>${page.passageCount}</dd>`));
+  assert.ok(html.includes(`<dt>Notes</dt><dd>${page.noteCount}</dd>`) && !html.includes('assage'));
   assert.ok(html.includes(page.tab.replace(/&/g, '&amp;')));
   assert.ok(others.length > RELATED_SHOWN && !others.some(link => link.id === page.id));
   assert.deepEqual(linked(html), others.slice(0, RELATED_SHOWN).map(link => link.id));

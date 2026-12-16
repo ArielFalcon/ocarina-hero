@@ -29,7 +29,8 @@ test('the guide counts buttons and bends, names the range and the widest leap by
   assert.deepEqual(guide.bends, [{ label: 'D-pad up', count: 2, buttons: ['A', 'Y'] }, { label: 'Stick down', count: 1, buttons: ['L'] }, { label: 'Stick up', count: 1, buttons: ['X'] }]);
   // C (D4 bent down a tone) to E (D5 bent up a tone): 16 semitones, and the jump between them is the widest.
   assert.deepEqual(guide.range, { semitones: 16, low: 'L + Stick down', high: 'X + Stick up' });
-  assert.deepEqual(guide.leap, { semitones: 16, from: 'L + Stick down', to: 'X + Stick up', passage: 2 });
+  assert.deepEqual(guide.leap, { semitones: 16, from: 'L + Stick down', to: 'X + Stick up', note: 5 });
+  assert.deepEqual(guide.spans, [[1, 3], [4, 6]]);
   assert.equal(guide.seconds, 6);
   assert.equal(songGuide({ notes, tempoBpm: 60, passages: [indices(0, 6)], scheme: N64_CONTROLS })!.range.high, 'C-Up + Stick up');
   // A gesture lists the buttons it bends most first.
@@ -54,19 +55,20 @@ test('a later passage with the same gestures as an earlier one is a repeat, from
   assert.deepEqual(guide.repeats, [{ passage: 3, of: 1 }, { passage: 6, of: 1 }]);
 });
 
-test('repeats read as ranges for consecutive runs and are named together when they share a source', () => {
-  assert.equal(repeatsText([{ passage: 5, of: 1 }, { passage: 6, of: 2 }, { passage: 7, of: 3 }]), 'passages 5 to 7 repeat passages 1 to 3');
-  assert.equal(repeatsText([{ passage: 6, of: 4 }, { passage: 8, of: 4 }]), 'passages 6 and 8 both repeat passage 4');
-  assert.equal(repeatsText([{ passage: 3, of: 1 }, { passage: 5, of: 2 }]), 'passage 3 repeats passage 1 and passage 5 repeats passage 2');
-  assert.equal(repeatsText([{ passage: 5, of: 1 }, { passage: 6, of: 3 }]), 'passage 5 repeats passage 1 and passage 6 repeats passage 3');
+test('repeats name each passage by the notes it spans, read consecutive runs as one stretch and group a shared source', () => {
+  const spans = Array.from({ length: 8 }, (_, passage) => [passage * 5 + 1, passage * 5 + 5] as const);
+  assert.equal(repeatsText([{ passage: 5, of: 1 }, { passage: 6, of: 2 }, { passage: 7, of: 3 }], spans), 'notes 21 to 35 repeat notes 1 to 15');
+  assert.equal(repeatsText([{ passage: 6, of: 4 }, { passage: 8, of: 4 }], spans), 'notes 26 to 30 and notes 36 to 40 both repeat notes 16 to 20');
+  assert.equal(repeatsText([{ passage: 3, of: 1 }, { passage: 5, of: 2 }], spans), 'notes 11 to 15 repeat notes 1 to 5 and notes 21 to 25 repeat notes 6 to 10');
+  assert.equal(repeatsText([{ passage: 2, of: 1 }], [[1, 1], [2, 2]]), 'note 2 repeats note 1');
 });
 
 const base: SongGuide = {
-  noteCount: 20, passageCount: 4, tempoBpm: 120, seconds: 75,
+  noteCount: 20, passageCount: 4, spans: [[1, 5], [6, 10], [11, 15], [16, 20]], tempoBpm: 120, seconds: 75,
   buttons: [{ label: 'A', count: 8 }, { label: 'R', count: 7 }, { label: 'L', count: 5 }], unusedButtons: ['Y', 'X'],
   bentCount: 11, bends: [{ label: 'Stick down', count: 9, buttons: ['L', 'A'] }, { label: 'D-pad up', count: 2, buttons: ['R'] }],
   range: { semitones: 7, low: 'L + Stick down', high: 'A' },
-  leap: { semitones: 4, from: 'L', to: 'A', passage: 2 },
+  leap: { semitones: 4, from: 'L', to: 'A', note: 7 },
   busiest: { passage: 3, notes: 5, seconds: 1.26, rate: 2.5 }, repeats: [{ passage: 4, of: 1 }],
 };
 
@@ -80,9 +82,9 @@ test('the facts table states each measurement as a label and its value, in readi
     ['Bent notes', '11 of 20'],
     ['Bends', 'Stick down (9, on L and A), D-pad up (2, on R)'],
     ['Range', '7 semitones, from L + Stick down to A'],
-    ['Widest leap', '4 semitones, from L to A, in passage 2'],
-    ['Busiest passage', 'Passage 3, 5 notes in 1.3 seconds'],
-    ['Repeated passages', 'Passage 4 repeats passage 1'],
+    ['Widest leap', '4 semitones, from L to A, at notes 6 to 7'],
+    ['Busiest stretch', 'Notes 11 to 15, in 1.3 seconds'],
+    ['Repeated stretches', 'Notes 16 to 20 repeat notes 1 to 5'],
   ]);
 });
 

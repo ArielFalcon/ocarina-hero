@@ -15,8 +15,10 @@ import { bindScenes } from './features/scenes';
 import { startCampaign } from './campaign';
 import { startAds } from './ads';
 import { everywhere } from './features/dom';
+import { dropRetiredData } from './local-data';
 
 /** The app's entry: the features own their parts of the page; this wires them in order. */
+dropRetiredData(() => window.localStorage, () => window.sessionStorage);
 startCampaign();
 buildPad();
 bindStaff();

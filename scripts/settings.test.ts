@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createPreferenceStore, DEFAULT_PREFERENCES, readPreferences, type Preferences } from '../src/ui/preferences';
 import { readStored, writeStored } from '../src/ui/storage';
-import { parseSavedExport, savedExport } from '../src/ui/local-data';
+import { dropRetiredData, LOCAL_DATA_KEYS, parseSavedExport, savedExport } from '../src/ui/local-data';
 
 test('stored preferences keep each valid field and fall back per field', () => {
   assert.deepEqual(readPreferences(null), DEFAULT_PREFERENCES);
@@ -47,4 +47,20 @@ test('stored JSON is parsed by its owner, and unreadable or blocked storage read
   assert.equal(writeStored('saved', [1], storage), true);
   assert.equal(items.get('saved'), '[1]');
   assert.equal(writeStored('saved', [2], { getItem: () => null, setItem: () => { throw new Error('quota'); } }), false);
+});
+
+test('a start drops the donation data an earlier version stored, keeps everything else and survives blocked storage', () => {
+  const store = (items: Record<string, string>) => {
+    const map = new Map(Object.entries(items));
+    return { map, removeItem: (key: string) => void map.delete(key) };
+  };
+  const local = store({ 'ocarina.supporter.v1': 'true', 'ocarina.support-session.v1': 'kept: wrong storage', [LOCAL_DATA_KEYS[0]]: '["a"]' });
+  const session = store({ 'ocarina.support-session.v1': '{"plays":3}', 'ocarina.supporter.v1': 'kept: wrong storage', other: '1' });
+  dropRetiredData(() => local, () => session);
+  assert.deepEqual([...local.map.keys()], ['ocarina.support-session.v1', LOCAL_DATA_KEYS[0]]);
+  assert.deepEqual([...session.map.keys()], ['ocarina.supporter.v1', 'other']);
+  // Reading `window.localStorage` throws where the browser blocks it; the session storage is still cleaned.
+  const later = store({ 'ocarina.support-session.v1': '1' });
+  assert.doesNotThrow(() => dropRetiredData(() => { throw new Error('blocked'); }, () => later));
+  assert.equal(later.map.size, 0);
 });

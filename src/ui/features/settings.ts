@@ -33,7 +33,7 @@ const preferenceInputs = {
 
 const session = sessionStore();
 
-const hangingLink = createHangingLink(must('.support-anchor'), {
+const hangingLink = createHangingLink(must('.app'), {
   src: () => `${APP_BASE}${platform().assets.hangingFigure}`,
   onGone() { markGone(session); preferenceInputs.link.checked = false; },
   onRestore() { clearGone(session); preferenceInputs.link.checked = true; },

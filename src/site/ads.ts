@@ -6,7 +6,6 @@
  * (slot ids, Content-Security-Policy, consent) are in docs/project-notes.md, "Ads (AdSense)".
  */
 import { ADSENSE_CLIENT } from './config';
-import { SUPPORTER_DAYS, SUPPORTER_STORAGE } from '../ui/supporter';
 
 /**
  * Where ads may appear: above a song's notes (`song-banner`, in the page header on wide screens), under its Up next
@@ -195,15 +194,4 @@ export function adRequestBudget(limits: Readonly<Record<AdPlacement, number>> = 
       return true;
     },
   };
-}
-
-/**
- * Hides the slots for a supporter before the first paint (it runs in theme-init.js, as CSP forbids inline scripts):
- * ads stay off for `SUPPORTER_DAYS` after a confirmed tip, the rule of `src/ui/supporter.ts`. Empty while ads are off.
- */
-export function supporterAdsGate(config: AdsConfig = ADS): string {
-  if (!adsActive(config)) return '';
-  return `// Supporters see no ads. Generated from src/site/ads.ts.
-try { var tip = JSON.parse(localStorage.getItem(${JSON.stringify(SUPPORTER_STORAGE)}) || 'null'), since = tip && tip.since, now = Date.now(); if (typeof since === 'number' && since >= 0 && now >= since && now - since < ${SUPPORTER_DAYS * 86_400_000}) document.documentElement.dataset.ads = 'off'; } catch {}
-`;
 }

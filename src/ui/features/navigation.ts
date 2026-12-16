@@ -8,7 +8,6 @@ import { anchorDocument } from '../ads';
 import { MOBILE_BANNER } from '../../site/ads';
 import { countsAsOpen, documentArrival, readSongbookPlace, restoresSongbookPlace, SONGBOOK_PLACE_STORAGE, type SongbookPlace } from '../arrival';
 import { readStored, sessionStore, writeStored } from '../storage';
-import { songOpened } from './support';
 import { markOpened } from '../progress';
 import { APP_BASE, type AppView, state } from './state';
 import { must } from './dom';
@@ -120,7 +119,6 @@ function loadSong(entry: SongbookEntry, countOpen: boolean): void {
       saveProgress(markOpened(state.progress, entry.id, Date.now()));
       reportPlay(entry.id, 'open');
     }
-    songOpened(entry.id);
     runDemo(track);
     showView('lesson', false);
   };

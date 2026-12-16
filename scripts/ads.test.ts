@@ -1,17 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { AD_FILL_TIMEOUT_MS, AD_PLACEMENTS, AD_RAIL, AD_REQUEST_LIMITS, AD_REQUEST_MARGINS, AD_SIZES, mobileBannerArm, adRequestBudget, adRequestObserverInit, adSlotHtml, adSlotState, type AdsConfig, adWithinReach, feedAdPositions, supporterAdsGate } from '../src/site/ads';
+import { AD_FILL_TIMEOUT_MS, AD_PLACEMENTS, AD_RAIL, AD_REQUEST_LIMITS, AD_REQUEST_MARGINS, AD_SIZES, mobileBannerArm, adRequestBudget, adRequestObserverInit, adSlotHtml, adSlotState, type AdsConfig, adWithinReach, feedAdPositions } from '../src/site/ads';
 import { chooseMobileBanner } from '../src/ui/ads';
-import { isSupporter, readSupporter, SUPPORTER_STORAGE } from '../src/ui/supporter';
 
 const SLOTS = { 'song-banner': '1111111111', 'song-rect': '2222222222', 'list-top': '3333333333', feed: '4444444444', rail: '5555555555' };
 const ON: AdsConfig = { enabled: true, client: 'ca-pub-0000000000000001', slots: SLOTS };
 const OFF: AdsConfig = { ...ON, enabled: false };
 
-test('with the ads flag off no placement renders and no supporter gate ships, whatever ids are configured', () => {
+test('with the ads flag off no placement renders, whatever ids are configured', () => {
   for (const placement of AD_PLACEMENTS) assert.equal(adSlotHtml(placement, OFF), '', placement);
-  assert.equal(supporterAdsGate(OFF), '');
   assert.equal(adSlotHtml('feed', { ...ON, client: 'pub-0000000000000001' }), '', 'a malformed publisher id serves nothing');
   assert.equal(adSlotHtml('feed', { ...ON, slots: { ...SLOTS, feed: '' } }), '', 'a placement without its ad unit shows nothing');
 });
@@ -110,20 +108,6 @@ test('a page load requests at most four in-feed ads and one unit of every other 
   assert.deepEqual([budget.take('list-top'), budget.take('list-top')], [true, false], 'the Songbook and Popular list-top units share one request');
   assert.ok(budget.spent('list-top'));
   assert.deepEqual([budget.take('song-banner'), budget.take('song-banner')], [true, false], 'the header and lesson twins of the song banner share one request');
-});
-
-test('the pre-paint gate hides ads for exactly the visitors the supporter rule names', () => {
-  const now = Date.now();
-  const day = 86_400_000;
-  const cases: unknown[] = [{ since: now - day }, { since: now - 364 * day }, { since: now - 366 * day }, { since: now + day }, { since: 'x' }, { since: -5 }, null, 'garbage'];
-  for (const stored of cases) {
-    const item = stored === 'garbage' ? '{' : JSON.stringify(stored);
-    const dataset: Record<string, string> = {};
-    const run = new Function('localStorage', 'document', supporterAdsGate(ON));
-    run({ getItem: (key: string) => key === SUPPORTER_STORAGE ? item : null }, { documentElement: { dataset } });
-    const expected = stored !== 'garbage' && isSupporter(readSupporter(stored), now);
-    assert.equal(dataset.ads === 'off', expected, JSON.stringify(stored));
-  }
 });
 
 test('mobile banner stages require distinct slots and use the assigned tab variant only in the experiment', () => {

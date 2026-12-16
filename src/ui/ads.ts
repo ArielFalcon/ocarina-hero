@@ -2,11 +2,10 @@
  * The page side of the ads of `src/site/ads.ts`: every slot is requested once, when it first comes within its
  * placement's `AD_REQUEST_MARGINS` of the visible scroller (the rail: once it shows), and never again in this page
  * load, within the load's `AD_REQUEST_LIMITS`. Each slot carries its `adSlotState` in `data-ad-state`; the styles
- * collapse the empty ones. Supporters and play views get none. Every function is a no-op unless the build has ads on
+ * collapse the empty ones. Play views get none. Every function is a no-op unless the build has ads on
  * (`__ADS__`), so with ads off the minifier drops this module's ad code from the bundles.
  */
 import { ADS, MOBILE_BANNER, mobileBannerArm, AD_FILL_TIMEOUT_MS, AD_REQUEST_MARGINS, adRequestBudget, adRequestObserverInit, adsLoaderUrl, adSlotHtml, adSlotState, adWithinReach, type AdPlacement } from '../site/ads';
-import { isSupporter, readSupporter, SUPPORTER_STORAGE } from './supporter';
 import { readStored, sessionStore, writeStored, type StorageLike } from './storage';
 import { parseLocation } from './route';
 import { must } from './features/dom';
@@ -53,10 +52,6 @@ function configureMobileBanner(): void {
 /** A Google-managed overlay lives for the document that requested it. */
 export function anchorDocument(): boolean {
   return __ADS__ && MOBILE_BANNER.stage === 'anchor' && songDocument && loaderAdded;
-}
-
-function supporter(): boolean {
-  return isSupporter(readStored(SUPPORTER_STORAGE, readSupporter).value, Date.now());
 }
 
 /** Twins of a spent placement (the other list-top or song banner) leave the page instead of showing an empty frame. */
@@ -128,10 +123,9 @@ export function feedAdHtml(index: number): string | null {
   return slot && `<div class="feed-ad" data-feed-ad="${index}">${slot}</div>`;
 }
 
-/** Start the slots: a supporter's are hidden, the others are requested as they near the screen. */
+/** Start the slots: each is requested as it nears the screen. */
 export function startAds(): void {
   if (!__ADS__) return;
-  if (supporter()) { document.documentElement.dataset.ads = 'off'; return; }
   configureMobileBanner();
   // Hidden slots (another view, a phone or wide layout's twin, the rail below its threshold) never intersect; an empty
   // in-feed place is watched by its own box.

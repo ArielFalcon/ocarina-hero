@@ -10,7 +10,6 @@ import { bindWorkshop } from './features/workshop';
 import { bindSongbook } from './features/songbook';
 import { bindNavigation, restoreView } from './features/navigation';
 import { bindSettings, syncLink } from './features/settings';
-import { bindSupport } from './features/support';
 import { bindStaff, renderTab } from './features/staff';
 import { bindScenes } from './features/scenes';
 import { startCampaign } from './campaign';
@@ -34,9 +33,7 @@ for (const icon of document.querySelectorAll<HTMLElement>('[data-thread-icon]'))
   icon.innerHTML = threadIcon(icon.dataset.threadIcon as ThreadIcon);
 }
 bindSettings();
-bindSupport();
 bindScenes();
-// After support: a tip confirmed by this very page load already turns ads off.
 startAds();
 
 restoreView();

@@ -67,13 +67,13 @@ export const PRIVACY_PAGE: InfoPage = {
   path: 'privacy/',
   title: 'Privacy policy · Ocarina Hero',
   h1: 'Privacy policy',
-  description: 'What data Ocarina Hero keeps, what it sends, which services it uses (Cloudflare, Stripe, Google AdSense) and the choices you have.',
+  description: 'What data Ocarina Hero keeps, what it sends, which services it uses (Cloudflare, Google AdSense) and the choices you have.',
   sections: [
     { heading: 'Summary', paragraphs: [
-      `Ocarina Hero has no accounts and asks for no personal data. Your progress stays in your browser. The site counts plays and time on screen anonymously to improve the songbook. This policy was last updated on 13 December 2026. The site is run by ${SITE_OWNER}, who you can reach at ${contact}.`,
+      `Ocarina Hero has no accounts and asks for no personal data. Your progress stays in your browser. The site counts plays and time on screen anonymously to improve the songbook. This policy was last updated on 16 December 2026. The site is run by ${SITE_OWNER}, who you can reach at ${contact}.`,
     ] },
     { heading: 'Data kept in your browser', paragraphs: [
-      'Your progress per song, saved songs, settings, theme, songs played that are waiting to be counted and, if you tipped, the date of your tip are kept in your browser\'s local storage. While you browse, the current visit (the songs opened in it and a random number used to vary suggestions) is kept in session storage and is deleted when you close the tab. This data never leaves your device except as described below. You can delete it at any time with "Clear local data" in Settings.',
+      'Your progress per song, saved songs, settings, theme and songs played that are waiting to be counted are kept in your browser\'s local storage. While you browse, the current visit (the songs opened in it and a random number used to vary suggestions) is kept in session storage and is deleted when you close the tab. This data never leaves your device except as described below. You can delete it at any time with "Clear local data" in Settings.',
     ] },
     { heading: 'Microphone', paragraphs: [
       'Practice can listen to your own game through your microphone when you switch on Listen to my game. The browser asks your permission first. The sound is analysed in your browser to recognise the note you play; it is never recorded, stored or sent anywhere, and the microphone is released as soon as you switch it off, leave Practice or leave the page.',
@@ -86,9 +86,6 @@ export const PRIVACY_PAGE: InfoPage = {
     ] },
     { heading: 'Hosting, security and analytics', paragraphs: [
       'The site is served by Cloudflare, which processes your IP address and browser details to deliver the pages, block abuse and limit request rates. Cloudflare Web Analytics measures page views and loading speed without cookies and without identifying visitors. See the <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare privacy policy</a>.',
-    ] },
-    { heading: 'Tips', paragraphs: [
-      'Tips are paid on Stripe\'s own payment page. Stripe processes your payment details under the <a href="https://stripe.com/privacy" rel="noopener">Stripe privacy policy</a>; Ocarina Hero never sees your card. After a tip the site only stores, in your browser, the date it happened, to thank you and stop asking.',
     ] },
     { heading: 'Advertising', id: 'advertising', paragraphs: [
       'Ocarina Hero uses Google AdSense to show ads. Third party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.',

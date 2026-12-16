@@ -6,7 +6,6 @@ import { readPreferences } from '../preferences';
 import { engine, playButton, playbackRate, practiceStatus, preferences, recorded, repeatPassage, state } from './state';
 import { clearActive, controls } from './pad';
 import { renderTab } from './staff';
-import { songPlaying } from './support';
 import { sceneOnListenEnd, sceneOnPlayback } from './scenes';
 import { offerNextStep, recordOutcome } from './suggestions';
 
@@ -28,7 +27,6 @@ export const playback = new Playback(engine, {
   status: (playing) => {
     const wasPlaying = state.isPlaying;
     state.isPlaying = playing;
-    songPlaying('lesson', state.selectedEntry?.id ?? null, playing);
     sceneOnPlayback(wasPlaying, playing);
     setPlayLabel(playing ? 'Stop' : 'Play');
     if (playing) recordOutcome('played');

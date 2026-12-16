@@ -10,7 +10,6 @@ import { APP_BASE, engine, state } from './state';
 import { must } from './dom';
 import { updateLessonHeading } from './staff';
 import { openSong, syncRoute } from './navigation';
-import { songPlaying } from './support';
 import { feedAdHtml } from '../ads';
 import { navigatingTo } from '../view-time';
 
@@ -64,7 +63,7 @@ function reloadPopular(): Promise<void> {
 
 export const miniPlayer = new MiniPlayer(must('#mini-player'), engine, trackLoader, {
   open: entry => { navigatingTo(entry.id, 'songbook'); openSong(entry); },
-  changed: (id, playing) => { catalogue.setNowPlaying(id, playing); songPlaying('preview', id, playing); },
+  changed: (id, playing) => catalogue.setNowPlaying(id, playing),
 });
 
 export function bindSongbook(): void {

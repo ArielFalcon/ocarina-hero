@@ -1014,7 +1014,9 @@ input[type='range']::-moz-range-thumb { width: 17px; height: 17px; border: 3px s
 }
 .hero-links a { display: inline-flex; align-items: center; min-height: 40px; }
 /* Site footer: the information pages and the disclaimer, after the content of every page and view. */
-.site-foot { position: relative; margin-top: 28px; padding: 16px 22px 22px; color: var(--muted); font-size: 16px; }
+/* Its cloth is nearly opaque, so the menu ornament behind the end of the page never crosses the small text. */
+.site-foot { position: relative; margin-top: 28px; padding: 16px 22px 22px; color: var(--muted); font-size: 16px; isolation: isolate; }
+.site-foot::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--panel) var(--cloth) repeat top left / var(--cloth-size); opacity: .86; mask-image: linear-gradient(transparent, #000 28px); pointer-events: none; }
 .site-foot::before { content: ''; position: absolute; left: 22px; right: 22px; top: 0; height: 10px; background: var(--thread-rule); pointer-events: none; }
 .site-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
 .site-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration-color: #b48d4a; }

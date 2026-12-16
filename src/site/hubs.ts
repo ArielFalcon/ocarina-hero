@@ -46,8 +46,8 @@ export interface Collection {
   readonly h1: string;
   readonly description: string;
   readonly intro: string;
-  /** The curated paragraph under the intro: what the collection spans. */
-  readonly about: string;
+  /** The curated paragraphs under the intro: what the collection spans. */
+  readonly about: readonly string[];
 }
 /** The collections a song may declare in the songbook, by slug; the slug is the address `songs/<slug>/`. */
 export const COLLECTIONS: Readonly<Record<string, Collection>> = {
@@ -57,7 +57,7 @@ export const COLLECTIONS: Readonly<Record<string, Collection>> = {
     h1: 'Christmas songs for Ocarina of Time',
     description: 'Christmas carols and holiday hits as ocarina tabs and notes for Ocarina of Time and the remake, from Jingle Bells to Last Christmas. Practice free.',
     intro: 'Christmas carols and holiday hits as button tabs for the ocarina of The Legend of Zelda: Ocarina of Time and its remake. Open one to listen to it and practice it one passage at a time.',
-    about: 'The Christmas songs run from carols such as Deck the Halls, sung to an old Welsh tune, and Jingle Bells (1857), through Tchaikovsky’s Dance of the Sugar Plum Fairy from The Nutcracker (1892), to pop hits such as Last Christmas (1984) and All I Want for Christmas Is You (1994). Carol of the Bells and Linus and Lucy, from A Charlie Brown Christmas, are here too.',
+    about: ['The Christmas songs run from carols such as Deck the Halls, sung to an old Welsh tune, and Jingle Bells (1857), through Tchaikovsky’s Dance of the Sugar Plum Fairy from The Nutcracker (1892), to pop hits such as Last Christmas (1984) and All I Want for Christmas Is You (1994). Carol of the Bells and Linus and Lucy, from A Charlie Brown Christmas, are here too.', 'Between the carols and the recent hits sits a run of American records: Rudolph the Red-Nosed Reindeer by Gene Autry (1949), Jingle Bell Rock by Bobby Helms (1957), Rockin’ Around the Christmas Tree by Brenda Lee (1958) and It’s the Most Wonderful Time of the Year by Andy Williams (1963). Sleigh Ride began as an orchestral piece that Leroy Anderson finished in 1948, and the Ronettes recorded it in 1963. From this century come Underneath the Tree (2013), Santa Tell Me (2014) and Snowman (2017).'],
   },
 };
 
@@ -67,12 +67,12 @@ export const COLLECTIONS: Readonly<Record<string, Collection>> = {
  */
 export const CATEGORY_HUBS = {
   Games: { slug: 'video-games', name: 'Video game songs', title: 'Video Game Songs on Ocarina of Time: Tabs & Notes', h1: 'Video game songs for Ocarina of Time', noun: 'video game song',
-    about: 'The video game songs reach from Excitebike (1984) and Bubble Bobble (1986) to recent scores such as Undertale, Hollow Knight and Clair Obscur: Expedition 33. The NES had only two pulse channels and a triangle channel for notes, so games such as Mega Man 2 carry the whole tune in one lead line, the kind of line an ocarina plays. The Pokémon songs alone run from the towns of Red and Blue (1996) to the lakes of Diamond and Pearl (2006).' },
+    about: ['The video game songs reach from Excitebike (1984) and Bubble Bobble (1986) to recent scores such as Undertale, Hollow Knight and Clair Obscur: Expedition 33. The NES had only two pulse channels and a triangle channel for notes, so games such as Mega Man 2 carry the whole tune in one lead line, the kind of line an ocarina plays. The Pokémon songs alone run from the towns of Red and Blue (1996) to the lakes of Diamond and Pearl (2006).', 'Some pieces here were written by the same person who made the game. Daisuke Amaya designed, wrote and composed Cave Story (2004), and Eric Barone was the sole developer of Stardew Valley (2016), music included, over five years. Music A from Tetris has a much older source: it is Korobeiniki, a nineteenth-century Russian folk song that Hirokazu Tanaka arranged for the Game Boy version in 1989. At Doom’s Gate comes from Doom (1993), for which Bobby Prince wrote music in techno and metal styles.'] },
   Anime: { slug: 'anime', name: 'Anime songs', title: 'Anime Songs on Ocarina of Time: Tabs & Notes', h1: 'Anime songs for Ocarina of Time', noun: 'anime song',
-    about: 'Most anime songs here are opening themes, the roughly 90 second piece that starts each episode: A Cruel Angel’s Thesis from Neon Genesis Evangelion, Tank! from Cowboy Bebop, Blue Bird from Naruto Shippuden and recent ones such as AIZO from Jujutsu Kaisen. Naruto also brings pieces from its soundtrack, such as Sadness and Sorrow, and the Studio Ghibli songs come from Hayao Miyazaki’s films, all scored by Joe Hisaishi.' },
+    about: ['Most anime songs here are opening themes, the roughly 90 second piece that starts each episode: A Cruel Angel’s Thesis from Neon Genesis Evangelion, Tank! from Cowboy Bebop, Blue Bird from Naruto Shippuden and recent ones such as AIZO from Jujutsu Kaisen. Naruto also brings pieces from its soundtrack, such as Sadness and Sorrow, and the Studio Ghibli songs come from Hayao Miyazaki’s films, all scored by Joe Hisaishi.', 'The selection spans more than thirty years of anime. Moonlight Densetsu, an opening theme of Sailor Moon, was first released on March 21, 1992, and Butter-Fly, the opening of Digimon Adventure, was Koji Wada’s debut single in 1999, while IRIS OUT is Kenshi Yonezu’s 2025 opening theme for the Chainsaw Man film Reze Arc. Lilium, the opening of Elfen Lied, is sung in Latin by the opera singer Kumiko Noma. Brothers comes from Fullmetal Alchemist (2003), scored by Michiru Oshima, and Giorno’s Theme from Golden Wind, scored by Yugo Kanno.'] },
   Film: { slug: 'movies-and-tv', name: 'Movie and TV songs', title: 'Movie and TV Songs on Ocarina of Time: Tabs & Notes', h1: 'Movie and TV songs for Ocarina of Time', noun: 'movie and TV song',
-    about: 'The movie and TV songs mix orchestral film scores, Disney songs and television themes. John Williams wrote the Star Wars film themes here, The Raiders March, Hedwig’s Theme and the Jurassic Park theme. The Disney songs run from The Bare Necessities (1967) to How Far I’ll Go from Moana (2016), and the television themes include The Simpsons, The X-Files and Stranger Things.' },
-} as const satisfies Partial<Record<SongCategory, { slug: string; name: string; title: string; h1: string; noun: string; about: string }>>;
+    about: ['The movie and TV songs mix orchestral film scores, Disney songs and television themes. John Williams wrote the Star Wars film themes here, The Raiders March, Hedwig’s Theme and the Jurassic Park theme. The Disney songs run from The Bare Necessities (1967) to How Far I’ll Go from Moana (2016), and the television themes include The Simpsons, The X-Files and Stranger Things.', 'Other film composers include Ennio Morricone, with the theme of The Good, the Bad and the Ugly (1966), Nino Rota, with the Love Theme from The Godfather (1972), and Vangelis, with the theme of Chariots of Fire (1981). Henry Mancini appears twice, with The Pink Panther Theme and Moon River, which Audrey Hepburn first sang in Breakfast at Tiffany’s (1961). Cornfield Chase is from Hans Zimmer’s score for Interstellar. On television, Lalo Schifrin wrote the Mission: Impossible theme for the 1966 series and Danny Elfman the theme of The Simpsons.'] },
+} as const satisfies Partial<Record<SongCategory, { slug: string; name: string; title: string; h1: string; noun: string; about: readonly string[] }>>;
 type HubCategory = keyof typeof CATEGORY_HUBS;
 const isHubCategory = (category: string): category is HubCategory => category in CATEGORY_HUBS;
 
@@ -212,7 +212,7 @@ function collectionHub(slug: string, songs: readonly SongPage[]): Hub {
   const sections = [{ heading: collection.name, songs: songs.map(song => hubSong(song, false)).sort(byTitle) }];
   return {
     kind: 'collection', path: `songs/${slug}/`, name: collection.name,
-    title: collection.title, h1: collection.h1, description: collection.description, intro: collection.intro, about: [collection.about], start: startLine(songs),
+    title: collection.title, h1: collection.h1, description: collection.description, intro: collection.intro, about: collection.about, start: startLine(songs),
     sections, songIds: idsOf(sections),
   };
 }
@@ -229,7 +229,7 @@ function categoryHub(category: HubCategory, songs: readonly SongPage[], pages: r
   return {
     kind: 'category', path: `songs/${copy.slug}/`, name: copy.name, title: copy.title, h1: copy.h1,
     description: describe(`${plural(songs.length, copy.noun)} as ocarina tabs and notes for Ocarina of Time and the remake`, songs.map(song => song.title)),
-    about: [copy.about], start: startLine(songs),
+    about: copy.about, start: startLine(songs),
     intro: `${plural(songs.length, copy.noun)} grouped by series, as button tabs for the ocarina of The Legend of Zelda: Ocarina of Time and its remake. Open one to listen to it and practice it one passage at a time.`,
     sections, songIds: idsOf(sections),
   };
